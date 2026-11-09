@@ -1,0 +1,35 @@
+import type { StaticImageData } from "next/image";
+import afiancol from "../../public/aseguradoras/afiancol.png";
+import allianz from "../../public/aseguradoras/allianz.png";
+import axa from "../../public/aseguradoras/axa-colpatria.png";
+import colmena from "../../public/aseguradoras/colmena.png";
+import equidad from "../../public/aseguradoras/equidad.png";
+import hdi from "../../public/aseguradoras/hdi.png";
+import mundial from "../../public/aseguradoras/mundial.png";
+import sbs from "../../public/aseguradoras/sbs.png";
+import bolivar from "../../public/aseguradoras/bolivar.png";
+import solidaria from "../../public/aseguradoras/solidaria.png";
+import solunion from "../../public/aseguradoras/solunion.png";
+import sura from "../../public/aseguradoras/sura.png";
+import zurich from "../../public/aseguradoras/zurich.png";
+
+// Logos de las aseguradoras aliadas (fuentes en docs/diseno/logos-aseguradoras.md).
+// La llave es el nombre exacto en INSURERS. Si una aseguradora no tiene logo
+// aquí, el sitio muestra su nombre.
+// Pendiente legal: confirmar que los acuerdos de intermediación permiten
+// mostrar cada logo.
+export const LOGOS_ASEGURADORAS: Record<string, StaticImageData> = {
+  Afiancol: afiancol,
+  Allianz: allianz,
+  "AXA Colpatria": axa,
+  "Colmena Seguros": colmena,
+  "Equidad Seguros": equidad,
+  "HDI Seguros": hdi,
+  "Mundial Seguros": mundial,
+  "SBS Seguros": sbs,
+  "Seguros Bolívar": bolivar,
+  Solidaria: solidaria,
+  Solunion: solunion,
+  Sura: sura,
+  Zurich: zurich,
+};

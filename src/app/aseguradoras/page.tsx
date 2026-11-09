@@ -3,7 +3,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PaginaHeader from "@/components/seo/PaginaHeader";
 import { FaqSeccion, WhatsAppCTA } from "@/components/seo/Contenido";
+import Image from "next/image";
 import { INSURERS } from "@/lib/site";
+import { LOGOS_ASEGURADORAS } from "@/lib/logos-aseguradoras";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
@@ -39,14 +41,18 @@ export default function Aseguradoras() {
           <section className="bg-white rounded-2xl border border-primary/10 p-6 sm:p-8 shadow-sm">
             <h2 className="text-xl font-bold text-primary mb-4">Nuestras aseguradoras aliadas</h2>
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {INSURERS.map((a) => (
-                <li
-                  key={a}
-                  className="rounded-xl border border-primary/10 bg-surface px-4 py-3 text-primary font-semibold text-center"
-                >
-                  {a}
-                </li>
-              ))}
+              {INSURERS.map((a) => {
+                const logo = LOGOS_ASEGURADORAS[a];
+                return (
+                  <li
+                    key={a}
+                    className="rounded-xl border border-primary/10 bg-surface px-4 py-4 flex flex-col items-center justify-center gap-2 text-center min-h-[104px]"
+                  >
+                    {logo && <Image src={logo} alt="" sizes="160px" className="h-9 w-auto max-w-full object-contain" />}
+                    <span className={logo ? "text-xs text-muted" : "text-primary font-semibold"}>{a}</span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
           <FaqSeccion faqs={FAQS} />

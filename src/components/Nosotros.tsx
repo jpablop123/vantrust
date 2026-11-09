@@ -9,30 +9,10 @@ import {
 } from "lucide-react";
 import { INSURERS, waLink } from "@/lib/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import Image, { type StaticImageData } from "next/image";
-import logoAllianz from "../../public/aseguradoras/allianz.png";
-import logoAxa from "../../public/aseguradoras/axa-colpatria.png";
-import logoEquidad from "../../public/aseguradoras/equidad.png";
-import logoHdi from "../../public/aseguradoras/hdi.png";
-import logoMundial from "../../public/aseguradoras/mundial.png";
-import logoSbs from "../../public/aseguradoras/sbs.png";
-import logoBolivar from "../../public/aseguradoras/bolivar.png";
-import logoSura from "../../public/aseguradoras/sura.png";
-import logoZurich from "../../public/aseguradoras/zurich.png";
+import Image from "next/image";
+import { LOGOS_ASEGURADORAS } from "@/lib/logos-aseguradoras";
 
-// Logos de las aseguradoras aliadas (fuentes en docs/diseno/logos-aseguradoras.md).
-// Si se agrega una aseguradora a INSURERS sin logo, se muestra su nombre.
-const LOGOS: Record<string, StaticImageData> = {
-  Allianz: logoAllianz,
-  "AXA Colpatria": logoAxa,
-  "Equidad Seguros": logoEquidad,
-  "HDI Seguros": logoHdi,
-  "Mundial Seguros": logoMundial,
-  "SBS Seguros": logoSbs,
-  "Seguros Bolívar": logoBolivar,
-  Sura: logoSura,
-  Zurich: logoZurich,
-};
+const LOGOS = LOGOS_ASEGURADORAS;
 
 // Las 8 razones de antes, agrupadas en 4 para que se lean de un vistazo:
 // comparación (+ aseguradoras aliadas y cobertura nacional), asesoría

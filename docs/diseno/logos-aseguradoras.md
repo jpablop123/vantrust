@@ -6,18 +6,23 @@ Los archivos están en `public/aseguradoras/`. Son PNG transparentes de 96 px de
 
 | Aseguradora | Archivo | Fuente | Licencia del archivo |
 |---|---|---|---|
+| Afiancol | `afiancol.png` | Sitio oficial, logo del encabezado de `afiancol.com` (`wp-content/uploads/2026/05/Mesa-de-trabajo-3@2x.png`), con su lema | Marca del titular |
 | Allianz | `allianz.png` | Wikimedia Commons, `File:Allianz.svg` | Dominio público (logo de texto) |
 | AXA Colpatria | `axa-colpatria.png` | Wikimedia Commons, `File:AXA_Logo.svg` | Dominio público. Es la marca AXA (matriz): el sitio de AXA Colpatria (`axacolpatria.co`) no respondió a la descarga. Reemplazar por el logo propio de AXA Colpatria si lo envían. |
+| Colmena Seguros | `colmena.png` | Wikimedia Commons, `File:Colmena_Seguros.png` (categoría Colmena Seguros). El sitio oficial (`colmenaseguros.com`) bloquea las descargas automáticas (Incapsula). Reemplazar por el logo oficial si lo envían. | Dominio público (logo de texto) |
 | Coomeva | `coomeva.png` | Sitio oficial, imagen Open Graph de `coomeva.com.co` | Marca del titular |
 | Equidad Seguros | `equidad.png` | Sitio oficial, `laequidadseguros.coop/multimedios/2023/03/logo-principal.svg` | Marca del titular |
 | HDI Seguros | `hdi.png` | Sitio oficial, `hdiseguros.com.co/themes/custom/hdi_portal/images/logo.svg` | Marca del titular |
 | Mundial Seguros | `mundial.png` | Sitio oficial, logo vectorial del footer de `segurosmundial.com.co` (blanco), coloreado con el azul de su marca `#0088FF` para fondo claro | Marca del titular |
+| Aseguradora Solidaria de Colombia | `solidaria.png` | Sitio oficial, logo vectorial del encabezado de `aseguradorasolidaria.com.co` (`safilepwebprod.blob.core.windows.net/prod-container-cms/2026-03/LOGOS WEB26 (60 X 200 PX).svg`) | Marca del titular |
 | SBS Seguros | `sbs.png` | Sitio oficial, logo del encabezado de `sbseguros.co` | Marca del titular |
 | Seguros Bolívar | `bolivar.png` | Sitio oficial, `segurosbolivar.com/assets/img/logo.png` | Marca del titular |
 | Sura | `sura.png` | Wikimedia Commons, `File:Seguros_SURA_Logo.svg` | Dominio público (logo de texto) |
+| Solunion Colombia | `solunion.png` | Sitio oficial, logo del encabezado de `solunion.co` (`wp-content/uploads/2020/12/logo-solunion-1.png`, 350×96, sin versión vectorial publicada; ampliado ~9 % para el ancho máximo) | Marca del titular |
 | Zurich | `zurich.png` | Wikimedia Commons, `File:Zurich_Insurance_Group_Logo_Horizontal.svg` | Dominio público (logo de texto) |
 
 Descartados de Commons por no corresponder a la aseguradora:
 - `File:SBS logotipo.svg`: es la Superintendencia de Banca de Perú.
 - `File:La Equidad Seguros logo.svg`: es el escudo del club de fútbol La Equidad.
 - `File:Logo mundial seguros.png`: tiene licencia CC BY-SA 3.0, que exige atribución; se prefirió el vector oficial.
+- `File:SolunionC POS V hr.jpg`: tiene licencia CC BY-SA 3.0 y es JPG con fondo; se prefirió el PNG oficial.
