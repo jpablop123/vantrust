@@ -19,10 +19,10 @@ const fields: FieldDef[] = [
 ];
 
 const BENEFICIOS = [
-  `Comparamos ${INSURERS.length} aseguradoras por ti`,
-  "Te explicamos coberturas, exclusiones y deducibles en palabras simples",
-  "Pagas lo mismo que si fueras directo a la aseguradora",
-  "Sin compromiso: tú decides si compras",
+  `Comparamos ${INSURERS.length} aseguradoras y te mostramos las mejores para tu caso`,
+  "Coberturas, exclusiones y deducibles explicados en palabras simples",
+  "Pagas lo mismo que comprando directo: nuestro pago lo cubre la aseguradora",
+  "Si tienes un siniestro, te acompañamos en la reclamación",
 ];
 
 const PASOS = [
@@ -47,12 +47,14 @@ export default function AsesoriaGratuita() {
             Asesoría sin costo
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mt-3 mb-5 tracking-tight">
-            Recibe asesoría experta{" "}
-            <span className="text-gold-gradient italic">sin pagar un peso</span>
+            Un experto te ayuda a elegir,{" "}
+            <span className="text-gold-gradient italic">sin costo para ti</span>
           </h2>
           <p className="text-white/60 text-lg leading-relaxed mb-8 max-w-xl">
-            Cuéntanos qué quieres proteger. Un asesor revisa tu caso y te
-            contacta en aproximadamente {SITE.responseTime} por el medio que prefieras.
+            Cuéntanos qué quieres proteger: tu carro, tu salud, tu familia o tu
+            empresa. Un asesor revisa tu caso y te escribe en aproximadamente{" "}
+            {SITE.responseTime} por el medio que prefieras. Sin compromiso: tú
+            decides si compras.
           </p>
 
           <ul className="space-y-3.5 mb-6 sm:mb-10">
@@ -106,14 +108,14 @@ export default function AsesoriaGratuita() {
             submitLabel="Quiero mi asesoría gratis"
           />
           <div className="mt-5 pt-5 border-t border-white/10 text-center">
-            <p className="text-white/40 text-sm mb-3">¿Prefieres que te llamemos?</p>
+            <p className="text-white/40 text-sm mb-3">¿Prefieres hablar ya con un asesor?</p>
             <a
               href={`tel:${SITE.phoneTel}`}
               data-lead-accion="solicitar-llamada"
               className="inline-flex items-center justify-center gap-2 border-2 border-white/20 hover:border-accent hover:text-accent text-white font-semibold px-6 py-3 rounded-full transition-all w-full sm:w-auto"
             >
               <Phone className="w-4 h-4" />
-              Solicita una llamada
+              Llámanos ahora
             </a>
           </div>
         </motion.div>
