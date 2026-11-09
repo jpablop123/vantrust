@@ -27,7 +27,7 @@ const BENEFICIOS = [
 
 const PASOS = [
   "Dejas tus datos",
-  `Te contactamos en ~${SITE.responseTime}`,
+  `Te contactamos en ~${SITE.responseTime} en horario hábil`,
   "Recibes tus opciones",
 ];
 
@@ -53,7 +53,7 @@ export default function AsesoriaGratuita() {
           <p className="text-white/60 text-lg leading-relaxed mb-8 max-w-xl">
             Cuéntanos qué quieres proteger: tu carro, tu salud, tu familia o tu
             empresa. Un asesor revisa tu caso y te escribe en aproximadamente{" "}
-            {SITE.responseTime} por el medio que prefieras. Sin compromiso: tú
+            {SITE.responseTime}, en horario hábil, por el medio que prefieras. Sin compromiso: tú
             decides si compras.
           </p>
 
