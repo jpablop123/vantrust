@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import { NEGOCIO, SITE_URL } from "@/lib/negocio";
+import { EQUIPO } from "@/data/equipo";
 
 export { SITE_URL };
 
@@ -231,4 +232,18 @@ export function articleLd({
       : { "@id": AGENCY_ID },
     publisher: { "@id": AGENCY_ID },
   };
+}
+
+/** Personas del equipo (Person) ligadas a la agencia. */
+export function equipoLd() {
+  return EQUIPO.map((a) => ({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${SITE_URL}/#${a.slug}`,
+    name: a.nombre,
+    jobTitle: a.cargo,
+    email: `mailto:${a.email}`,
+    image: abs(a.foto.src),
+    worksFor: { "@id": AGENCY_ID },
+  }));
 }

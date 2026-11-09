@@ -11,6 +11,5 @@ export const TODO_SINIESTROS = [
 export const TODO_SOBRE = [
   "Número de inscripción en el Registro Único de Intermediarios (RUI).",
   "Año de fundación / años operando.",
-  "Equipo con nombres reales, cargo y foto.",
   ...TODO_NEGOCIO,
 ];

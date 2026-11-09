@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildMetadata, faqLd } from "@/lib/seo";
+import { buildMetadata, equipoLd, faqLd } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqsHomeLd } from "@/data/faqs";
 import Navbar from "@/components/Navbar";
@@ -8,6 +8,7 @@ import Services from "@/components/Services";
 import EmpresasHome from "@/components/EmpresasHome";
 import ComoFunciona from "@/components/ComoFunciona";
 import Nosotros from "@/components/Nosotros";
+import Equipo from "@/components/Equipo";
 import CotizadorExpress from "@/components/CotizadorExpress";
 import AsesoriaGratuita from "@/components/AsesoriaGratuita";
 import FAQ from "@/components/FAQ";
@@ -32,6 +33,8 @@ export default function Home() {
       <ComoFunciona />
       <CotizadorExpress />
       <Nosotros />
+      <Equipo />
+      <JsonLd data={equipoLd()} />
       <AsesoriaGratuita />
       <FAQ />
       <JsonLd data={faqLd(faqsHomeLd())} />

@@ -5,7 +5,9 @@ import PaginaHeader from "@/components/seo/PaginaHeader";
 import { TodoPendiente, WhatsAppCTA } from "@/components/seo/Contenido";
 import { NEGOCIO } from "@/lib/negocio";
 import { TODO_SOBRE } from "@/data/seo/pendientes";
-import { buildMetadata, publicable } from "@/lib/seo";
+import { buildMetadata, equipoLd, publicable } from "@/lib/seo";
+import Equipo from "@/components/Equipo";
+import JsonLd from "@/components/seo/JsonLd";
 import { INSURERS } from "@/lib/site";
 
 // Hechos verificables que la IA puede citar. Nada inventado: lo que falte va
@@ -55,9 +57,15 @@ export default function SobreVantrust() {
               ))}
             </dl>
           </section>
-          <WhatsAppCTA mensaje="Hola, quiero hablar con un asesor de Vantrust." />
         </div>
       </main>
+      <Equipo />
+      <JsonLd data={equipoLd()} />
+      <div className="bg-surface py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <WhatsAppCTA mensaje="Hola, quiero hablar con un asesor de Vantrust." />
+        </div>
+      </div>
       <Footer />
     </>
   );
