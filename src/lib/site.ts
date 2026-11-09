@@ -37,15 +37,21 @@ export const SITE = {
 } as const;
 
 // Aseguradoras aliadas (listado oficial vigente)
+// Con clave activa según el ajuste del 9 de noviembre de 2026 (Coomeva sale;
+// entran Afiancol, Colmena, Solidaria y Solunion). La cifra del sitio sale de
+// INSURERS.length: no escribir el número a mano en ningún texto.
 export const INSURERS = [
+  "Afiancol",
   "Allianz",
   "AXA Colpatria",
-  "Coomeva",
+  "Colmena Seguros",
   "Equidad Seguros",
   "HDI Seguros",
   "Mundial Seguros",
   "SBS Seguros",
   "Seguros Bolívar",
+  "Solidaria",
+  "Solunion",
   "Sura",
   "Zurich",
 ] as const;

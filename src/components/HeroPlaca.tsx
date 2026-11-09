@@ -5,6 +5,7 @@ import Link from "next/link";
 import { normalizarPlaca, placaValida } from "@/lib/validacion";
 import { enviarPlaca } from "@/lib/placa-pendiente";
 import { trackInicioCotizacion } from "@/lib/tracking";
+import { INSURERS } from "@/lib/site";
 
 /** Lleva al cotizador del home en la pestaña de ese ramo. */
 function irAlCotizador(ramo: "auto" | "salud" | "hogar") {
@@ -37,7 +38,7 @@ export default function HeroPlaca() {
   return (
     <form onSubmit={enviar} noValidate className="w-full max-w-xl">
       <label htmlFor="hero-placa" className="block text-white/70 text-sm font-medium mb-3">
-        Escribe la placa de tu carro o moto y te cotizamos con 10 aseguradoras
+        Escribe la placa de tu carro o moto y te cotizamos con {INSURERS.length} aseguradoras
       </label>
       <div className="flex flex-col sm:flex-row items-stretch gap-3">
         {/* Con forma de placa: el formato se reconoce de un vistazo. */}

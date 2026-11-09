@@ -23,7 +23,7 @@ import { INSURERS, SITE, waLink } from "@/lib/site";
 export const metadata: Metadata = buildMetadata({
   title: "Seguros para personas y empresas | VanTrust",
   description:
-    "Seguros de carro, hogar, vida, salud y pólizas empresariales. Comparamos 10 aseguradoras para darte la mejor opción. Cotiza gratis con VanTrust.",
+    `Seguros de carro, hogar, vida, salud y pólizas empresariales. Comparamos ${INSURERS.length} aseguradoras para darte la mejor opción. Cotiza gratis con VanTrust.`,
   path: "/seguros",
 });
 

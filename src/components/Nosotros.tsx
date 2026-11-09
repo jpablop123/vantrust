@@ -12,7 +12,6 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Image, { type StaticImageData } from "next/image";
 import logoAllianz from "../../public/aseguradoras/allianz.png";
 import logoAxa from "../../public/aseguradoras/axa-colpatria.png";
-import logoCoomeva from "../../public/aseguradoras/coomeva.png";
 import logoEquidad from "../../public/aseguradoras/equidad.png";
 import logoHdi from "../../public/aseguradoras/hdi.png";
 import logoMundial from "../../public/aseguradoras/mundial.png";
@@ -26,7 +25,6 @@ import logoZurich from "../../public/aseguradoras/zurich.png";
 const LOGOS: Record<string, StaticImageData> = {
   Allianz: logoAllianz,
   "AXA Colpatria": logoAxa,
-  Coomeva: logoCoomeva,
   "Equidad Seguros": logoEquidad,
   "HDI Seguros": logoHdi,
   "Mundial Seguros": logoMundial,
@@ -43,7 +41,7 @@ const razones = [
   {
     icon: Search,
     titulo: "Comparamos por ti",
-    texto: "Analizamos más de 9 aseguradoras aliadas para encontrar la mejor opción en precio y cobertura, en todo el país.",
+    texto: `Comparamos ${INSURERS.length} aseguradoras aliadas para encontrar la mejor opción en precio y cobertura, en todo el país.`,
   },
   {
     icon: UserCheck,

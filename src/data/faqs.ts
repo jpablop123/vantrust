@@ -1,3 +1,4 @@
+import { INSURERS } from "@/lib/site";
 // Preguntas frecuentes del home. Viven aquí (no en el componente cliente)
 // para poder generar el FAQPage en el servidor.
 
@@ -14,7 +15,7 @@ export const FAQS_HOME: Faq[] = [
     cat: "General",
     question: "¿Por qué usar VanTrust y no ir directo a la aseguradora?",
     answer:
-      "Porque comparamos entre 10 aseguradoras aliadas para encontrarte la mejor cobertura al mejor precio. Si vas directo, solo ves una opción; con nosotros ves varias y eliges la que más te conviene, con un asesor que te acompaña en todo el proceso.",
+      `Porque comparamos entre ${INSURERS.length} aseguradoras aliadas para encontrarte la mejor cobertura al mejor precio. Si vas directo, solo ves una opción; con nosotros ves varias y eliges la que más te conviene, con un asesor que te acompaña en todo el proceso.`,
   },
   {
     cat: "General",

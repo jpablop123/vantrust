@@ -6,6 +6,7 @@ import { TodoPendiente, WhatsAppCTA } from "@/components/seo/Contenido";
 import { NEGOCIO } from "@/lib/negocio";
 import { TODO_SOBRE } from "@/data/seo/pendientes";
 import { buildMetadata, publicable } from "@/lib/seo";
+import { INSURERS } from "@/lib/site";
 
 // Hechos verificables que la IA puede citar. Nada inventado: lo que falte va
 // en TODO y la página queda en noindex.
@@ -14,7 +15,7 @@ const TODO = TODO_SOBRE;
 export const metadata: Metadata = buildMetadata({
   title: "Sobre VanTrust, agencia de seguros en Barranquilla",
   description:
-    "VanTrust es una agencia de seguros inscrita en el RUI, con oficina en Barranquilla y 10 aseguradoras aliadas. Conoce nuestros datos y escríbenos.",
+    `VanTrust es una agencia de seguros inscrita en el RUI, con oficina en Barranquilla y ${INSURERS.length} aseguradoras aliadas. Conoce nuestros datos y escríbenos.`,
   path: "/sobre-vantrust",
   noindex: !publicable(TODO),
 });

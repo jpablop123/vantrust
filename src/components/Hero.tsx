@@ -41,7 +41,7 @@ const stats: { value?: number; suffix?: string; text?: string; label: string }[]
 
 const trustSignals = [
   { icon: ShieldCheck, text: "Registro RUI Superfinanciera" },
-  { icon: BarChart3, text: "10 aseguradoras comparadas" },
+  { icon: BarChart3, text: `${INSURERS.length} aseguradoras comparadas` },
   { icon: DollarSign, text: "Mismo precio que ir directo" },
   { icon: Headphones, text: "Asesor humano asignado" },
 ];
