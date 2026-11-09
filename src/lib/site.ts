@@ -16,8 +16,14 @@ export const SITE = {
   // Único correo de contacto del sitio (pie, política de datos, términos).
   email: "coordinador@vantrust.com.co",
 
-  // Dirección
+  // Dirección (sede principal)
   address: "Calle 77b No. 59-61, oficina 612",
+  // Otras sedes. La dirección se muestra solo si está escrita aquí.
+  // TODO: dirección real de las sedes de Medellín y Bogotá.
+  sedes: [
+    { ciudad: "Medellín", direccion: "" },
+    { ciudad: "Bogotá", direccion: "" },
+  ],
 
   // Horario / respuesta
   responseTime: "1 hora",
@@ -28,7 +34,7 @@ export const SITE = {
   // Redes sociales (solo las cuentas oficiales confirmadas)
   social: {
     instagram: "https://www.instagram.com/vantrustseguros",
-    linkedin: "",
+    linkedin: "", // TODO: URL de la página de empresa en LinkedIn (sin esto no se muestra)
     facebook: "",
   },
 
