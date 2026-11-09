@@ -3,8 +3,9 @@ import TarjetaLead from "@/components/panel/TarjetaLead";
 import FiltrosAdmin from "@/components/panel/FiltrosAdmin";
 import MoverLeads from "@/components/panel/MoverLeads";
 import OrdenAdmin from "@/components/panel/OrdenAdmin";
+import CargaEquipo from "@/components/panel/CargaEquipo";
 import Paginacion from "@/components/panel/Paginacion";
-import { POR_PAGINA, equipo, eventosDe, leadsAdmin, type FiltrosAdmin as Filtros, type Pestana } from "@/lib/panel/leads";
+import { POR_PAGINA, cargaEquipo, equipo, eventosDe, leadsAdmin, type FiltrosAdmin as Filtros, type Pestana } from "@/lib/panel/leads";
 
 const PESTANAS: [Pestana, string][] = [
   ["abiertos", "Abiertos"], ["nuevo", "Nuevos"], ["contactado", "Contactados"], ["cotizado", "Cotizados"],
@@ -21,7 +22,7 @@ export default async function VistaAdmin({
   sp: Record<string, string | string[] | undefined>;
   nombreMiembro: string;
 }) {
-  const [{ leads, total, conteos }, miembros] = await Promise.all([leadsAdmin(filtros), equipo()]);
+  const [{ leads, total, conteos }, miembros, carga] = await Promise.all([leadsAdmin(filtros), equipo(), cargaEquipo()]);
   const eventos = await eventosDe(leads.map((l) => l.id));
   const asesores = miembros.filter((m) => m.rol === "asesor" && m.acceso);
 
@@ -42,6 +43,8 @@ export default async function VistaAdmin({
           <Link href="/panel" className="font-bold text-primary underline underline-offset-2">Ver todos los leads</Link>
         </div>
       )}
+      {!filtros.lead && <CargaEquipo carga={carga} activo={filtros.asesor} href={(a) => url({ asesor: a, pagina: "" })} />}
+
       <FiltrosAdmin filtros={filtros} asesores={asesores} />
 
       <nav aria-label="Etapas" className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -75,7 +78,14 @@ export default async function VistaAdmin({
       </div>
 
       {leads.length ? (
-        <div className="bg-white rounded-2xl border border-primary/10 divide-y divide-primary/10">
+        <div className="bg-white rounded-2xl border border-primary/10 divide-y divide-primary/10 overflow-hidden">
+          <div aria-hidden="true" className="hidden sm:flex items-center gap-3 px-5 py-2.5 bg-primary/[0.03] text-[11px] font-bold uppercase tracking-[0.1em] text-primary/45">
+            <span className="flex-1">Cliente</span>
+            <span className="text-right">Qué sigue · etapa · llegó</span>
+            <span className="w-44 pl-4">Asignado a</span>
+            <span className="w-9" />
+            <span className="w-5" />
+          </div>
           {leads.map((l) => (
             <TarjetaLead
               key={l.id}

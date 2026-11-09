@@ -261,3 +261,60 @@ export async function equipo(): Promise<MiembroEquipo[]> {
   for (const l of abiertos ?? []) n[l.asignado_a as string] = (n[l.asignado_a as string] ?? 0) + 1;
   return (filas ?? []).map((m) => ({ ...(m as Omit<MiembroEquipo, "abiertos">), abiertos: n[m.id] ?? 0 }));
 }
+
+export interface CargaAsesor {
+  /** uuid del asesor, o "sin" para los leads sin asignar. */
+  id: string;
+  nombre: string;
+  abiertos: number;
+  /** Abiertos que nadie ha contactado todavía. */
+  sinContactar: number;
+  /** Abiertos con el seguimiento ya vencido. */
+  atrasados: number;
+  /** Cerrados como ganados en los últimos 30 días. */
+  ganados30: number;
+}
+
+/**
+ * Cuánto tiene cada asesor ahora mismo, para el resumen del admin. Incluye a
+ * los asesores con acceso aunque no tengan leads, y "Sin asignar" al final.
+ */
+export async function cargaEquipo(): Promise<CargaAsesor[]> {
+  const db = getSupabase();
+  if (!db) return [];
+  const hace30 = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [{ data: miembros }, { data: abiertos }, { data: ganados }] = await Promise.all([
+    db.from("asesores").select("id, nombre, rol, acceso").order("nombre"),
+    db
+      .from("leads")
+      .select("asignado_a, etapa, primer_contacto_at, proximo_seguimiento")
+      .in("etapa", ["nuevo", "contactado", "cotizado"])
+      .limit(10000),
+    db.from("leads").select("asignado_a").eq("etapa", "ganado").gte("cerrado_at", hace30).limit(10000),
+  ]);
+
+  const ahora = Date.now();
+  const filas = new Map<string, CargaAsesor>();
+  const fila = (id: string, nombre: string) => {
+    if (!filas.has(id)) filas.set(id, { id, nombre, abiertos: 0, sinContactar: 0, atrasados: 0, ganados30: 0 });
+    return filas.get(id)!;
+  };
+  for (const m of miembros ?? []) if (m.rol === "asesor" && m.acceso) fila(m.id, m.nombre);
+  const nombreDe = new Map((miembros ?? []).map((m) => [m.id as string, m.nombre as string]));
+
+  for (const l of abiertos ?? []) {
+    const id = (l.asignado_a as string | null) ?? "sin";
+    const f = fila(id, id === "sin" ? "Sin asignar" : nombreDe.get(id) ?? "Asesor");
+    f.abiertos++;
+    if (!l.primer_contacto_at && l.etapa === "nuevo") f.sinContactar++;
+    if (l.proximo_seguimiento && Date.parse(l.proximo_seguimiento as string) <= ahora) f.atrasados++;
+  }
+  for (const l of ganados ?? []) {
+    if (!l.asignado_a) continue;
+    fila(l.asignado_a as string, nombreDe.get(l.asignado_a as string) ?? "Asesor").ganados30++;
+  }
+
+  const lista = [...filas.values()];
+  const sin = lista.filter((f) => f.id === "sin");
+  return [...lista.filter((f) => f.id !== "sin").sort((a, b) => b.abiertos - a.abiertos), ...sin];
+}

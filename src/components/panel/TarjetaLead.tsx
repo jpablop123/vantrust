@@ -18,6 +18,7 @@ import { hace } from "@/lib/panel/reglas";
 import { nombreCorto, proximaAccion, type Tono } from "@/lib/panel/proxima";
 import { useIntento } from "@/components/panel/useIntento";
 import Selector from "@/components/panel/Selector";
+import { colorAsesor, inicialesAsesor } from "@/lib/panel/colores-asesor";
 import Avatar, { IconoRamo } from "@/components/panel/Avatar";
 import MensajeWhatsApp from "@/components/panel/MensajeWhatsApp";
 import { enlaceWhatsApp, plantillasPara } from "@/lib/panel/mensajes";
@@ -213,7 +214,6 @@ export default function TarjetaLead({
             <span className="block text-sm text-muted truncate">
               {etiquetaRamo(lead.tipo_seguro)}
               {lead.ciudad ? ` · ${lead.ciudad}` : ""}
-              {verAsesor && <> · <span className="font-semibold text-primary/70">{lead.asesor_nombre ?? "Sin asignar"}</span></>}
             </span>
           </span>
           <span className="flex flex-wrap items-center gap-1.5 sm:justify-end shrink-0">
@@ -223,6 +223,19 @@ export default function TarjetaLead({
             {!pendiente && <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg ${COLOR_TONO[frase.tono]}`}>{frase.texto}</span>}
             {verAsesor && <span className={`${chip} ${COLOR_ETAPA[lead.etapa]}`}>{ETIQUETA_ETAPA[lead.etapa]}</span>}
             <span className="hidden sm:inline text-xs text-muted w-20 text-right">{hace(minutos)}</span>
+          </span>
+          {/* A quién está asignado: columna propia, con el color del asesor */}
+          <span className="shrink-0 sm:w-44 sm:pl-4 flex items-center gap-2 min-w-0" title={lead.asesor_nombre ? `Asignado a ${lead.asesor_nombre}` : "Sin asignar"}>
+            <span
+              aria-hidden="true"
+              className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${colorAsesor(lead.asignado_a)}`}
+            >
+              {lead.asignado_a ? inicialesAsesor(lead.asesor_nombre) : "!"}
+            </span>
+            <span className={`text-sm truncate ${lead.asignado_a ? "font-semibold text-primary" : "font-bold text-amber-700"}`}>
+              <span className="sr-only">Asignado a: </span>
+              {lead.asesor_nombre ?? "Sin asignar"}
+            </span>
           </span>
         </button>
         <a
