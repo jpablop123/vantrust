@@ -16,12 +16,10 @@ const SEGUROS_TOP: { nombre: string; slug: string }[] = [
   { nombre: "Seguro de salud", slug: "salud" },
   { nombre: "Seguro de hogar", slug: "hogar" },
   { nombre: "Seguro de vida", slug: "vida" },
-  { nombre: "Seguro Pyme", slug: "pyme" },
   { nombre: "Póliza de cumplimiento", slug: "cumplimiento" },
 ];
 
 const VANTRUST_LINKS: { nombre: string; href: string }[] = [
-  { nombre: "Todos los seguros", href: "/seguros" },
   { nombre: "Cómo funciona", href: "/#como-funciona" },
   { nombre: "Sobre Vantrust", href: "/sobre-vantrust" },
   { nombre: "Aseguradoras aliadas", href: "/aseguradoras" },
@@ -113,6 +111,16 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/pymes" className={linkCls}>
+                  Seguros para empresas
+                </Link>
+              </li>
+              <li>
+                <Link href="/seguros" className={`font-semibold text-accent/90 ${linkCls}`}>
+                  Ver todos los seguros →
+                </Link>
+              </li>
             </ul>
           </div>
 
