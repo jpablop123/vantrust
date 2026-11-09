@@ -108,7 +108,7 @@ export default function ContactForm() {
             </h2>
             <p className="text-muted text-lg leading-relaxed mb-8">
               Llena el formulario y un asesor se comunicará contigo en
-              un plazo aproximado de 1 hora con las mejores opciones personalizadas.
+              un plazo aproximado de 1 hora en horario hábil con las mejores opciones personalizadas.
             </p>
 
             <div className="space-y-5">
@@ -129,7 +129,7 @@ export default function ContactForm() {
                     </svg>
                   ),
                   title: "Respuesta rápida",
-                  text: "Te contactamos en un plazo aproximado de 1 hora",
+                  text: "Te contactamos en un plazo aproximado de 1 hora en horario hábil",
                 },
                 {
                   icon: (
@@ -352,7 +352,7 @@ export default function ContactForm() {
                     ¡Solicitud enviada con éxito!
                   </p>
                   <p className="text-green-600 text-sm mt-1">
-                    Un asesor se comunicará contigo en un plazo aproximado de 1 hora.
+                    Un asesor se comunicará contigo en un plazo aproximado de 1 hora en horario hábil.
                   </p>
                 </motion.div>
               )}

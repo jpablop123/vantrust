@@ -125,7 +125,7 @@ export default async function SeguroPage({
                       Solicita tu cotización de {seguro.nombre}
                     </h2>
                     <p className="text-white/50 text-sm text-center mb-6">
-                      Completa tus datos y un asesor te contacta en aproximadamente 1 hora
+                      Completa tus datos y un asesor te contacta en aproximadamente 1 hora en horario hábil
                     </p>
                     <RamoForm
                       tipoSeguro={key}

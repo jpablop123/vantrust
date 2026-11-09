@@ -203,7 +203,7 @@ export default function CapturaLead() {
     },
     "solicitar-llamada": {
       h: "Te llamamos nosotros",
-      p: "Déjanos tu nombre y número y un asesor te llama en aproximadamente 1 hora.",
+      p: "Déjanos tu nombre y número y un asesor te llama en aproximadamente 1 hora en horario hábil.",
       boton: "Quiero que me llamen",
     },
   }[destino.tipo];

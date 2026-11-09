@@ -89,7 +89,7 @@ export default function GraciasContent() {
 
           <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/25 rounded-full px-5 py-2.5 text-green-400 text-sm font-semibold mt-6">
             <Clock className="w-4 h-4" />
-            Respuesta en aproximadamente {SITE.responseTime}
+            Respuesta en aproximadamente {SITE.responseTime} en horario hábil
           </div>
 
           {info?.resumen && info.resumen.length > 0 && (

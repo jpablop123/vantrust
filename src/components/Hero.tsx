@@ -155,7 +155,8 @@ export default function Hero() {
 
             <p className="hero-in text-lg sm:text-xl text-white/55 max-w-lg mb-9 leading-relaxed">
               Comparamos las principales aseguradoras del país y nos comunicamos
-              contigo en un plazo aproximado de 1 hora con opciones reales. Sin
+              contigo en un plazo aproximado de 1 hora,
+              en horario hábil, con opciones reales. Sin
               costo extra.
             </p>
 

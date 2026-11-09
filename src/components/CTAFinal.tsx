@@ -30,7 +30,7 @@ export default function CTAFinal() {
           </h2>
           <p className="text-white/50 text-lg mb-10 max-w-lg mx-auto">
             Cotiza gratis y compruébalo tú mismo. Nos comunicamos contigo en un
-            plazo aproximado de 1 hora. Sin compromiso, sin letra pequeña.
+            plazo aproximado de 1 hora en horario hábil. Sin compromiso, sin letra pequeña.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

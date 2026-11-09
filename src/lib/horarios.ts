@@ -26,5 +26,5 @@ export const HORARIO_LABELS: Record<string, string> = {
 };
 
 export function limiteDe(id: string): string {
-  return HORARIOS.find((h) => h.id === id)?.limite ?? "aproximadamente 1 hora";
+  return HORARIOS.find((h) => h.id === id)?.limite ?? "aproximadamente 1 hora en horario hábil";
 }

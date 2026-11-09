@@ -285,7 +285,7 @@ export default function SegurosIndex() {
               Los que más <span className="text-gold-gradient italic">cotizan</span>
             </h2>
             <p className="text-muted mt-3">
-              Empieza por aquí: te respondemos por WhatsApp en aproximadamente {SITE.responseTime}.
+              Empieza por aquí: te respondemos por WhatsApp en aproximadamente {SITE.responseTime} en horario hábil.
             </p>
           </div>
           <div className="grid lg:grid-cols-3 lg:grid-rows-2 gap-5">
@@ -389,7 +389,7 @@ export default function SegurosIndex() {
               </h2>
               <p className="text-white/60 max-w-xl mx-auto mb-8">
                 Cuéntale a un asesor qué quieres proteger y te dice qué seguro te
-                conviene. Gratis, sin compromiso y en aproximadamente {SITE.responseTime}.
+                conviene. Gratis, sin compromiso y en aproximadamente {SITE.responseTime} en horario hábil.
               </p>
               <a
                 href={waLink({ mensaje: "Hola, quiero que me ayuden a saber qué seguro necesito" })}

@@ -894,7 +894,7 @@ export default function CotizadorExpress() {
                   Últimos detalles
                 </h3>
                 <p className="text-white/40 text-sm text-center mb-6">
-                  Nos comunicamos contigo en un plazo aproximado de 1 hora
+                  Nos comunicamos contigo en un plazo aproximado de 1 hora en horario hábil
                 </p>
 
                 {submitError && (
@@ -1139,7 +1139,7 @@ export default function CotizadorExpress() {
                 >
                   <span className="text-green-400 font-semibold text-sm flex items-center justify-center gap-2">
                     <Clock className="w-4 h-4" />
-                    Respuesta en un plazo aproximado de 1 hora
+                    Respuesta en un plazo aproximado de 1 hora en horario hábil
                   </span>
                 </motion.div>
 
@@ -1189,7 +1189,7 @@ export default function CotizadorExpress() {
               {ramo === "salud" ? "Cotiza tu Seguro de Salud" : "Cotiza tu Seguro de Hogar"}
             </h3>
             <p className="text-white/40 text-sm text-center mb-6">
-              Completa tus datos y un asesor te contacta en aproximadamente 1 hora
+              Completa tus datos y un asesor te contacta en aproximadamente 1 hora en horario hábil
             </p>
             <RamoForm
               key={ramo}

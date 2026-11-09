@@ -50,7 +50,7 @@ export default function Footer() {
               </span>
             </p>
             <p className="text-white/50 text-sm mt-1.5">
-              Un asesor humano compara {INSURERS.length} aseguradoras por ti. Sin costo y sin compromiso.
+              En horario hábil (lunes a viernes, 8 a. m. a 7 p. m.). Un asesor humano compara {INSURERS.length} aseguradoras por ti, sin costo y sin compromiso.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
