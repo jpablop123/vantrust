@@ -19,7 +19,7 @@ export default function TerminosDeUso() {
       <LegalLayout
         title="Términos y Condiciones de Uso"
         subtitle="Condiciones generales de uso del sitio web de VanTrust"
-        lastUpdated="Marzo 2025"
+        lastUpdated="Noviembre 2026"
       >
         <TermsContent />
       </LegalLayout>

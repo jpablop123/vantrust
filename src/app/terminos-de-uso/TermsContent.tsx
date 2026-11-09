@@ -17,8 +17,11 @@ export default function TermsContent() {
           <p>
             VanTrust opera como <strong>agencia de seguros</strong> debidamente inscrita ante la
             Superintendencia Financiera de Colombia en el Registro Único de Intermediarios (RUI),
-            dedicada a la intermediación de seguros de vehículo, salud y vivienda en el territorio
-            colombiano.
+            dedicada a la intermediación de seguros para personas y empresas en el territorio
+            colombiano, entre ellos seguros de automóviles, salud, vida, hogar, arrendamiento,
+            viajes, exequiales y accidentes personales, y pólizas empresariales como cumplimiento,
+            responsabilidad civil, transporte de mercancías, todo riesgo, manejo, directores y
+            administradores (D&amp;O) y copropiedades. La oferta vigente se publica en el Sitio Web.
           </p>
           <p>
             El Sitio Web tiene como finalidad proporcionar información sobre los servicios de
@@ -362,7 +365,7 @@ export default function TermsContent() {
             relacionada con el mismo objeto.
           </p>
           <p className="mt-4 font-semibold text-primary">
-            Fecha de última actualización: Marzo 2025
+            Fecha de última actualización: Noviembre 2026
           </p>
         </div>
       ),

@@ -567,7 +567,7 @@ export default function PrivacyContent() {
             aceptación de la política actualizada.
           </p>
           <p className="mt-4 font-semibold text-primary">
-            Fecha de última actualización: Marzo 2025
+            Fecha de última actualización: Noviembre 2026
           </p>
         </div>
       ),
