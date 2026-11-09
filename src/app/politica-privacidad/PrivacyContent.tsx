@@ -41,7 +41,7 @@ export default function PrivacyContent() {
             </tbody>
           </table>
           <p>
-            VanTrust actúa como agencia de seguros debidamente inscrita ante la Superintendencia
+            Vantrust actúa como agencia de seguros debidamente inscrita ante la Superintendencia
             Financiera de Colombia en el Registro Único de Intermediarios (RUI), en cumplimiento de lo
             dispuesto en el Estatuto Orgánico del Sistema Financiero y la normativa aplicable a los
             intermediarios de seguros.
@@ -98,7 +98,7 @@ export default function PrivacyContent() {
       content: (
         <div className="space-y-3">
           <p>
-            VanTrust recolecta los siguientes datos personales según la etapa de interacción con el
+            Vantrust recolecta los siguientes datos personales según la etapa de interacción con el
             usuario:
           </p>
           <h4 className="font-semibold text-primary mt-4">3.1. Datos de contacto y cotización (formulario web)</h4>
@@ -167,7 +167,7 @@ export default function PrivacyContent() {
       title: "5. Base Legal del Tratamiento",
       content: (
         <div className="space-y-3">
-          <p>El tratamiento de datos personales por parte de VanTrust se fundamenta en:</p>
+          <p>El tratamiento de datos personales por parte de Vantrust se fundamenta en:</p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
               <strong>Autorización previa, expresa e informada del titular:</strong> Al enviar el
@@ -180,7 +180,7 @@ export default function PrivacyContent() {
               de seguro solicitada.
             </li>
             <li>
-              <strong>Obligación legal:</strong> VanTrust está obligada a verificar la identidad de sus
+              <strong>Obligación legal:</strong> Vantrust está obligada a verificar la identidad de sus
               clientes y realizar controles SAGRILAFT conforme a la normativa aplicable a intermediarios
               de seguros.
             </li>
@@ -198,12 +198,12 @@ export default function PrivacyContent() {
         <div className="space-y-3">
           <p>
             En cumplimiento de la <strong>Ley 2300 de 2023</strong> (&quot;Ley Dejen de Fregar&quot;),
-            VanTrust informa que:
+            Vantrust informa que:
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
               Al enviar el formulario de cotización, el usuario <strong>autoriza expresamente</strong>{" "}
-              a VanTrust para contactarlo a través de los siguientes canales: correo electrónico,
+              a Vantrust para contactarlo a través de los siguientes canales: correo electrónico,
               WhatsApp y llamada telefónica al número celular proporcionado.
             </li>
             <li>
@@ -219,12 +219,12 @@ export default function PrivacyContent() {
               <strong>{SITE.email}</strong> indicando el canal o canales que desea desactivar.
             </li>
             <li>
-              VanTrust atenderá las solicitudes de exclusión en un plazo máximo de{" "}
+              Vantrust atenderá las solicitudes de exclusión en un plazo máximo de{" "}
               <strong>cinco (5) días hábiles</strong> y confirmará al titular por escrito la
               desactivación del canal solicitado.
             </li>
             <li>
-              VanTrust no realizará más de <strong>un (1) contacto comercial al día</strong> por cada
+              Vantrust no realizará más de <strong>un (1) contacto comercial al día</strong> por cada
               canal autorizado, salvo que el titular lo solicite expresamente o exista una comunicación
               pendiente relacionada con una cotización activa.
             </li>
@@ -243,7 +243,7 @@ export default function PrivacyContent() {
           <ul className="list-disc pl-5 space-y-2">
             <li>
               <strong>Acceso:</strong> Conocer, actualizar y rectificar sus datos personales. El titular
-              podrá solicitar en cualquier momento una copia de la información que VanTrust tiene
+              podrá solicitar en cualquier momento una copia de la información que Vantrust tiene
               almacenada sobre él.
             </li>
             <li>
@@ -271,7 +271,7 @@ export default function PrivacyContent() {
             <li>
               <strong>Queja ante la SIC:</strong> Presentar quejas ante la Superintendencia de Industria
               y Comercio por presuntas infracciones a la normativa de protección de datos personales,
-              previo trámite de consulta o reclamo ante VanTrust.
+              previo trámite de consulta o reclamo ante Vantrust.
             </li>
           </ul>
 
@@ -289,7 +289,7 @@ export default function PrivacyContent() {
           <p>
             La solicitud deberá incluir: (i) nombre completo del titular, (ii) número de cédula,
             (iii) descripción de la solicitud, (iv) dirección de correo electrónico o teléfono para
-            recibir respuesta. VanTrust responderá en un plazo máximo de <strong>quince (15) días
+            recibir respuesta. Vantrust responderá en un plazo máximo de <strong>quince (15) días
             hábiles</strong> contados a partir de la recepción de la solicitud completa, prorrogable
             por ocho (8) días hábiles adicionales cuando las circunstancias lo justifiquen, informando
             al titular dentro de los primeros quince días.
@@ -340,7 +340,7 @@ export default function PrivacyContent() {
       content: (
         <div className="space-y-3">
           <p>
-            VanTrust podrá compartir los datos personales del titular con las siguientes categorías
+            Vantrust podrá compartir los datos personales del titular con las siguientes categorías
             de terceros, en calidad de encargados del tratamiento o en cumplimiento de obligaciones
             legales:
           </p>
@@ -348,7 +348,7 @@ export default function PrivacyContent() {
           <h4 className="font-semibold text-primary mt-4">9.1. Aseguradoras aliadas</h4>
           <p>
             Los datos del titular podrán ser compartidos con las compañías aseguradoras con las que
-            VanTrust tiene convenio de intermediación (incluyendo, de manera enunciativa y no
+            Vantrust tiene convenio de intermediación (incluyendo, de manera enunciativa y no
             limitativa: Seguros Bolívar, Suramericana S.A. (Sura), AXA Colpatria y Allianz Seguros
             S.A.) con el fin de generar cotizaciones comparativas, emitir pólizas y gestionar siniestros.
           </p>
@@ -409,7 +409,7 @@ export default function PrivacyContent() {
 
           <h4 className="font-semibold text-primary mt-4">9.3. Autoridades competentes</h4>
           <p>
-            VanTrust podrá compartir datos personales con la Superintendencia Financiera de Colombia,
+            Vantrust podrá compartir datos personales con la Superintendencia Financiera de Colombia,
             la Superintendencia de Industria y Comercio, la UIAF (Unidad de Información y Análisis
             Financiero) u otras autoridades cuando exista una obligación legal o requerimiento judicial
             que así lo exija.
@@ -453,7 +453,7 @@ export default function PrivacyContent() {
       content: (
         <div className="space-y-3">
           <p>
-            El sitio web de VanTrust utiliza cookies técnicas esenciales para el correcto
+            El sitio web de Vantrust utiliza cookies técnicas esenciales para el correcto
             funcionamiento del sitio. Estas cookies son necesarias para:
           </p>
           {/* TODO(revisión legal): texto actualizado al activar Meta Pixel, GA4 y
@@ -501,7 +501,7 @@ export default function PrivacyContent() {
         <div className="space-y-3">
           <p>
             En cumplimiento de la <strong>Circular Externa 029 de 2014</strong> de la Superintendencia
-            Financiera de Colombia y las disposiciones aplicables a intermediarios de seguros, VanTrust
+            Financiera de Colombia y las disposiciones aplicables a intermediarios de seguros, Vantrust
             informa que:
           </p>
           <ul className="list-disc pl-5 space-y-2">
@@ -513,7 +513,7 @@ export default function PrivacyContent() {
               listados nacionales de la UIAF y cualquier otra lista que la normativa exija consultar.
             </li>
             <li>
-              VanTrust se reserva el derecho de declinar o terminar una relación comercial cuando el
+              Vantrust se reserva el derecho de declinar o terminar una relación comercial cuando el
               resultado de las verificaciones SAGRILAFT arroje alertas que impidan continuar con la
               gestión del seguro, conforme a las políticas internas de administración de riesgos.
             </li>
@@ -531,7 +531,7 @@ export default function PrivacyContent() {
       content: (
         <div className="space-y-3">
           <p>
-            VanTrust implementa medidas de seguridad técnicas, administrativas y físicas razonables
+            Vantrust implementa medidas de seguridad técnicas, administrativas y físicas razonables
             para proteger los datos personales contra acceso no autorizado, pérdida, alteración o
             destrucción, incluyendo:
           </p>
@@ -551,11 +551,11 @@ export default function PrivacyContent() {
         <div className="space-y-3">
           <p>
             La presente Política de Privacidad entra en vigor a partir de su publicación en el sitio
-            web de VanTrust y permanecerá vigente mientras VanTrust continúe realizando actividades
+            web de Vantrust y permanecerá vigente mientras Vantrust continúe realizando actividades
             de tratamiento de datos personales.
           </p>
           <p>
-            VanTrust se reserva el derecho de modificar esta política en cualquier momento. Las
+            Vantrust se reserva el derecho de modificar esta política en cualquier momento. Las
             modificaciones sustanciales serán comunicadas a los titulares a través de:
           </p>
           <ul className="list-disc pl-5 space-y-1">
@@ -586,7 +586,7 @@ export default function PrivacyContent() {
             <li><strong>Dirección:</strong> Calle 77b No. 59-61, oficina 612, Barranquilla, Colombia</li>
           </ul>
           <p>
-            Si el titular considera que VanTrust no ha atendido adecuadamente su solicitud, podrá
+            Si el titular considera que Vantrust no ha atendido adecuadamente su solicitud, podrá
             acudir ante la <strong>Superintendencia de Industria y Comercio</strong> (Delegatura para
             la Protección de Datos Personales) para presentar la queja correspondiente.
           </p>

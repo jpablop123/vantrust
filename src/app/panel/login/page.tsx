@@ -12,7 +12,7 @@ export default async function LoginPage({
   const r = await miembroActual();
   if (r.ok) redirect(destino);
   return (
-    <TarjetaAcceso titulo="Entrar al panel" subtitulo="Leads y seguimiento del equipo VanTrust.">
+    <TarjetaAcceso titulo="Entrar al panel" subtitulo="Leads y seguimiento del equipo Vantrust.">
       {r.motivo === "sin_configurar" ? (
         <p className="text-white/70 text-sm">
           El panel todavía no está conectado a la base de datos. Faltan las variables

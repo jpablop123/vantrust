@@ -6,9 +6,9 @@ import LegalLayout from "@/components/LegalLayout";
 import PrivacyContent from "./PrivacyContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Política de privacidad | VanTrust",
+  title: "Política de privacidad | Vantrust",
   description:
-    "Política de tratamiento de datos personales de VanTrust, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013.",
+    "Política de tratamiento de datos personales de Vantrust, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013.",
   path: "/politica-privacidad",
 });
 

@@ -1,4 +1,4 @@
-// Datos de la entidad VanTrust para SEO, datos estructurados y AEO.
+// Datos de la entidad Vantrust para SEO, datos estructurados y AEO.
 //
 // Nombre, dirección y teléfono (NAP) tienen que ser idénticos en el sitio,
 // Google Business, redes y directorios: la IA y Google "confían" en una

@@ -27,9 +27,9 @@ const ICONOS = {
 } as const;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Guías de seguros: respuestas claras | VanTrust",
+  title: "Guías de seguros: respuestas claras | Vantrust",
   description:
-    "Guías de VanTrust sobre pólizas de cumplimiento, seguros de carro, salud, vida y hogar en Colombia, revisadas por asesores. Resuelve tus dudas aquí.",
+    "Guías de Vantrust sobre pólizas de cumplimiento, seguros de carro, salud, vida y hogar en Colombia, revisadas por asesores. Resuelve tus dudas aquí.",
   path: "/guias",
   // Un índice vacío es contenido delgado: se indexa cuando haya guías publicadas.
   noindex: publicadas.length === 0,
@@ -43,7 +43,7 @@ export default function GuiasIndex() {
         amplio
         migas={[{ nombre: "Guías", path: "/guias" }]}
         h1="Guías de seguros"
-        respuesta="Respuestas cortas y claras a las preguntas que más nos hacen sobre seguros en Colombia, escritas y revisadas por asesores de VanTrust."
+        respuesta="Respuestas cortas y claras a las preguntas que más nos hacen sobre seguros en Colombia, escritas y revisadas por asesores de Vantrust."
       >
         {grupos.length > 1 && (
           <nav aria-label="Temas" className="mt-8 -mx-4 px-4 overflow-x-auto">

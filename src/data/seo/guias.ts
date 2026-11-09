@@ -2,7 +2,7 @@
 //
 // Formato obligatorio: respuesta directa en los 2–3 primeros renglones,
 // después detalle/tablas/pasos, FAQ de 3–5 preguntas, autor real y fecha, y
-// CTA de WhatsApp del ramo. Claude redacta; un asesor de VanTrust revisa.
+// CTA de WhatsApp del ramo. Claude redacta; un asesor de Vantrust revisa.
 // Sin `revisadoPor` y `autor`, la guía queda en noindex y no se enlaza.
 
 import type { Guia } from "./tipos";

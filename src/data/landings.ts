@@ -32,14 +32,14 @@ export interface Beneficio {
 export const LANDINGS: Landing[] = [
   {
     slug: "seguro-carro-barranquilla",
-    metaTitle: "Seguro de carro en Barranquilla con asesor | VanTrust",
+    metaTitle: "Seguro de carro en Barranquilla con asesor | Vantrust",
     metaDescription:
       "Cotiza el seguro todo riesgo de tu carro en Barranquilla. Un asesor te escribe por WhatsApp con opciones de varias aseguradoras y te acompaña si chocas.",
     etiqueta: "Seguro de carro · Barranquilla",
     titulo: "Asegura tu carro con alguien",
     tituloDestacado: "que te contesta",
     subtitulo:
-      "Escribe tu placa y tu WhatsApp. Un asesor de VanTrust en Barranquilla te escribe con opciones de varias aseguradoras, sin call center.",
+      "Escribe tu placa y tu WhatsApp. Un asesor de Vantrust en Barranquilla te escribe con opciones de varias aseguradoras, sin call center.",
     beneficios: [
       {
         titulo: "Asesor humano por WhatsApp",
@@ -60,7 +60,7 @@ export const LANDINGS: Landing[] = [
   },
   {
     slug: "cumplimiento-licitaciones",
-    metaTitle: "Pólizas de cumplimiento para licitaciones y contratos | VanTrust",
+    metaTitle: "Pólizas de cumplimiento para licitaciones y contratos | Vantrust",
     metaDescription:
       "¿Te pidieron póliza de cumplimiento para una licitación o contrato? Un asesor revisa los requisitos contigo y gestiona la póliza con la aseguradora.",
     etiqueta: "Pólizas de cumplimiento",
@@ -88,7 +88,7 @@ export const LANDINGS: Landing[] = [
   },
   {
     slug: "renovacion-poliza",
-    metaTitle: "¿Se vence tu póliza? Compara antes de renovar | VanTrust",
+    metaTitle: "¿Se vence tu póliza? Compara antes de renovar | Vantrust",
     metaDescription:
       "Déjanos la fecha de vencimiento de tu seguro de auto, hogar, salud o empresa. Te avisamos 30 días antes y te comparamos aseguradoras.",
     etiqueta: "Renovación de pólizas",

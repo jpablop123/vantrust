@@ -170,7 +170,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       "Verificar con el asesor: Decreto 780 de 2016, arts. 2.2.4.1 a 2.2.4.6 (planes voluntarios, tipos, libre elección EPS/plan, afiliación al contributivo, renovación sin nuevas preexistencias) — https://normograma.supersalud.gov.co/compilacion/docs/decreto_0780_2016.htm",
       "Verificar con el asesor: Decreto 780 de 2016, arts. 2.2.4.1.5, 2.2.4.1.17 y 2.2.4.1.18 (vigilancia de la Supersalud a la prepagada, definición de preexistencia, exclusiones expresas) — https://normograma.supersalud.gov.co/compilacion/docs/decreto_0780_2016.htm",
       "Verificar con el asesor: Código de Comercio, art. 1058 (declaración del estado del riesgo, reticencia) — http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr032.html",
-      "Confirmar con el asesor qué tipos de plan de salud comercializa VanTrust (pólizas de salud, prepagada o ambos) y con qué aseguradoras.",
+      "Confirmar con el asesor qué tipos de plan de salud comercializa Vantrust (pólizas de salud, prepagada o ambos) y con qué aseguradoras.",
       "Periodos de carencia: no se encontró norma general que los fije; el asesor puede agregar los de los planes que vende, con su fuente.",
     ],
   },
@@ -340,7 +340,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       PENDIENTE_CASO,
       "Verificar con el asesor: Código de Comercio, arts. 1142, 1146 y 1159 (beneficiarios por defecto, designación intransferible, prohibición de revocación por el asegurador en vida) — http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr035.html",
       "Verificar con el asesor: Decreto 2555 de 2010, art. 2.36.2.2.5 (sustituido por el Decreto 673 de 2014): el deudor hipotecario puede contratar con otra aseguradora si cumple las condiciones del pliego — https://normograma.com/keralty/compilacion/docs/decreto_0673_2014.htm",
-      "Confirmar con el asesor si los productos de vida que comercializa VanTrust incluyen incapacidad total y permanente y enfermedades graves.",
+      "Confirmar con el asesor si los productos de vida que comercializa Vantrust incluyen incapacidad total y permanente y enfermedades graves.",
     ],
   },
 
@@ -502,7 +502,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       "Verificar con el asesor: Decreto 2555 de 2010, arts. 2.36.2.2.1 y 2.36.2.2.5 (sustituidos por el Decreto 673 de 2014): licitación de seguros asociados a créditos hipotecarios y derecho del deudor a contratar con otra aseguradora — https://normograma.com/keralty/compilacion/docs/decreto_0673_2014.htm",
-      "Confirmar con el asesor cómo tratan vendaval, inundación y agua desde la calle las pólizas de hogar que comercializa VanTrust.",
+      "Confirmar con el asesor cómo tratan vendaval, inundación y agua desde la calle las pólizas de hogar que comercializa Vantrust.",
     ],
   },
 
@@ -659,9 +659,9 @@ export const GUIAS_PERSONAS: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       "Verificar con el asesor: Ley 820 de 2003, arts. 1, 14, 15 y 16 (objeto: vivienda urbana; mérito ejecutivo; garantías de servicios públicos; prohibición de depósitos y cauciones reales) — http://www.secretariasenado.gov.co/senado/basedoc/ley_0820_2003.html",
-      "Confirmar que VanTrust comercializa el seguro de arrendamiento y con qué aseguradoras (ver todo de /seguros/arriendo en paginas.ts).",
+      "Confirmar que Vantrust comercializa el seguro de arrendamiento y con qué aseguradoras (ver todo de /seguros/arriendo en paginas.ts).",
       "Coberturas reales del producto: desde qué mes de mora paga, número máximo de cánones, administración, servicios, daños y gastos jurídicos.",
-      "Confirmar quién suele tomar y pagar la póliza en los productos que vende VanTrust (propietario, inmobiliaria o inquilino).",
+      "Confirmar quién suele tomar y pagar la póliza en los productos que vende Vantrust (propietario, inmobiliaria o inquilino).",
     ],
   },
 
@@ -818,7 +818,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       "Verificar con el asesor: Código de Comercio, arts. 1047 (fechas y horas de vigencia en la póliza), 1066 (plazo de pago de la prima), 1068 (terminación automática por mora) y 1070 (prima devengada en caso de siniestro) — http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr032.html",
       "Verificar con el asesor: Código de Comercio, art. 1159 (el asegurador no puede revocar el seguro de vida) — http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr035.html",
       "Verificar con el asesor: Decreto 780 de 2016, art. 2.2.4.5 parágrafo y art. 2.2.4.1.16 (renovación sin nuevas preexistencias; renovación y permanencia en prepagada) — https://normograma.supersalud.gov.co/compilacion/docs/decreto_0780_2016.htm",
-      "Confirmar con el asesor qué aseguradoras con las que trabaja VanTrust exigen inspección para vehículos que llegan de otra compañía y si reconocen la antigüedad o la buena siniestralidad.",
+      "Confirmar con el asesor qué aseguradoras con las que trabaja Vantrust exigen inspección para vehículos que llegan de otra compañía y si reconocen la antigüedad o la buena siniestralidad.",
     ],
   },
 
@@ -981,7 +981,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       "Verificar con el asesor: Superintendencia Financiera, Concepto 2008041575-001 (comisiones según convenio intermediario-aseguradora, Decreto 2605 de 1993 art. 4; prohibición de ceder comisiones, art. 207 num. 3 EOSF) — https://www.superfinanciera.gov.co/publicaciones/15971",
       "Verificar con el asesor: Ley 1328 de 2009, arts. 5, 9 y 13 (derechos del consumidor financiero, información para comparar, Defensor del Consumidor Financiero) — http://www.secretariasenado.gov.co/senado/basedoc/ley_1328_2009.html",
       "RUI: no se encontró un Registro Único de Intermediarios de la Superintendencia Financiera para seguros generales; el RUI hallado es del Ministerio del Trabajo para riesgos laborales. No se cita. El asesor puede indicar cómo verificar la agencia (por ejemplo, con las aseguradoras que representa).",
-      "No se afirma en la guía que VanTrust tenga un registro vigente. Si el asesor quiere mencionarlo, que aporte el soporte.",
+      "No se afirma en la guía que Vantrust tenga un registro vigente. Si el asesor quiere mencionarlo, que aporte el soporte.",
     ],
   },
 
@@ -1159,7 +1159,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       "Verificar con el asesor: Comisión Europea, el seguro debe cubrir atención médica de urgencia, hospitalización y repatriación, incluida en caso de muerte — https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en",
       "Verificar con el asesor: Reglamento (UE) 2018/1806, Anexo II: Colombia exenta de visa para estancias cortas (revisar antes de publicar, porque la lista puede cambiar y hay un mecanismo de suspensión) — https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32018R1806",
       "Verificar con el asesor: Código de Comercio, art. 1058 (declaración del estado del riesgo) — https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr032.htm",
-      "Verificar con el asesor: qué planes de viaje ofrece VanTrust, sus montos de gastos médicos y si sirven como certificado para visa Schengen. No se mencionó ETIAS ni otros requisitos de entrada de países concretos por no tener fecha ni fuente oficial verificada.",
+      "Verificar con el asesor: qué planes de viaje ofrece Vantrust, sus montos de gastos médicos y si sirven como certificado para visa Schengen. No se mencionó ETIAS ni otros requisitos de entrada de países concretos por no tener fecha ni fuente oficial verificada.",
     ],
   },
 
@@ -1335,8 +1335,8 @@ export const GUIAS_PERSONAS: Guia[] = [
       "Verificar con el asesor: Ley 795 de 2003, art. 111 (adicionado por el art. 86 de la Ley 1328 de 2009): servicios funerarios en especie no son actividad aseguradora; definición de servicios funerarios (par. 1); aseguradoras indemnizan solo en dinero (par. 3) — https://normativa.colpensiones.gov.co/colpens/docs/ley_0795_2003.htm",
       "Verificar con el asesor: Superintendencia Financiera, Concepto 2013010872-002 del 22-03-2013 (servicios funerarios no son actividad aseguradora; las funerarias no están bajo su vigilancia; las cooperativas, bajo la Superintendencia de la Economía Solidaria) — https://www.superfinanciera.gov.co/publicaciones/10081626",
       "Verificar con el asesor: Código de Comercio, art. 1058 (declaración del estado del riesgo) — https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr032.htm",
-      "Verificar con el asesor: cómo opera en la práctica el pago del seguro exequial en las aseguradoras con las que trabaja VanTrust (reembolso a la familia o pago coordinado con la funeraria), dado que la ley dice que se indemniza en dinero previa comprobación del pago del servicio.",
-      "Verificar con el asesor: periodos de carencia, límites de edad, grupo familiar asegurable y traslados en los seguros exequiales que comercializa VanTrust (se dejó en general).",
+      "Verificar con el asesor: cómo opera en la práctica el pago del seguro exequial en las aseguradoras con las que trabaja Vantrust (reembolso a la familia o pago coordinado con la funeraria), dado que la ley dice que se indemniza en dinero previa comprobación del pago del servicio.",
+      "Verificar con el asesor: periodos de carencia, límites de edad, grupo familiar asegurable y traslados en los seguros exequiales que comercializa Vantrust (se dejó en general).",
     ],
   },
 
@@ -1458,7 +1458,7 @@ export const GUIAS_PERSONAS: Guia[] = [
           {
             tipo: "p",
             texto:
-              "Lo de declarar no es un detalle. El artículo 1058 del Código de Comercio obliga al tomador a declarar sinceramente los hechos que determinan el estado del riesgo; callar o declarar mal algo que habría cambiado la decisión de la aseguradora produce la nulidad relativa del seguro. Tu asesor en VanTrust te ayuda a comparar las opciones y a llenar bien la solicitud.",
+              "Lo de declarar no es un detalle. El artículo 1058 del Código de Comercio obliga al tomador a declarar sinceramente los hechos que determinan el estado del riesgo; callar o declarar mal algo que habría cambiado la decisión de la aseguradora produce la nulidad relativa del seguro. Tu asesor en Vantrust te ayuda a comparar las opciones y a llenar bien la solicitud.",
           },
         ],
       },
@@ -1496,8 +1496,8 @@ export const GUIAS_PERSONAS: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       "Verificar con el asesor: Código de Comercio, art. 1058 (declaración del estado del riesgo, reticencia) — https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr032.htm",
-      "Verificar con el asesor: definición de accidente (súbito, externo, violento e involuntario) y exclusiones por moto y deportes en las pólizas de accidentes personales que comercializa VanTrust (se dejó como \"muchas pólizas\").",
-      "Verificar con el asesor: la mención del SOAT y de la ARL es informativa y general; no se citaron normas ni coberturas por no haberlas verificado. VanTrust no vende SOAT.",
+      "Verificar con el asesor: definición de accidente (súbito, externo, violento e involuntario) y exclusiones por moto y deportes en las pólizas de accidentes personales que comercializa Vantrust (se dejó como \"muchas pólizas\").",
+      "Verificar con el asesor: la mención del SOAT y de la ARL es informativa y general; no se citaron normas ni coberturas por no haberlas verificado. Vantrust no vende SOAT.",
     ],
   },
 
@@ -1662,7 +1662,7 @@ export const GUIAS_PERSONAS: Guia[] = [
       "Verificar con el asesor: Código de Comercio, art. 1058 (reticencia, error inculpable, excepciones) — https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr032.htm",
       "Verificar con el asesor: Código de Comercio, arts. 1158 (examen médico no exime de declarar) y 1160 (irreductibilidad tras dos años) — https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr035.htm",
       "Verificar con el asesor: no se citó el Decreto 1084 de 2021 (seguros tomados por cuenta de deudores en otros créditos) porque no se pudo leer su texto en una fuente oficial. Si aplica, el asesor puede añadirlo.",
-      "Verificar con el asesor: requisitos de endoso y canal de radicación de los bancos con que trabajan los clientes de VanTrust (la Superfinanciera dijo que no hay norma que obligue a un canal digital de endosos).",
+      "Verificar con el asesor: requisitos de endoso y canal de radicación de los bancos con que trabajan los clientes de Vantrust (la Superfinanciera dijo que no hay norma que obligue a un canal digital de endosos).",
     ],
   },
 ];

@@ -20,7 +20,7 @@ export default function LegalLayout({ title, subtitle, lastUpdated, children }: 
             <Link href="/">
               <Image
                 src={logoDark}
-                alt="VanTrust"
+                alt="Vantrust"
                 style={{ height: "56px", width: "auto" }}
               />
             </Link>

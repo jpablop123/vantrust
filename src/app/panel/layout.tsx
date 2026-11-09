@@ -3,7 +3,7 @@ import HojaContactoProvider from "@/components/panel/HojaContacto";
 
 // El panel es privado: fuera de buscadores.
 export const metadata: Metadata = {
-  title: "Panel | VanTrust",
+  title: "Panel | Vantrust",
   robots: { index: false, follow: false },
 };
 

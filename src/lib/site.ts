@@ -1,9 +1,9 @@
 import { waMensajeDe } from "@/data/seguros";
 
-// Configuración central de VanTrust — fuente única de verdad para contacto y marca.
+// Configuración central de Vantrust — fuente única de verdad para contacto y marca.
 
 export const SITE = {
-  name: "VanTrust",
+  name: "Vantrust",
   legalName: "Vantrust Agencia de Seguros LTDA.",
   nit: "902.039.863-0", // DV calculado con algoritmo DIAN — confirmar con RUT
   city: "Barranquilla",
@@ -61,7 +61,7 @@ const WHATSAPP_NUMBER = (
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || SITE.whatsapp
 ).replace(/\D/g, "");
 
-export const WA_DEFAULT = "Hola, quiero cotizar un seguro con VanTrust";
+export const WA_DEFAULT = "Hola, quiero cotizar un seguro con Vantrust";
 
 export interface WaLead {
   nombre?: string;

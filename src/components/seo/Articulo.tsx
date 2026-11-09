@@ -115,7 +115,7 @@ export function LateralGuia({
         <div className="rounded-2xl bg-primary p-5">
           <p className="font-bold text-white leading-snug">¿Tienes un caso parecido?</p>
           <p className="text-white/60 text-sm mt-1.5 mb-4">
-            Un asesor de VanTrust te responde por WhatsApp, sin costo.
+            Un asesor de Vantrust te responde por WhatsApp, sin costo.
           </p>
           <a
             href={waHref(waMensaje)}

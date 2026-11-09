@@ -5,9 +5,9 @@ import Footer from "@/components/Footer";
 import GraciasContent from "./GraciasContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "¡Gracias por contactarnos! | VanTrust",
+  title: "¡Gracias por contactarnos! | Vantrust",
   description:
-    "Recibimos tu solicitud de cotización. Un asesor de VanTrust se comunicará contigo muy pronto.",
+    "Recibimos tu solicitud de cotización. Un asesor de Vantrust se comunicará contigo muy pronto.",
   path: "/gracias",
   noindex: true,
 });

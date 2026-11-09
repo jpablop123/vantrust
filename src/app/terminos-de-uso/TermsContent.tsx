@@ -11,11 +11,11 @@ export default function TermsContent() {
           <p>
             Los presentes Términos y Condiciones de Uso (en adelante, los &quot;Términos&quot;) regulan
             el acceso y uso del sitio web de <strong>Vantrust Agencia de Seguros LTDA.</strong> (en adelante,
-            &quot;VanTrust&quot; o el &quot;Sitio Web&quot;), disponible en el dominio vantrust.com.co y sus
+            &quot;Vantrust&quot; o el &quot;Sitio Web&quot;), disponible en el dominio vantrust.com.co y sus
             subdominios.
           </p>
           <p>
-            VanTrust opera como <strong>agencia de seguros</strong> debidamente inscrita ante la
+            Vantrust opera como <strong>agencia de seguros</strong> debidamente inscrita ante la
             Superintendencia Financiera de Colombia en el Registro Único de Intermediarios (RUI),
             dedicada a la intermediación de seguros para personas y empresas en el territorio
             colombiano, entre ellos seguros de automóviles, salud, vida, hogar, arrendamiento,
@@ -25,8 +25,8 @@ export default function TermsContent() {
           </p>
           <p>
             El Sitio Web tiene como finalidad proporcionar información sobre los servicios de
-            intermediación de seguros ofrecidos por VanTrust, permitir al usuario solicitar cotizaciones
-            de seguros y facilitar el contacto con el equipo comercial de VanTrust para la asesoría
+            intermediación de seguros ofrecidos por Vantrust, permitir al usuario solicitar cotizaciones
+            de seguros y facilitar el contacto con el equipo comercial de Vantrust para la asesoría
             y eventual contratación de pólizas de seguros.
           </p>
           <p>
@@ -42,32 +42,32 @@ export default function TermsContent() {
       content: (
         <div className="space-y-3">
           <p>
-            El usuario reconoce y acepta que VanTrust actúa exclusivamente como{" "}
+            El usuario reconoce y acepta que Vantrust actúa exclusivamente como{" "}
             <strong>intermediario de seguros</strong>, en los términos del artículo 41 del Estatuto
             Orgánico del Sistema Financiero (Decreto 663 de 1993) y la normativa complementaria
             aplicable. En consecuencia:
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              VanTrust <strong>NO es una compañía aseguradora</strong>. No emite, suscribe ni garantiza
+              Vantrust <strong>NO es una compañía aseguradora</strong>. No emite, suscribe ni garantiza
               pólizas de seguros. Las pólizas son emitidas directamente por las compañías aseguradoras
               legalmente constituidas y autorizadas por la Superintendencia Financiera de Colombia.
             </li>
             <li>
-              VanTrust actúa como enlace entre el usuario y las aseguradoras, facilitando la
+              Vantrust actúa como enlace entre el usuario y las aseguradoras, facilitando la
               comparación de productos, la asesoría personalizada y la gestión documental necesaria
               para la contratación del seguro.
             </li>
             <li>
-              Las obligaciones derivadas de las pólizas de seguros contratadas a través de VanTrust
-              son responsabilidad exclusiva de la compañía aseguradora emisora. VanTrust no asume
+              Las obligaciones derivadas de las pólizas de seguros contratadas a través de Vantrust
+              son responsabilidad exclusiva de la compañía aseguradora emisora. Vantrust no asume
               responsabilidad por el cumplimiento, cobertura, rechazo de siniestros o cualquier
               decisión de la aseguradora respecto a la póliza contratada.
             </li>
             <li>
               El costo de las pólizas de seguros es{" "}
               <strong>exactamente el mismo</strong> que si el usuario las adquiriera directamente con
-              la aseguradora. VanTrust recibe su remuneración a través de comisiones pagadas por las
+              la aseguradora. Vantrust recibe su remuneración a través de comisiones pagadas por las
               aseguradoras, sin que esto represente un sobrecosto para el usuario.
             </li>
           </ul>
@@ -92,7 +92,7 @@ export default function TermsContent() {
             <li>
               Los precios, coberturas y condiciones mostrados o comunicados durante el proceso de
               cotización son <strong>referenciales e indicativos</strong>. Los valores definitivos
-              serán confirmados por un asesor de VanTrust después de verificar la información
+              serán confirmados por un asesor de Vantrust después de verificar la información
               proporcionada y consultar las condiciones vigentes con las aseguradoras correspondientes.
             </li>
             <li>
@@ -131,15 +131,15 @@ export default function TermsContent() {
             </li>
             <li>
               No utilizar el Sitio Web para fines ilegales, abusivos o que puedan causar daños a
-              VanTrust, a otros usuarios o a terceros.
+              Vantrust, a otros usuarios o a terceros.
             </li>
             <li>
               No intentar acceder a áreas restringidas del Sitio Web, a los servidores o a las bases
-              de datos de VanTrust sin autorización.
+              de datos de Vantrust sin autorización.
             </li>
             <li>
               No reproducir, distribuir, modificar ni hacer uso comercial del contenido del Sitio Web
-              sin autorización expresa de VanTrust.
+              sin autorización expresa de Vantrust.
             </li>
             <li>
               Ser mayor de dieciocho (18) años de edad para utilizar los servicios de cotización y
@@ -158,7 +158,7 @@ export default function TermsContent() {
             textos, gráficos, imágenes, fotografías, logotipos, iconos, diseño visual, código fuente,
             software, bases de datos, marcas, nombres comerciales y demás elementos protegibles por
             la legislación colombiana e internacional de propiedad intelectual, son propiedad exclusiva
-            de VanTrust o de sus licenciantes, y están protegidos por:
+            de Vantrust o de sus licenciantes, y están protegidos por:
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>La Ley 23 de 1982 (Ley de Derechos de Autor de Colombia).</li>
@@ -169,13 +169,13 @@ export default function TermsContent() {
           <p>
             Queda expresamente prohibida la reproducción, distribución, comunicación pública,
             transformación o cualquier forma de explotación, total o parcial, de los contenidos del
-            Sitio Web sin autorización previa y por escrito de VanTrust.
+            Sitio Web sin autorización previa y por escrito de Vantrust.
           </p>
           <p>
             Las marcas y logotipos de las compañías aseguradoras mostrados en el Sitio Web
             (incluyendo Bolívar, Sura, AXA, Allianz, entre otros) son propiedad de sus respectivos
             titulares y se utilizan únicamente con fines informativos para identificar a las
-            aseguradoras aliadas de VanTrust.
+            aseguradoras aliadas de Vantrust.
           </p>
         </div>
       ),
@@ -184,16 +184,16 @@ export default function TermsContent() {
       title: "6. Limitación de Responsabilidad",
       content: (
         <div className="space-y-3">
-          <p>VanTrust no será responsable por:</p>
+          <p>Vantrust no será responsable por:</p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
               <strong>Interrupciones del servicio:</strong> La disponibilidad del Sitio Web no se
-              garantiza de forma ininterrumpida. VanTrust podrá suspender temporal o definitivamente
+              garantiza de forma ininterrumpida. Vantrust podrá suspender temporal o definitivamente
               el acceso al Sitio Web por razones de mantenimiento, actualización, seguridad o fuerza
               mayor.
             </li>
             <li>
-              <strong>Decisiones de las aseguradoras:</strong> VanTrust no garantiza la aprobación de
+              <strong>Decisiones de las aseguradoras:</strong> Vantrust no garantiza la aprobación de
               cotizaciones, la emisión de pólizas ni el reconocimiento de siniestros por parte de las
               compañías aseguradoras. Estas decisiones son responsabilidad exclusiva de cada aseguradora.
             </li>
@@ -204,8 +204,8 @@ export default function TermsContent() {
             </li>
             <li>
               <strong>Contenidos de terceros:</strong> El Sitio Web podrá contener enlaces a sitios
-              web de terceros (aseguradoras, entidades regulatorias, etc.) sobre los cuales VanTrust
-              no tiene control. VanTrust no se responsabiliza por el contenido, políticas de
+              web de terceros (aseguradoras, entidades regulatorias, etc.) sobre los cuales Vantrust
+              no tiene control. Vantrust no se responsabiliza por el contenido, políticas de
               privacidad ni prácticas de dichos sitios.
             </li>
             <li>
@@ -215,14 +215,14 @@ export default function TermsContent() {
               formal por un asesor.
             </li>
             <li>
-              <strong>Virus o programas maliciosos:</strong> VanTrust implementa medidas de seguridad
+              <strong>Virus o programas maliciosos:</strong> Vantrust implementa medidas de seguridad
               razonables, pero no garantiza que el Sitio Web esté libre de virus, malware u otros
               elementos nocivos.
             </li>
           </ul>
           <p>
-            En ningún caso la responsabilidad total de VanTrust frente al usuario excederá el monto
-            efectivamente pagado por el usuario a VanTrust por los servicios prestados, si lo hubiere.
+            En ningún caso la responsabilidad total de Vantrust frente al usuario excederá el monto
+            efectivamente pagado por el usuario a Vantrust por los servicios prestados, si lo hubiere.
           </p>
         </div>
       ),
@@ -233,7 +233,7 @@ export default function TermsContent() {
         <div className="space-y-3">
           <p>
             El tratamiento de los datos personales recolectados a través del Sitio Web se rige por
-            la <strong>Política de Privacidad</strong> de VanTrust, disponible en{" "}
+            la <strong>Política de Privacidad</strong> de Vantrust, disponible en{" "}
             <a href="/politica-privacidad" className="text-accent hover:underline font-medium">
               vantrust.com.co/politica-privacidad
             </a>.
@@ -251,7 +251,7 @@ export default function TermsContent() {
       content: (
         <div className="space-y-3">
           <p>
-            VanTrust se reserva el derecho de modificar los presentes Términos y Condiciones en
+            Vantrust se reserva el derecho de modificar los presentes Términos y Condiciones en
             cualquier momento, sin necesidad de previo aviso. Las modificaciones serán efectivas a
             partir de su publicación en el Sitio Web.
           </p>
@@ -262,7 +262,7 @@ export default function TermsContent() {
           </p>
           <p>
             Cuando las modificaciones sean sustanciales y afecten significativamente los derechos del
-            usuario, VanTrust realizará esfuerzos razonables para notificar dichos cambios a través
+            usuario, Vantrust realizará esfuerzos razonables para notificar dichos cambios a través
             del Sitio Web o por los canales de comunicación disponibles.
           </p>
         </div>
@@ -304,7 +304,7 @@ export default function TermsContent() {
         <div className="space-y-3">
           <p>
             Antes de acudir a la jurisdicción ordinaria, el usuario podrá presentar sus reclamaciones
-            directamente a VanTrust a través de los siguientes canales:
+            directamente a Vantrust a través de los siguientes canales:
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Correo electrónico:</strong> coordinador@vantrust.com.co</li>
@@ -312,7 +312,7 @@ export default function TermsContent() {
             <li><strong>Dirección:</strong> Calle 77b No. 59-61, oficina 612, Barranquilla, Colombia</li>
           </ul>
           <p>
-            VanTrust se compromete a atender las reclamaciones en un plazo máximo de{" "}
+            Vantrust se compromete a atender las reclamaciones en un plazo máximo de{" "}
             <strong>quince (15) días hábiles</strong>, contados a partir de la recepción de la
             reclamación completa. Si la reclamación requiere un tiempo adicional, se informará al
             usuario dentro de los primeros quince días, indicando el plazo estimado de respuesta, el
@@ -320,7 +320,7 @@ export default function TermsContent() {
           </p>
           <p>
             En caso de que la reclamación esté relacionada con una póliza de seguro emitida por una
-            aseguradora, VanTrust facilitará la comunicación entre el usuario y la aseguradora
+            aseguradora, Vantrust facilitará la comunicación entre el usuario y la aseguradora
             correspondiente y acompañará al usuario en el proceso de reclamación, sin que esto
             implique la asunción de responsabilidad por las decisiones de la aseguradora.
           </p>
@@ -338,7 +338,7 @@ export default function TermsContent() {
             </li>
             <li>
               <strong>Defensoría del Consumidor Financiero:</strong> Para quejas contra las compañías
-              aseguradoras con las que VanTrust intermedia.
+              aseguradoras con las que Vantrust intermedia.
             </li>
           </ul>
         </div>
@@ -354,13 +354,13 @@ export default function TermsContent() {
             restantes cláusulas continuarán vigentes y surtirán plenos efectos legales.
           </p>
           <p>
-            <strong>No renuncia:</strong> El hecho de que VanTrust no ejerza alguno de los derechos
+            <strong>No renuncia:</strong> El hecho de que Vantrust no ejerza alguno de los derechos
             previstos en estos Términos no constituirá renuncia a los mismos, pudiendo ejercerlos en
             cualquier momento posterior.
           </p>
           <p>
             <strong>Totalidad del acuerdo:</strong> Estos Términos, junto con la Política de Privacidad,
-            constituyen el acuerdo íntegro entre el usuario y VanTrust respecto al uso del Sitio Web,
+            constituyen el acuerdo íntegro entre el usuario y Vantrust respecto al uso del Sitio Web,
             y reemplazan cualquier acuerdo, comunicación o propuesta anterior, ya sea oral o escrita,
             relacionada con el mismo objeto.
           </p>

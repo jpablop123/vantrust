@@ -193,7 +193,7 @@ export function EnlacesLocales({ enlaces }: { enlaces: { href: string; texto: st
 export function WhatsAppCTA({
   mensaje,
   titulo = "¿Hablamos por WhatsApp?",
-  texto = "Un asesor de VanTrust revisa tu caso y te muestra opciones de varias aseguradoras, sin costo.",
+  texto = "Un asesor de Vantrust revisa tu caso y te muestra opciones de varias aseguradoras, sin costo.",
 }: {
   mensaje: string;
   titulo?: string;

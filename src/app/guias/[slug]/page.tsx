@@ -86,7 +86,7 @@ export default async function GuiaPage({ params }: { params: Params }) {
               </span>
             </>
           ) : (
-            <span>Equipo VanTrust</span>
+            <span>Equipo Vantrust</span>
           )}
           <span aria-hidden>·</span>
           <span>
@@ -113,7 +113,7 @@ export default async function GuiaPage({ params }: { params: Params }) {
               <WhatsAppCTA
                 mensaje={g.waMensaje}
                 titulo="¿Te ayudamos con tu caso?"
-                texto="Escríbenos por WhatsApp y un asesor de VanTrust te responde con opciones de varias aseguradoras."
+                texto="Escríbenos por WhatsApp y un asesor de Vantrust te responde con opciones de varias aseguradoras."
               />
             </div>
             <RelacionadasTarjetas guias={relacionadas} />

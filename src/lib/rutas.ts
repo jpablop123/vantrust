@@ -24,7 +24,7 @@ export function todasLasRutas(): Ruta[] {
     { path: "/aseguradoras", titulo: "Aseguradoras aliadas", indexable: true, grupo: "principal" },
     { path: "/renovacion", titulo: "Renovación de pólizas", indexable: true, grupo: "principal" },
     { path: "/siniestros", titulo: "Qué hacer en un siniestro", indexable: publicable(TODO_SINIESTROS), grupo: "principal" },
-    { path: "/sobre-vantrust", titulo: "Sobre VanTrust", indexable: publicable(TODO_SOBRE), grupo: "principal" },
+    { path: "/sobre-vantrust", titulo: "Sobre Vantrust", indexable: publicable(TODO_SOBRE), grupo: "principal" },
     { path: "/guias", titulo: "Guías de seguros", indexable: GUIAS.some(guiaPublicable), grupo: "principal" },
   ];
 

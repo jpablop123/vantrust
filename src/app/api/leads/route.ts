@@ -263,7 +263,7 @@ async function sendEmail(data: LeadData, estado: Estado) {
   const etiqueta = estado === "parcial" ? "Nuevo lead (parcial)" : "Lead completo";
 
   await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "VanTrust <onboarding@resend.dev>",
+    from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
     to: destinatarios,
     replyTo: data.email || undefined,
     subject: `${etiqueta} - ${tipoLabel} | ${data.nombre.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
@@ -279,11 +279,11 @@ async function sendConfirmationToCustomer(data: LeadData) {
 
   const asesor = getAsesor();
   await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "VanTrust <onboarding@resend.dev>",
+    from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
     to: data.email,
     subject: asesor
-      ? `${asesor.nombre.split(" ")[0]} de VanTrust recibió tu solicitud`
-      : "¡Gracias por confiar en VanTrust! Recibimos tu solicitud",
+      ? `${asesor.nombre.split(" ")[0]} de Vantrust recibió tu solicitud`
+      : "¡Gracias por confiar en Vantrust! Recibimos tu solicitud",
     html: confirmationEmailHtml(data.nombre, tipoLabel, asesor),
   });
 }
@@ -332,7 +332,7 @@ async function sendWhatsAppNotification(data: LeadData) {
   const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || data.tipoSeguro;
   const horarioLabel = HORARIO_LABELS[data.horario] || "No especificado";
   const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro].filter(Boolean).join(" ");
-  const message = `*Nuevo Lead VanTrust*\n\n*${data.nombre}*\nEmail: ${data.email || "N/A"}\nTel: ${data.telefono}\nCiudad: ${data.ciudad || "N/A"}\nSeguro: ${tipoLabel}${data.placa ? `\nPlaca: ${data.placa}` : ""}${vehiculo ? `\nVehículo: ${vehiculo}` : ""}${data.uso_diario ? `\nUso: ${data.uso_diario}` : ""}\nHorario: ${horarioLabel}\n${data.mensaje ? `Mensaje: ${data.mensaje}` : ""}${data.fuente ? `\nFuente: ${data.fuente}` : ""}`;
+  const message = `*Nuevo Lead Vantrust*\n\n*${data.nombre}*\nEmail: ${data.email || "N/A"}\nTel: ${data.telefono}\nCiudad: ${data.ciudad || "N/A"}\nSeguro: ${tipoLabel}${data.placa ? `\nPlaca: ${data.placa}` : ""}${vehiculo ? `\nVehículo: ${vehiculo}` : ""}${data.uso_diario ? `\nUso: ${data.uso_diario}` : ""}\nHorario: ${horarioLabel}\n${data.mensaje ? `Mensaje: ${data.mensaje}` : ""}${data.fuente ? `\nFuente: ${data.fuente}` : ""}`;
 
   const res = await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, {
     method: "POST",

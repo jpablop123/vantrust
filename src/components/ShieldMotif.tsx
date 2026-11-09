@@ -1,4 +1,4 @@
-// Motivo de escudo VanTrust — elemento de marca reutilizable (premium).
+// Motivo de escudo Vantrust — elemento de marca reutilizable (premium).
 export default function ShieldMotif({
   className = "",
 }: {

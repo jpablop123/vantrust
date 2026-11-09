@@ -90,12 +90,12 @@ export function plantillasPara(lead: LeadCola, asesor: string, aseguradoras = ""
     primero: {
       clave: "primero",
       titulo: "Primer contacto",
-      texto: `${hola}, te habla ${yo} de VanTrust 👋 ${contexto(lead, ramo)}\n\nTe comparo opciones de varias aseguradoras (Sura, Bolívar, Allianz y más) para que elijas la que más te conviene, sin costo.\n\n${preguntaInicial(lead)}`,
+      texto: `${hola}, te habla ${yo} de Vantrust 👋 ${contexto(lead, ramo)}\n\nTe comparo opciones de varias aseguradoras (Sura, Bolívar, Allianz y más) para que elijas la que más te conviene, sin costo.\n\n${preguntaInicial(lead)}`,
     },
     reintento: {
       clave: "reintento",
       titulo: "No contestó",
-      texto: `${hola}, te escribo de nuevo de VanTrust por tu seguro de ${ramo}. Sé que a veces el día se complica 🙂\n\n¿Te queda mejor que te escriba más tarde o mañana?`,
+      texto: `${hola}, te escribo de nuevo de Vantrust por tu seguro de ${ramo}. Sé que a veces el día se complica 🙂\n\n¿Te queda mejor que te escriba más tarde o mañana?`,
     },
     cotizacion: {
       clave: "cotizacion",

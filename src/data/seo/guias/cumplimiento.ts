@@ -346,7 +346,7 @@ export const GUIAS_CUMPLIMIENTO: Guia[] = [
     todo: [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
-      "Confirmar con el asesor la lista de documentos, la antigüedad aceptada del certificado de Cámara de Comercio y la periodicidad de renovación del cupo en las aseguradoras con las que trabaja VanTrust.",
+      "Confirmar con el asesor la lista de documentos, la antigüedad aceptada del certificado de Cámara de Comercio y la periodicidad de renovación del cupo en las aseguradoras con las que trabaja Vantrust.",
       "Confirmar con el asesor cómo estudian las aseguradoras a los consorcios y uniones temporales.",
       `Verificar con el asesor: Código de Comercio, art. 1099 (subrogación en seguros de cumplimiento) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Decreto 1082 de 2015, art. 2.2.1.2.3.2.7 (no pueden exigir amparos no pedidos por la entidad) — ${FUENTE_D1082}`,
@@ -514,7 +514,7 @@ export const GUIAS_CUMPLIMIENTO: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1099 (subrogación en cumplimiento) y 1127 (definición del seguro de responsabilidad) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Decreto 1082 de 2015, arts. 2.2.1.2.3.1.5 (RC solo con seguro), 2.2.1.2.3.1.8 (RC obligatoria en obra y subcontratistas) y 2.2.1.2.3.1.17 (valores mínimos y vigencia) — ${FUENTE_D1082}`,
-      "Confirmar con el asesor si las pólizas de RC que maneja VanTrust incluyen RC patronal y cómo tratan a los subcontratistas.",
+      "Confirmar con el asesor si las pólizas de RC que maneja Vantrust incluyen RC patronal y cómo tratan a los subcontratistas.",
     ],
   },
 
@@ -859,7 +859,7 @@ export const GUIAS_CUMPLIMIENTO: Guia[] = [
       `Verificar con el asesor: Ley 1474 de 2011, art. 91 (fiducia o patrimonio autónomo para el anticipo) — ${FUENTE_L1474}`,
       `Verificar con el asesor: Ley 1150 de 2007, art. 7 (el siniestro se comunica con la notificación del acto administrativo) — ${FUENTE_L1150}`,
       "La diferencia conceptual entre anticipo y pago anticipado se explica en términos generales (es doctrina y jurisprudencia, no un artículo concreto). Confirmar con el asesor o un abogado.",
-      "Confirmar con el asesor si las aseguradoras con las que trabaja VanTrust permiten reducir el valor del amparo de anticipo a medida que se amortiza.",
+      "Confirmar con el asesor si las aseguradoras con las que trabaja Vantrust permiten reducir el valor del amparo de anticipo a medida que se amortiza.",
     ],
   },
 

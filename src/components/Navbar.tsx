@@ -37,7 +37,7 @@ export default function Navbar() {
           <a href="/#inicio" className="flex items-center">
             <Image
               src={logoWhite}
-              alt="VanTrust"
+              alt="Vantrust"
               style={{ height: "44px", width: "auto" }}
               priority
             />

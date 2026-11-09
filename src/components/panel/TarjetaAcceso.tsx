@@ -16,7 +16,7 @@ export default function TarjetaAcceso({
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[120%] h-80 bg-[radial-gradient(ellipse_at_top,rgba(191,161,92,0.18),transparent_70%)]" />
       <div className="relative z-10 w-full max-w-md">
         <div className="flex justify-center mb-8">
-          <Image src={logoWhite} alt="VanTrust" style={{ height: 48, width: "auto" }} priority />
+          <Image src={logoWhite} alt="Vantrust" style={{ height: 48, width: "auto" }} priority />
         </div>
         <div className="bg-white/[0.06] backdrop-blur-sm border border-white/10 rounded-3xl p-7 sm:p-9">
           <h1 className="text-2xl font-bold text-white">{titulo}</h1>
@@ -24,7 +24,7 @@ export default function TarjetaAcceso({
           {!subtitulo && <div className="mb-6" />}
           {children}
         </div>
-        <p className="text-center text-white/30 text-xs mt-6">Panel interno de VanTrust · Solo para el equipo</p>
+        <p className="text-center text-white/30 text-xs mt-6">Panel interno de Vantrust · Solo para el equipo</p>
       </div>
     </main>
   );

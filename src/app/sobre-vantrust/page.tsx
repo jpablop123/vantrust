@@ -13,9 +13,9 @@ import { INSURERS } from "@/lib/site";
 const TODO = TODO_SOBRE;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Sobre VanTrust, agencia de seguros en Barranquilla",
+  title: "Sobre Vantrust, agencia de seguros en Barranquilla",
   description:
-    `VanTrust es una agencia de seguros inscrita en el RUI, con oficina en Barranquilla y ${INSURERS.length} aseguradoras aliadas. Conoce nuestros datos y escríbenos.`,
+    `Vantrust es una agencia de seguros inscrita en el RUI, con oficina en Barranquilla y ${INSURERS.length} aseguradoras aliadas. Conoce nuestros datos y escríbenos.`,
   path: "/sobre-vantrust",
   noindex: !publicable(TODO),
 });
@@ -37,9 +37,9 @@ export default function SobreVantrust() {
     <>
       <Navbar />
       <PaginaHeader
-        migas={[{ nombre: "Sobre VanTrust", path: "/sobre-vantrust" }]}
-        h1="Sobre VanTrust"
-        respuesta={`VanTrust (${NEGOCIO.razonSocial}) es una agencia de seguros con oficina en Barranquilla. Asesora a personas y empresas, compara opciones de ${NEGOCIO.aseguradoras.length} aseguradoras y acompaña a sus clientes cuando tienen un siniestro.`}
+        migas={[{ nombre: "Sobre Vantrust", path: "/sobre-vantrust" }]}
+        h1="Sobre Vantrust"
+        respuesta={`Vantrust (${NEGOCIO.razonSocial}) es una agencia de seguros con oficina en Barranquilla. Asesora a personas y empresas, compara opciones de ${NEGOCIO.aseguradoras.length} aseguradoras y acompaña a sus clientes cuando tienen un siniestro.`}
       />
       <main className="bg-surface py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -55,7 +55,7 @@ export default function SobreVantrust() {
               ))}
             </dl>
           </section>
-          <WhatsAppCTA mensaje="Hola, quiero hablar con un asesor de VanTrust." />
+          <WhatsAppCTA mensaje="Hola, quiero hablar con un asesor de Vantrust." />
         </div>
       </main>
       <Footer />

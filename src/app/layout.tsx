@@ -23,9 +23,9 @@ const montserrat = Montserrat({
 // buildMetadata() (si no, heredarían el canonical del home).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "VanTrust | Agencia de seguros en Barranquilla",
+  title: "Vantrust | Agencia de seguros en Barranquilla",
   description: NEGOCIO.descripcion,
-  openGraph: { siteName: "VanTrust", locale: "es_CO", type: "website", images: [OG_IMAGE] },
+  openGraph: { siteName: "Vantrust", locale: "es_CO", type: "website", images: [OG_IMAGE] },
 };
 
 export default function RootLayout({

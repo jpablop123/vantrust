@@ -2,7 +2,7 @@
 // queda en noindex y fuera del sitemap (ver guiaPublicable en guias.ts).
 
 export const PENDIENTE_REVISION = [
-  "Autor: asesor real de VanTrust con nombre, cargo y foto.",
+  "Autor: asesor real de Vantrust con nombre, cargo y foto.",
   "Revisión y aprobación del texto por un asesor (llenar `revisadoPor`).",
 ];
 

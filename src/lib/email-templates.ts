@@ -39,7 +39,7 @@ function header(badge?: string, centrado = false): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="${centrado ? "center" : "left"}" style="vertical-align: middle;">
-            <img src="${LOGO}" width="150" alt="VanTrust"
+            <img src="${LOGO}" width="150" alt="Vantrust"
                  style="display: block; width: 150px; max-width: 150px; height: auto; border: 0; ${centrado ? "margin: 0 auto;" : ""}" />
             ${
               centrado
@@ -136,7 +136,7 @@ export function leadEmailHtml(
     .join("");
 
   const tel = escapeHtml(data.telefono);
-  const waMsg = `Hola ${data.nombre.split(" ")[0] || ""}, te escribo de VanTrust por tu solicitud de ${tipoLabel}`;
+  const waMsg = `Hola ${data.nombre.split(" ")[0] || ""}, te escribo de Vantrust por tu solicitud de ${tipoLabel}`;
 
   return wrapper(`
     ${header(tipoLabel)}
@@ -246,7 +246,7 @@ export function confirmationEmailHtml(
             <td style="padding: 16px 18px; vertical-align: middle;">
               <p style="margin: 0; font-family: ${FONT}; color: ${MUTED}; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;">Tu asesor asignado</p>
               <p style="margin: 4px 0 0; font-family: ${FONT}; color: ${NAVY}; font-size: 17px; font-weight: 700;">${escapeHtml(asesor.nombre)}</p>
-              <p style="margin: 2px 0 0; font-family: ${FONT}; color: ${MUTED}; font-size: 13px;">${escapeHtml(asesor.cargo)} · VanTrust</p>
+              <p style="margin: 2px 0 0; font-family: ${FONT}; color: ${MUTED}; font-size: 13px;">${escapeHtml(asesor.cargo)} · Vantrust</p>
             </td>
           </tr>
         </table>
@@ -260,7 +260,7 @@ export function confirmationEmailHtml(
     <tr>
       <td style="padding: 32px 30px 0;">
         <h1 style="margin: 0; font-family: ${FONT}; color: ${NAVY}; font-size: 22px; font-weight: 700; line-height: 1.3;">
-          ¡Gracias por confiar en VanTrust${firstName ? `, ${escapeHtml(firstName)}` : ""}!
+          ¡Gracias por confiar en Vantrust${firstName ? `, ${escapeHtml(firstName)}` : ""}!
         </h1>
         <p style="margin: 14px 0 0; font-family: ${FONT}; color: ${INK}; font-size: 15px; line-height: 1.65;">
           Recibimos tu solicitud de cotización de <strong>${escapeHtml(tipoLabel)}</strong>.

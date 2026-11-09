@@ -48,7 +48,7 @@ export default async function LandingPage({
       <div className="relative z-10">
         {/* Solo el logo: sin menú, nada que distraiga de la oferta */}
         <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between">
-          <Image src={logoWhite} alt="VanTrust" className="h-9 w-auto" priority />
+          <Image src={logoWhite} alt="Vantrust" className="h-9 w-auto" priority />
           <a
             href={wa}
             target="_blank"

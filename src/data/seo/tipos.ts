@@ -70,7 +70,7 @@ export interface Guia {
   ramoRuta: string;
   waMensaje: string;
   autor: Persona | null;
-  /** Asesor de VanTrust que aprobó el texto. Sin esto, noindex. */
+  /** Asesor de Vantrust que aprobó el texto. Sin esto, noindex. */
   revisadoPor: string | null;
   publicado: string; // AAAA-MM-DD
   actualizado: string;

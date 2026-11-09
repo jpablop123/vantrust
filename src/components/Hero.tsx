@@ -58,7 +58,7 @@ function HeroCard() {
         <ShieldMotif className="w-12 h-14 shrink-0" />
         <div>
           <p className="text-white font-bold text-lg leading-tight">
-            Protección VanTrust
+            Protección Vantrust
           </p>
           <p className="text-white/45 text-sm">Personas y empresas</p>
         </div>

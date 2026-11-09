@@ -1112,7 +1112,7 @@ export default function CotizadorExpress() {
                     <p className="text-white/70 text-sm leading-relaxed text-center">
                       Listo{" "}
                       <strong className="text-accent">{firstName}</strong>, un
-                      asesor de VanTrust te contactará al{" "}
+                      asesor de Vantrust te contactará al{" "}
                       <strong className="text-white">{data.celular}</strong>{" "}
                       antes de {getHorarioTime()} con opciones de:
                     </p>

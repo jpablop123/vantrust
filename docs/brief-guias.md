@@ -1,7 +1,7 @@
-# Brief para redactar guías de VanTrust
+# Brief para redactar guías de Vantrust
 
 ## Contexto
-VanTrust Agencia de Seguros LTDA., agencia (intermediario) en Barranquilla, Colombia. Trabaja con las aseguradoras de `INSURERS` en `src/lib/site.ts` (hoy 13: Afiancol, Allianz, AXA Colpatria, Colmena Seguros, Equidad Seguros, HDI Seguros, Mundial Seguros, SBS Seguros, Seguros Bolívar, Solidaria, Solunion, Sura y Zurich). No escribas la cifra en las guías.
+Vantrust Agencia de Seguros LTDA., agencia (intermediario) en Barranquilla, Colombia. Trabaja con las aseguradoras de `INSURERS` en `src/lib/site.ts` (hoy 13: Afiancol, Allianz, AXA Colpatria, Colmena Seguros, Equidad Seguros, HDI Seguros, Mundial Seguros, SBS Seguros, Seguros Bolívar, Solidaria, Solunion, Sura y Zurich). No escribas la cifra en las guías.
 Lo que la hace distinta: un asesor humano, respuesta rápida por WhatsApp y acompañamiento cuando hay un siniestro. No compite por precio.
 Lo que más dinero le deja: pymes (cumplimiento, RC, transporte) y auto todo riesgo.
 Las guías existen para posicionarse en Google y en las IA (ChatGPT, Gemini, Perplexity) y para convertir lectores en leads de WhatsApp.
@@ -13,7 +13,7 @@ Las guías existen para posicionarse en Google y en las IA (ChatGPT, Gemini, Per
    - Personaje creíble y de Barranquilla o la Costa cuando encaje (ej.: un contratista de obras en Soledad, una tienda en el centro, una familia en el norte de Barranquilla).
    - Sin cifras de dinero inventadas presentadas como reales. Si usas montos para explicar una cuenta (un deducible, por ejemplo), dilo claro: "supongamos un valor de…". Usa números redondos y obviamente ilustrativos.
    - Cuenta el antes, lo que pasó y el después, con la lección práctica.
-3. **SOAT.** VanTrust NO vende SOAT. No lo ofrezcas ni lo pongas en CTA. Solo puedes mencionarlo como dato informativo cuando sea imprescindible (ej.: en un choque con heridos, el SOAT atiende a los lesionados), sin sugerir que VanTrust lo vende.
+3. **SOAT.** Vantrust NO vende SOAT. No lo ofrezcas ni lo pongas en CTA. Solo puedes mencionarlo como dato informativo cuando sea imprescindible (ej.: en un choque con heridos, el SOAT atiende a los lesionados), sin sugerir que Vantrust lo vende.
 4. **No prometas resultados** ("te garantizamos que te pagan"). Sí puedes decir que el asesor acompaña el trámite.
 5. **No afirmes datos específicos de una aseguradora concreta** (deducibles, líneas, coberturas de un producto) salvo que estén verificados con una fuente oficial. Habla en general: "según la póliza", "en muchas pólizas".
 6. **Normas.** Cita leyes o artículos (Código de Comercio, Ley 80 de 1993, Ley 1150 de 2007, Decreto 1082 de 2015, Ley 1328 de 2009, Ley 1480 de 2011, Ley 820 de 2003, Código Nacional de Tránsito, etc.) solo si las verificaste con WebSearch en una fuente oficial o confiable: Secretaría del Senado, Función Pública (funcionpublica.gov.co/eva), Superintendencia Financiera, Fasecolda, Colombia Compra Eficiente, MinTransporte. Anota cada referencia en `todo` como "Verificar con el asesor: <norma> — <URL fuente>". Si no la pudiste verificar, no la cites.
@@ -27,7 +27,7 @@ Las guías existen para posicionarse en Google y en las IA (ChatGPT, Gemini, Per
 - Campos:
   - `slug`: el que se te asigne.
   - `titulo`: H1 en forma de pregunta, como la buscaría la gente.
-  - `title`: 60 caracteres o menos, sin "| VanTrust" (la plantilla lo agrega).
+  - `title`: 60 caracteres o menos, sin "| Vantrust" (la plantilla lo agrega).
   - `description`: 155 caracteres o menos, con un llamado a la acción suave.
   - `respuesta`: la respuesta directa en 2 o 3 frases. Es lo que citan Google y las IA, así que debe poder leerse sola.
   - `secciones`: 4 a 6. La primera es el caso ilustrativo. Incluye al menos una tabla o unos pasos.

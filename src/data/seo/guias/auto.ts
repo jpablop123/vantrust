@@ -179,7 +179,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "Si algo no te queda claro, pregúntalo antes de que pase algo. En VanTrust trabajamos con varias aseguradoras y un asesor te explica qué cubre cada opción y te acompaña en el trámite si tienes un siniestro.",
+              "Si algo no te queda claro, pregúntalo antes de que pase algo. En Vantrust trabajamos con varias aseguradoras y un asesor te explica qué cubre cada opción y te acompaña en el trámite si tienes un siniestro.",
           },
         ],
       },
@@ -225,8 +225,8 @@ export const GUIAS_AUTO: Guia[] = [
       `Verificar con el asesor: Código de Comercio, art. 1127 (seguro de responsabilidad) y art. 1133 (acción directa de la víctima) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, art. 1055 (riesgos inasegurables) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, art. 1075 (aviso del siniestro en tres días) y art. 1080 (pago en el mes siguiente) — ${FUENTE_CCO}`,
-      "Verificar con el asesor: que la RC por lesiones opere en exceso del SOAT en las pólizas que ofrece VanTrust.",
-      "Verificar con el asesor: cómo tratan las aseguradoras con las que trabaja VanTrust los daños por arroyos e inundación.",
+      "Verificar con el asesor: que la RC por lesiones opere en exceso del SOAT en las pólizas que ofrece Vantrust.",
+      "Verificar con el asesor: cómo tratan las aseguradoras con las que trabaja Vantrust los daños por arroyos e inundación.",
     ],
   },
 
@@ -369,7 +369,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "En VanTrust te mostramos las opciones de varias aseguradoras con sus deducibles a la vista para que compares antes de decidir.",
+              "En Vantrust te mostramos las opciones de varias aseguradoras con sus deducibles a la vista para que compares antes de decidir.",
           },
         ],
       },
@@ -408,8 +408,8 @@ export const GUIAS_AUTO: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, art. 1103 (deducible y prohibición de asegurarlo aparte) — ${FUENTE_CCO}`,
       `Verificar con el asesor: definición y función del deducible según Fasecolda (pregunta «¿Qué es y para qué sirve el deducible?») — ${FUENTE_FASECOLDA_FAQ}`,
-      "Verificar con el asesor: que el esquema porcentaje con mínimo en SMMLV sea el usual en las aseguradoras con las que trabaja VanTrust (el 10 % y 1 SMMLV del ejemplo son ilustrativos).",
-      "Verificar con el asesor: casos sin deducible (ej.: cuando responde el seguro del tercero culpable) en las pólizas que ofrece VanTrust.",
+      "Verificar con el asesor: que el esquema porcentaje con mínimo en SMMLV sea el usual en las aseguradoras con las que trabaja Vantrust (el 10 % y 1 SMMLV del ejemplo son ilustrativos).",
+      "Verificar con el asesor: casos sin deducible (ej.: cuando responde el seguro del tercero culpable) en las pólizas que ofrece Vantrust.",
     ],
   },
 
@@ -532,7 +532,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "No hay una cifra única: el precio sale de cotizar con los datos de tu carro, quién lo maneja y cómo lo usas. Cualquier precio publicado en una página sería un número que no aplica a tu carro ni a ti. Con los datos de tu vehículo, quién lo maneja y cómo lo usas, un asesor de VanTrust te cotiza con varias de las aseguradoras con las que trabajamos y te explica por qué una cuesta más que otra.",
+              "No hay una cifra única: el precio sale de cotizar con los datos de tu carro, quién lo maneja y cómo lo usas. Cualquier precio publicado en una página sería un número que no aplica a tu carro ni a ti. Con los datos de tu vehículo, quién lo maneja y cómo lo usas, un asesor de Vantrust te cotiza con varias de las aseguradoras con las que trabajamos y te explica por qué una cuesta más que otra.",
           },
           {
             tipo: "lista",
@@ -588,7 +588,7 @@ export const GUIAS_AUTO: Guia[] = [
       `Verificar con el asesor: Fasecolda, «la variable más significativa para el asegurador no es el carro en sí mismo, sino la persona» — ${FUENTE_FASECOLDA_FAQ}`,
       `Verificar con el asesor: Código de Comercio, art. 1058 (declaración del estado del riesgo, reticencia) y art. 1060 (aviso de agravación del riesgo) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, art. 1088 (carácter indemnizatorio del seguro de daños) — ${FUENTE_CCO}`,
-      "Verificar con el asesor: si las aseguradoras con las que trabaja VanTrust ponen límite de edad del vehículo para todo riesgo y si dan beneficio por no reclamar.",
+      "Verificar con el asesor: si las aseguradoras con las que trabaja Vantrust ponen límite de edad del vehículo para todo riesgo y si dan beneficio por no reclamar.",
     ],
   },
 
@@ -733,7 +733,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "En VanTrust te ayudamos a ordenar la flota, comparar la colectiva con las pólizas individuales en varias aseguradoras y acompañar a tus conductores cuando haya un siniestro.",
+              "En Vantrust te ayudamos a ordenar la flota, comparar la colectiva con las pólizas individuales en varias aseguradoras y acompañar a tus conductores cuando haya un siniestro.",
           },
         ],
       },
@@ -778,8 +778,8 @@ export const GUIAS_AUTO: Guia[] = [
       `Verificar con el asesor: Código de Comercio, art. 994 (seguro que debe tomar el transportador cuando el Gobierno lo exija) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, art. 1060 (aviso de agravación del riesgo, diez días) y art. 1075 (aviso del siniestro) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, art. 1127 y art. 1133 (responsabilidad civil y acción directa) — ${FUENTE_CCO}`,
-      "Verificar con el asesor: mínimo de vehículos y condiciones de la póliza colectiva de flota en las aseguradoras con las que trabaja VanTrust.",
-      "Verificar con el asesor: si las pólizas de flota que ofrece VanTrust exigen registrar conductores o cubren a cualquier conductor autorizado.",
+      "Verificar con el asesor: mínimo de vehículos y condiciones de la póliza colectiva de flota en las aseguradoras con las que trabaja Vantrust.",
+      "Verificar con el asesor: si las pólizas de flota que ofrece Vantrust exigen registrar conductores o cubren a cualquier conductor autorizado.",
       "Evaluar enlace a /pymes/transporte-de-mercancias desde la sección de mercancía.",
     ],
   },
@@ -932,7 +932,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "En VanTrust trabajamos con varias aseguradoras. Un asesor te ayuda a cotizar el carro antes de comprarlo, a coordinar la inspección y a que la póliza quede lista para el día de la entrega.",
+              "En Vantrust trabajamos con varias aseguradoras. Un asesor te ayuda a cotizar el carro antes de comprarlo, a coordinar la inspección y a que la póliza quede lista para el día de la entrega.",
           },
         ],
       },
@@ -977,8 +977,8 @@ export const GUIAS_AUTO: Guia[] = [
       `Verificar con el asesor: Código de Comercio, art. 1107 (la venta extingue el seguro, salvo consentimiento expreso del asegurador; devolución de la prima no devengada) — ${FUENTE_CCO_1107} y ${FUENTE_CCO}`,
       `Verificar con el asesor: Ley 769 de 2002, art. 47 (tradición: entrega más inscripción en el organismo de tránsito dentro de los 60 días hábiles siguientes) — ${FUENTE_LEY_769}`,
       `Verificar con el asesor: guía de valores de Fasecolda como referencia del valor asegurado — ${FUENTE_FASECOLDA_GUIA}`,
-      "Verificar con el asesor: desde qué momento (entrega o inscripción del traspaso) las aseguradoras con las que trabaja VanTrust consideran transferido el interés asegurado, y qué documentos aceptan para asegurar antes del traspaso.",
-      "Verificar con el asesor: si la inspección para tomar la póliza tiene costo en las aseguradoras con las que trabaja VanTrust y si hay límites de antigüedad del vehículo para todo riesgo.",
+      "Verificar con el asesor: desde qué momento (entrega o inscripción del traspaso) las aseguradoras con las que trabaja Vantrust consideran transferido el interés asegurado, y qué documentos aceptan para asegurar antes del traspaso.",
+      "Verificar con el asesor: si la inspección para tomar la póliza tiene costo en las aseguradoras con las que trabaja Vantrust y si hay límites de antigüedad del vehículo para todo riesgo.",
     ],
   },
 
@@ -1118,7 +1118,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "En VanTrust comparamos opciones en varias aseguradoras, gestionamos el endoso al banco y te acompañamos si hay un siniestro, también cuando el pago va primero a la entidad financiera.",
+              "En Vantrust comparamos opciones en varias aseguradoras, gestionamos el endoso al banco y te acompañamos si hay un siniestro, también cuando el pago va primero a la entidad financiera.",
           },
         ],
       },
@@ -1165,7 +1165,7 @@ export const GUIAS_AUTO: Guia[] = [
       `Verificar con el asesor: Decreto 673 de 2014, que sustituyó el Título 2 del Libro 36 de la Parte 2 del Decreto 2555 de 2010; art. 2.36.2.1.1 (invitación a aseguradoras, información igual, selección objetiva, elección del deudor y repetición cada dos años) — ${FUENTE_D673} y ${FUENTE_D673_FP}`,
       `Verificar con el asesor: concepto 2023054877-001-000 del 5 de julio de 2023 de la Superfinanciera (procedimientos, condiciones de aceptación o rechazo por escrito y Circular Básica Jurídica, Parte I, Título III, Capítulo I, num. 1.3) — ${FUENTE_SFC_2023}`,
       "Verificar con el asesor: las causales de rechazo de pólizas del numeral 1.3.2.5 de la Circular Básica Jurídica (no se pudieron leer en la fuente consultada) y si existe un plazo para que el banco responda en créditos de vehículo.",
-      "Verificar con el asesor: que en los créditos de vehículo de los bancos con que trabajan los clientes de VanTrust el banco pueda incluir el carro en su póliza colectiva si el deudor no entrega la renovación.",
+      "Verificar con el asesor: que en los créditos de vehículo de los bancos con que trabajan los clientes de Vantrust el banco pueda incluir el carro en su póliza colectiva si el deudor no entrega la renovación.",
     ],
   },
 
@@ -1318,7 +1318,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "Si chocas, actúa igual que con cualquier póliza: la guía «¿Qué hacer si chocas? Paso a paso para no complicar la reclamación» explica los pasos. En VanTrust un asesor te ayuda a comparar opciones de responsabilidad civil y todo riesgo en varias aseguradoras y te acompaña si tienes un siniestro.",
+              "Si chocas, actúa igual que con cualquier póliza: la guía «¿Qué hacer si chocas? Paso a paso para no complicar la reclamación» explica los pasos. En Vantrust un asesor te ayuda a comparar opciones de responsabilidad civil y todo riesgo en varias aseguradoras y te acompaña si tienes un siniestro.",
           },
         ],
       },
@@ -1356,9 +1356,9 @@ export const GUIAS_AUTO: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1127 (seguro de responsabilidad), 1128 (costos del proceso) y 1133 (acción directa de la víctima) — ${FUENTE_CCO}`,
-      "Verificar con el asesor: qué aseguradoras de las que trabaja VanTrust ofrecen pólizas solo de responsabilidad civil para carros particulares, con qué límites, deducibles y asistencias, y si las ofrecen para carros antiguos.",
-      "Verificar con el asesor: planes intermedios disponibles (por ejemplo, RC más pérdida total o hurto) en las aseguradoras con las que trabaja VanTrust.",
-      "Verificar con el asesor: que la RC por lesiones opere en exceso del SOAT en las pólizas que ofrece VanTrust.",
+      "Verificar con el asesor: qué aseguradoras de las que trabaja Vantrust ofrecen pólizas solo de responsabilidad civil para carros particulares, con qué límites, deducibles y asistencias, y si las ofrecen para carros antiguos.",
+      "Verificar con el asesor: planes intermedios disponibles (por ejemplo, RC más pérdida total o hurto) en las aseguradoras con las que trabaja Vantrust.",
+      "Verificar con el asesor: que la RC por lesiones opere en exceso del SOAT en las pólizas que ofrece Vantrust.",
     ],
   },
 
@@ -1504,7 +1504,7 @@ export const GUIAS_AUTO: Guia[] = [
           {
             tipo: "p",
             texto:
-              "Si tienes un accidente, avisa a la aseguradora cuanto antes: la ley da tres días desde que conoces el siniestro y la póliza puede ampliar ese plazo (artículo 1075 del Código de Comercio). En VanTrust un asesor compara opciones para vehículos de carga en varias aseguradoras y te acompaña en el trámite si hay un siniestro.",
+              "Si tienes un accidente, avisa a la aseguradora cuanto antes: la ley da tres días desde que conoces el siniestro y la póliza puede ampliar ese plazo (artículo 1075 del Código de Comercio). En Vantrust un asesor compara opciones para vehículos de carga en varias aseguradoras y te acompaña en el trámite si hay un siniestro.",
           },
         ],
       },
@@ -1551,7 +1551,7 @@ export const GUIAS_AUTO: Guia[] = [
       `Verificar con el asesor: Resolución 4959 de 2006 del Ministerio de Transporte, art. 9, literal h (RCE para el permiso de carga extradimensionada), según el listado de Fasecolda — ${FUENTE_FASECOLDA_RC_OBLIGATORIOS}`,
       `Verificar con el asesor: Código de Comercio, art. 1075 (aviso del siniestro en tres días) — ${FUENTE_CCO}`,
       "Verificar con el asesor: si el listado de Fasecolda está vigente y si hay otras pólizas obligatorias para empresas de servicio público de transporte de carga por carretera (no se encontró una exigencia general en las fuentes consultadas).",
-      "Verificar con el asesor: cómo tratan las aseguradoras con las que trabaja VanTrust el semirremolque, el sobrepeso, los límites de edad del vehículo y los conductores en las pólizas de pesados.",
+      "Verificar con el asesor: cómo tratan las aseguradoras con las que trabaja Vantrust el semirremolque, el sobrepeso, los límites de edad del vehículo y los conductores en las pólizas de pesados.",
     ],
   },
 ];

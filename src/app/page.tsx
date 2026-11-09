@@ -15,7 +15,7 @@ import Footer from "@/components/Footer";
 import { INSURERS } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Agencia de seguros en Barranquilla | VanTrust",
+  title: "Agencia de seguros en Barranquilla | Vantrust",
   description:
     `Compara seguros de carro, salud, vida, hogar y pólizas para empresas con ${INSURERS.length} aseguradoras. Asesoría gratis en Barranquilla. Cotiza en minutos.`,
   path: "/",

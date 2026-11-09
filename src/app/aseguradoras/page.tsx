@@ -7,8 +7,8 @@ import { INSURERS } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Aseguradoras con las que trabajamos | VanTrust",
-  description: `VanTrust compara opciones de ${INSURERS.length} aseguradoras en Colombia, entre ellas ${INSURERS.slice(0, 3).join(", ")}. Cotiza con todas desde un solo asesor.`,
+  title: "Aseguradoras con las que trabajamos | Vantrust",
+  description: `Vantrust compara opciones de ${INSURERS.length} aseguradoras en Colombia, entre ellas ${INSURERS.slice(0, 3).join(", ")}. Cotiza con todas desde un solo asesor.`,
   path: "/aseguradoras",
 });
 
@@ -31,8 +31,8 @@ export default function Aseguradoras() {
       <Navbar />
       <PaginaHeader
         migas={[{ nombre: "Aseguradoras", path: "/aseguradoras" }]}
-        h1="Aseguradoras con las que trabaja VanTrust"
-        respuesta={`VanTrust es una agencia de seguros de Barranquilla que trabaja con ${INSURERS.length} aseguradoras: ${INSURERS.join(", ")}. Comparamos sus opciones para encontrar la que mejor se ajusta a ti o a tu empresa.`}
+        h1="Aseguradoras con las que trabaja Vantrust"
+        respuesta={`Vantrust es una agencia de seguros de Barranquilla que trabaja con ${INSURERS.length} aseguradoras: ${INSURERS.join(", ")}. Comparamos sus opciones para encontrar la que mejor se ajusta a ti o a tu empresa.`}
       />
       <main className="bg-surface py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

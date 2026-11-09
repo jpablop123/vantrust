@@ -11,9 +11,9 @@ import { PYMES } from "@/data/seo/paginas";
 import { buildMetadata, publicable } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Seguros y pólizas para pymes en Barranquilla | VanTrust",
+  title: "Seguros y pólizas para pymes en Barranquilla | Vantrust",
   description:
-    "Pólizas de cumplimiento, responsabilidad civil, transporte y todo riesgo para pymes en Barranquilla. Compara aseguradoras con VanTrust. Escríbenos.",
+    "Pólizas de cumplimiento, responsabilidad civil, transporte y todo riesgo para pymes en Barranquilla. Compara aseguradoras con Vantrust. Escríbenos.",
   path: "/pymes",
 });
 
@@ -25,7 +25,7 @@ export default function PymesIndex() {
       <PaginaHeader
         migas={[{ nombre: "Pymes", path: "/pymes" }]}
         h1="Seguros y pólizas para pymes"
-        respuesta="En VanTrust tramitamos las pólizas que tu empresa necesita para contratar y operar: cumplimiento para licitaciones, responsabilidad civil, transporte de mercancías y todo riesgo para tus activos. Comparamos varias aseguradoras desde Barranquilla."
+        respuesta="En Vantrust tramitamos las pólizas que tu empresa necesita para contratar y operar: cumplimiento para licitaciones, responsabilidad civil, transporte de mercancías y todo riesgo para tus activos. Comparamos varias aseguradoras desde Barranquilla."
       />
       <main className="bg-surface py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

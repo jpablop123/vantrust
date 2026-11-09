@@ -7,7 +7,7 @@ import ShieldMotif from "@/components/ShieldMotif";
 import RenovacionForm from "@/components/RenovacionForm";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Renueva tu póliza comparando aseguradoras | VanTrust",
+  title: "Renueva tu póliza comparando aseguradoras | Vantrust",
   description:
     "¿Cuándo vence tu seguro de auto, hogar, salud o empresa? Te avisamos 30 días antes y te comparamos varias aseguradoras con un asesor humano. Sin costo.",
   path: "/renovacion",

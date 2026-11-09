@@ -11,7 +11,7 @@ export default function BarraPanel({ miembro, actual = "leads" }: { miembro: Mie
     <header className="bg-primary text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link href="/panel" className="flex items-center gap-3 shrink-0">
-          <Image src={logoWhite} alt="VanTrust" className="h-7 sm:h-8 w-auto max-w-none" />
+          <Image src={logoWhite} alt="Vantrust" className="h-7 sm:h-8 w-auto max-w-none" />
           <span className="hidden sm:inline text-white/40 text-sm border-l border-white/15 pl-3">Panel</span>
         </Link>
         {miembro.rol === "admin" && (

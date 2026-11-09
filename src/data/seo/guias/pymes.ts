@@ -166,7 +166,7 @@ export const GUIAS_PYMES: Guia[] = [
       `Verificar con el asesor: Decreto 1082 de 2015, arts. 2.2.1.2.3.1.12 (cumplimiento: mínimo 10 % y vigencia hasta la liquidación) y 2.2.1.2.3.1.13 (salarios: mínimo 5 %, plazo del contrato y tres años más) — ${FUENTE_D1082} y ${FUENTE_CCE_VALOR}`,
       `Verificar con el asesor: Decreto 1082 de 2015, art. 2.2.1.2.3.2.7 (las aseguradoras no pueden exigir amparos no pedidos por la entidad) — ${FUENTE_D1082}`,
       `Verificar con el asesor: Código de Comercio, art. 1099 (la limitación de subrogación no aplica a los seguros de cumplimiento) — ${FUENTE_CCO}`,
-      "Confirmar con el asesor si la prima de cumplimiento lleva IVA y gastos de expedición en las aseguradoras con las que trabaja VanTrust.",
+      "Confirmar con el asesor si la prima de cumplimiento lleva IVA y gastos de expedición en las aseguradoras con las que trabaja Vantrust.",
     ],
   },
 
@@ -325,7 +325,7 @@ export const GUIAS_PYMES: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Decreto 1082 de 2015, arts. 2.2.1.2.3.1.19 (la entidad declara el siniestro por acto administrativo), 2.2.1.2.3.2.5 (no expira por falta de pago ni se revoca) y 2.2.1.2.3.2.6 (inoponibilidad de excepciones) — ${FUENTE_D1082}`,
       `Verificar con el asesor: Código de Comercio, arts. 1058 (reticencia), 1068 (mora en la prima), 1077 (carga de la prueba), 1080 (plazo de pago) y 1081 (prescripción) — ${FUENTE_CCO}`,
-      "Confirmar con el asesor si las aseguradoras con las que trabaja VanTrust expiden cumplimiento para arrendamientos comerciales o si se canaliza por el seguro de arrendamiento.",
+      "Confirmar con el asesor si las aseguradoras con las que trabaja Vantrust expiden cumplimiento para arrendamientos comerciales o si se canaliza por el seguro de arrendamiento.",
     ],
   },
 
@@ -498,7 +498,7 @@ export const GUIAS_PYMES: Guia[] = [
       `Verificar con el asesor: Código de Comercio, arts. 1127 (seguro de responsabilidad), 1128 (costos del proceso) y 1133 (acción directa) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código Sustantivo del Trabajo, art. 216 (culpa del empleador) — ${FUENTE_CST_216}`,
       `Verificar con el asesor: Decreto 1082 de 2015, art. 2.2.1.2.3.1.8 (RC extracontractual en contratos de obra y subcontratistas) — ${FUENTE_D1082}`,
-      "Confirmar con el asesor los nombres de los amparos (predios, labores y operaciones; patronal; contratistas y subcontratistas; productos; vehículos propios y no propios; bienes bajo cuidado) tal como aparecen en los clausulados de las aseguradoras con las que trabaja VanTrust.",
+      "Confirmar con el asesor los nombres de los amparos (predios, labores y operaciones; patronal; contratistas y subcontratistas; productos; vehículos propios y no propios; bienes bajo cuidado) tal como aparecen en los clausulados de las aseguradoras con las que trabaja Vantrust.",
     ],
   },
 
@@ -666,7 +666,7 @@ export const GUIAS_PYMES: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1050 (póliza automática), 1075 (aviso en tres días), 1118 (inicio y fin de la responsabilidad del asegurador), 1120 (riesgos asegurables), 1122 (límite por valor declarado en transporte terrestre) y 1124 (quién puede contratarlo) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, arts. 1010 (valor que declara el remitente) y 1031 (indemnización a cargo del transportador) — ${FUENTE_CCO}`,
-      "Confirmar con el asesor qué amparos son básicos y cuáles adicionales (saqueo, huelga y asonada, terrorismo) y qué condiciones de seguridad piden para las rutas de la Costa las aseguradoras con las que trabaja VanTrust.",
+      "Confirmar con el asesor qué amparos son básicos y cuáles adicionales (saqueo, huelga y asonada, terrorismo) y qué condiciones de seguridad piden para las rutas de la Costa las aseguradoras con las que trabaja Vantrust.",
     ],
   },
 
@@ -811,7 +811,7 @@ export const GUIAS_PYMES: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, art. 1102 (infraseguro y regla proporcional) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, arts. 1088 (carácter indemnizatorio y lucro cesante por acuerdo expreso), 1089 (límite máximo: valor real), 1090 (valor de reposición) y 1105 (riesgos catastróficos excluidos salvo inclusión) — ${FUENTE_CCO}`,
-      "Confirmar con el asesor el alcance de incendio y aliadas, sustracción, anegación y cláusulas de tolerancia al infraseguro o de inventarios variables en las pólizas pyme de las aseguradoras con las que trabaja VanTrust.",
+      "Confirmar con el asesor el alcance de incendio y aliadas, sustracción, anegación y cláusulas de tolerancia al infraseguro o de inventarios variables en las pólizas pyme de las aseguradoras con las que trabaja Vantrust.",
     ],
   },
 
@@ -984,7 +984,7 @@ export const GUIAS_PYMES: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, art. 1088 (el lucro cesante debe ser objeto de acuerdo expreso) — ${FUENTE_CCO}`,
       `Verificar con el asesor: Código de Comercio, arts. 1077 (carga de la prueba) y 1102 (infraseguro) — ${FUENTE_CCO}`,
-      "Confirmar con el asesor cómo calculan el valor asegurado (utilidad bruta o gastos fijos más utilidad), qué períodos de indemnización ofrecen y el deducible en días en las aseguradoras con las que trabaja VanTrust.",
+      "Confirmar con el asesor cómo calculan el valor asegurado (utilidad bruta o gastos fijos más utilidad), qué períodos de indemnización ofrecen y el deducible en días en las aseguradoras con las que trabaja Vantrust.",
     ],
   },
 ];

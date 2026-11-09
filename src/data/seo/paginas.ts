@@ -13,12 +13,12 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/pymes/polizas-de-cumplimiento",
     seguroSlug: "cumplimiento",
     serviceType: "Póliza de cumplimiento",
-    title: "Póliza de cumplimiento para licitaciones | VanTrust",
+    title: "Póliza de cumplimiento para licitaciones | Vantrust",
     description:
       "Tramitamos tu póliza de cumplimiento para licitaciones y contratos con varias aseguradoras. Envíanos el pliego por WhatsApp y te asesoramos gratis.",
     h1: "Póliza de cumplimiento para licitaciones y contratos",
     respuesta:
-      "La póliza de cumplimiento es un seguro que garantiza a la entidad o empresa contratante que el contratista cumplirá lo pactado. Si no cumple, la aseguradora indemniza los perjuicios hasta el valor asegurado. En VanTrust la tramitamos con varias aseguradoras a partir del pliego o del contrato.",
+      "La póliza de cumplimiento es un seguro que garantiza a la entidad o empresa contratante que el contratista cumplirá lo pactado. Si no cumple, la aseguradora indemniza los perjuicios hasta el valor asegurado. En Vantrust la tramitamos con varias aseguradoras a partir del pliego o del contrato.",
     secciones: [
       {
         titulo: "¿Qué amparos puede incluir una póliza de cumplimiento?",
@@ -105,9 +105,9 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/pymes/responsabilidad-civil",
     seguroSlug: "responsabilidad-civil-extracontractual",
     serviceType: "Seguro de responsabilidad civil extracontractual",
-    title: "Póliza de responsabilidad civil para empresas | VanTrust",
+    title: "Póliza de responsabilidad civil para empresas | Vantrust",
     description:
-      "Protege tu empresa frente a reclamaciones de terceros con una póliza de responsabilidad civil extracontractual. Cotiza gratis con un asesor de VanTrust.",
+      "Protege tu empresa frente a reclamaciones de terceros con una póliza de responsabilidad civil extracontractual. Cotiza gratis con un asesor de Vantrust.",
     h1: "Póliza de responsabilidad civil extracontractual para empresas",
     respuesta:
       "La póliza de responsabilidad civil extracontractual cubre lo que tu empresa tendría que pagar a terceros por daños o lesiones que les cause sin querer durante su actividad, incluidos los gastos de defensa según las condiciones. Muchos contratos la exigen junto con la póliza de cumplimiento.",
@@ -165,9 +165,9 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/pymes/transporte-de-mercancias",
     seguroSlug: "transporte-de-mercancias",
     serviceType: "Seguro de transporte de mercancías",
-    title: "Seguro de transporte de mercancías | VanTrust",
+    title: "Seguro de transporte de mercancías | Vantrust",
     description:
-      "Asegura tu carga nacional o internacional con pólizas por despacho o automáticas. Compara opciones de varias aseguradoras con VanTrust. Cotiza gratis.",
+      "Asegura tu carga nacional o internacional con pólizas por despacho o automáticas. Compara opciones de varias aseguradoras con Vantrust. Cotiza gratis.",
     h1: "Seguro de transporte de mercancías",
     respuesta:
       "El seguro de transporte de mercancías cubre la pérdida o el daño de la carga mientras se transporta, desde que sale del origen hasta que llega al destino pactado. Puede tomarse por un solo despacho o como póliza automática para todos los envíos de un periodo.",
@@ -214,9 +214,9 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/pymes/todo-riesgo-pyme",
     seguroSlug: "todo-riesgo-danos-materiales",
     serviceType: "Seguro todo riesgo daños materiales",
-    title: "Seguro todo riesgo para pymes | VanTrust",
+    title: "Seguro todo riesgo para pymes | Vantrust",
     description:
-      "Protege los activos de tu empresa frente a incendio, terremoto, inundación y robo con un seguro todo riesgo. Cotiza gratis con un asesor de VanTrust.",
+      "Protege los activos de tu empresa frente a incendio, terremoto, inundación y robo con un seguro todo riesgo. Cotiza gratis con un asesor de Vantrust.",
     h1: "Seguro todo riesgo daños materiales para pymes",
     respuesta:
       "El seguro todo riesgo daños materiales protege los bienes físicos de la empresa, como edificio, maquinaria, equipos e inventario, frente a pérdidas o daños accidentales como incendio, explosión, terremoto, inundación o robo. Se puede complementar con lucro cesante y responsabilidad civil.",
@@ -276,12 +276,12 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/seguros/automoviles",
     seguroSlug: "automoviles",
     serviceType: "Seguro de automóviles",
-    title: "Seguro de carro todo riesgo: cotiza y compara | VanTrust",
+    title: "Seguro de carro todo riesgo: cotiza y compara | Vantrust",
     description:
       "Compara el seguro todo riesgo de tu carro entre varias aseguradoras. Te asesoramos gratis y te acompañamos si tienes un choque o un robo. Cotiza hoy.",
     h1: "Seguro de carro todo riesgo",
     respuesta:
-      "Un seguro de carro todo riesgo cubre los daños a tu vehículo (pérdida parcial o total), el hurto y la responsabilidad civil frente a terceros, además de asistencias como grúa o carro de reemplazo según el plan. En VanTrust comparamos opciones de varias aseguradoras y te acompañamos si tienes un siniestro.",
+      "Un seguro de carro todo riesgo cubre los daños a tu vehículo (pérdida parcial o total), el hurto y la responsabilidad civil frente a terceros, además de asistencias como grúa o carro de reemplazo según el plan. En Vantrust comparamos opciones de varias aseguradoras y te acompañamos si tienes un siniestro.",
     secciones: [
       {
         titulo: "¿Qué influye en el precio del seguro de tu carro?",
@@ -346,9 +346,9 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/seguros/salud",
     seguroSlug: "salud",
     serviceType: "Seguro de salud",
-    title: "Seguro de salud complementario a tu EPS | VanTrust",
+    title: "Seguro de salud complementario a tu EPS | Vantrust",
     description:
-      "Compara seguros de salud individuales y familiares que complementan tu EPS: consultas, hospitalización y cirugías. Asesoría gratis con VanTrust.",
+      "Compara seguros de salud individuales y familiares que complementan tu EPS: consultas, hospitalización y cirugías. Asesoría gratis con Vantrust.",
     h1: "Seguro de salud complementario a la EPS",
     respuesta:
       "Un seguro de salud te da acceso a una red privada de clínicas y especialistas, adicional a lo que ofrece tu EPS. Según el plan, cubre consultas, hospitalización, cirugías, urgencias y maternidad. Hay planes individuales y familiares.",
@@ -397,7 +397,7 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/seguros/vida",
     seguroSlug: "vida",
     serviceType: "Seguro de vida",
-    title: "Seguro de vida: protege a tu familia | VanTrust",
+    title: "Seguro de vida: protege a tu familia | Vantrust",
     description:
       "Seguro de vida para proteger a tu familia o respaldar una deuda. Te ayudamos a calcular cuánto asegurar y comparamos aseguradoras. Asesoría gratis.",
     h1: "Seguro de vida",
@@ -452,9 +452,9 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/seguros/hogar",
     seguroSlug: "hogar",
     serviceType: "Seguro de hogar",
-    title: "Seguro de hogar: casa y contenidos | VanTrust",
+    title: "Seguro de hogar: casa y contenidos | Vantrust",
     description:
-      "Protege tu vivienda y lo que hay dentro frente a incendio, terremoto, robo y daños por agua. Para propietarios e inquilinos. Cotiza gratis con VanTrust.",
+      "Protege tu vivienda y lo que hay dentro frente a incendio, terremoto, robo y daños por agua. Para propietarios e inquilinos. Cotiza gratis con Vantrust.",
     h1: "Seguro de hogar",
     respuesta:
       "El seguro de hogar protege la construcción de tu vivienda y lo que hay dentro (contenidos) frente a incendio, terremoto, robo y daños por agua, e incluye responsabilidad civil y asistencia domiciliaria según el plan. Sirve tanto a propietarios como a inquilinos.",
@@ -498,9 +498,9 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     ruta: "/seguros/arriendo",
     nombre: "Arriendo",
     serviceType: "Seguro de arrendamiento",
-    title: "Seguro de arrendamiento para propietarios | VanTrust",
+    title: "Seguro de arrendamiento para propietarios | Vantrust",
     description:
-      "Protege el canon de tu inmueble arrendado si el inquilino deja de pagar. Te explicamos coberturas y requisitos. Asesoría gratis con VanTrust.",
+      "Protege el canon de tu inmueble arrendado si el inquilino deja de pagar. Te explicamos coberturas y requisitos. Asesoría gratis con Vantrust.",
     h1: "Seguro de arrendamiento para propietarios",
     respuesta:
       "El seguro de arrendamiento le paga al propietario el canon que el inquilino deje de pagar y, según el plan, las cuotas de administración y los servicios públicos pendientes. La aseguradora estudia al inquilino antes de firmar el contrato.",
@@ -509,7 +509,7 @@ export const PAGINAS_RAMO: PaginaRamo[] = [
     guias: ["seguro-de-arrendamiento-que-cubre"],
     waMensaje: "Hola, quiero información sobre el seguro de arrendamiento para mi inmueble.",
     todo: [
-      "Confirmar que VanTrust comercializa el seguro de arrendamiento y con qué aseguradoras.",
+      "Confirmar que Vantrust comercializa el seguro de arrendamiento y con qué aseguradoras.",
       "Coberturas reales del producto (canon, administración, servicios, daños, gastos jurídicos).",
       "Preguntas frecuentes con las condiciones del producto que se vende.",
       "Agregar el ramo a seguros.ts si se confirma.",

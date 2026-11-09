@@ -81,7 +81,7 @@ export default function Nosotros() {
               <span className="text-gold-gradient italic">somos</span>
             </h2>
             <p className="text-muted text-lg leading-relaxed mb-4">
-              En <strong className="text-primary">VanTrust Agencia de Seguros</strong>{" "}
+              En <strong className="text-primary">Vantrust Agencia de Seguros</strong>{" "}
               acompañamos a personas y empresas en Colombia para proteger lo que
               más valoran. Como intermediarios autorizados, ponemos a tu servicio
               la experiencia de un equipo de asesores y el respaldo de las
@@ -127,18 +127,18 @@ export default function Nosotros() {
           </motion.div>
         </div>
 
-        {/* Diferenciales / Por qué elegir VanTrust */}
+        {/* Diferenciales / Por qué elegir Vantrust */}
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16 mb-20 lg:mb-24">
           <div className="lg:sticky lg:top-28 self-start">
             <h3 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary tracking-tight mb-5">
-              ¿Por qué elegir VanTrust?
+              ¿Por qué elegir Vantrust?
             </h3>
             <p className="text-2xl sm:text-3xl font-bold text-primary/80 leading-snug tracking-tight">
               Más que vender seguros,{" "}
               <span className="text-gold-gradient italic">protegemos su patrimonio.</span>
             </p>
             <a
-              href={waLink({ mensaje: "Hola, quiero hablar con un asesor de VanTrust" })}
+              href={waLink({ mensaje: "Hola, quiero hablar con un asesor de Vantrust" })}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-bold px-7 py-3.5 rounded-full transition-all duration-200 hover:scale-105"

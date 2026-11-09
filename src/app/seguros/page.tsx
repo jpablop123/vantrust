@@ -21,9 +21,9 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { INSURERS, SITE, waLink } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Seguros para personas y empresas | VanTrust",
+  title: "Seguros para personas y empresas | Vantrust",
   description:
-    `Seguros de carro, hogar, vida, salud y pólizas empresariales. Comparamos ${INSURERS.length} aseguradoras para darte la mejor opción. Cotiza gratis con VanTrust.`,
+    `Seguros de carro, hogar, vida, salud y pólizas empresariales. Comparamos ${INSURERS.length} aseguradoras para darte la mejor opción. Cotiza gratis con Vantrust.`,
   path: "/seguros",
 });
 

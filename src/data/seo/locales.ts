@@ -11,12 +11,12 @@ export const PAGINAS_LOCALES: PaginaLocal[] = [
   {
     rutaMadre: "/pymes/polizas-de-cumplimiento",
     ciudad: "barranquilla",
-    title: "Póliza de cumplimiento en Barranquilla | VanTrust",
+    title: "Póliza de cumplimiento en Barranquilla | Vantrust",
     description:
       "Póliza de cumplimiento en Barranquilla para licitaciones y contratos públicos o privados. Envíanos el pliego por WhatsApp y te asesoramos gratis.",
     h1: "Póliza de cumplimiento en Barranquilla",
     respuesta:
-      "En VanTrust, desde nuestra oficina en Barranquilla, tramitamos pólizas de cumplimiento para empresas y contratistas del Atlántico que se presentan a licitaciones o firman contratos públicos y privados. Nos envías el pliego y te decimos qué amparos necesitas.",
+      "En Vantrust, desde nuestra oficina en Barranquilla, tramitamos pólizas de cumplimiento para empresas y contratistas del Atlántico que se presentan a licitaciones o firman contratos públicos y privados. Nos envías el pliego y te decimos qué amparos necesitas.",
     secciones: [
       {
         titulo: "Contratación pública en Barranquilla y el Atlántico",
@@ -34,19 +34,19 @@ export const PAGINAS_LOCALES: PaginaLocal[] = [
     asesor: null,
     todo: [
       "Asesor que atiende pymes en Barranquilla (nombre, cargo y foto).",
-      "Experiencia local verificable: tipos de contratos o sectores en los que VanTrust ya tramitó pólizas en la ciudad.",
+      "Experiencia local verificable: tipos de contratos o sectores en los que Vantrust ya tramitó pólizas en la ciudad.",
       "Preguntas frecuentes reales de clientes de Barranquilla.",
     ],
   },
   {
     rutaMadre: "/seguros/automoviles",
     ciudad: "barranquilla",
-    title: "Seguro de carro en Barranquilla | VanTrust",
+    title: "Seguro de carro en Barranquilla | Vantrust",
     description:
       "Cotiza el seguro todo riesgo de tu carro en Barranquilla con varias aseguradoras. Asesor local y acompañamiento si chocas o te roban. Cotiza gratis.",
     h1: "Seguro de carro en Barranquilla",
     respuesta:
-      "En VanTrust cotizamos el seguro todo riesgo de tu carro en Barranquilla con varias aseguradoras y te atendemos desde nuestra oficina en la ciudad. Si tienes un choque o un robo, tu asesor te acompaña en la reclamación.",
+      "En Vantrust cotizamos el seguro todo riesgo de tu carro en Barranquilla con varias aseguradoras y te atendemos desde nuestra oficina en la ciudad. Si tienes un choque o un robo, tu asesor te acompaña en la reclamación.",
     secciones: [
       {
         titulo: "Arroyos y lluvias: qué revisar en tu póliza",

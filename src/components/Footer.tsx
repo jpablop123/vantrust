@@ -23,7 +23,7 @@ const SEGUROS_TOP: { nombre: string; slug: string }[] = [
 const VANTRUST_LINKS: { nombre: string; href: string }[] = [
   { nombre: "Todos los seguros", href: "/seguros" },
   { nombre: "Cómo funciona", href: "/#como-funciona" },
-  { nombre: "Sobre VanTrust", href: "/sobre-vantrust" },
+  { nombre: "Sobre Vantrust", href: "/sobre-vantrust" },
   { nombre: "Aseguradoras aliadas", href: "/aseguradoras" },
   { nombre: "¿Tuviste un siniestro?", href: "/siniestros" },
   { nombre: "Renueva tu póliza", href: "/renovacion" },
@@ -82,7 +82,7 @@ export default function Footer() {
             <div className="mb-5">
               <Image
                 src={logoWhite}
-                alt="VanTrust"
+                alt="Vantrust"
                 style={{ height: "52px", width: "auto" }}
               />
             </div>
@@ -116,9 +116,9 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* VanTrust */}
+          {/* Vantrust */}
           <div>
-            <p className={tituloCls}>VanTrust</p>
+            <p className={tituloCls}>Vantrust</p>
             <ul className="space-y-2.5 text-sm">
               {VANTRUST_LINKS.map((l) => (
                 <li key={l.href}>
@@ -210,7 +210,7 @@ export default function Footer() {
               href={SITE.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram de VanTrust"
+              aria-label="Instagram de Vantrust"
               className="w-9 h-9 rounded-full bg-white/5 hover:bg-accent hover:text-primary text-white/60 flex items-center justify-center transition-colors"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

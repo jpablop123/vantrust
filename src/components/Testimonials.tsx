@@ -17,7 +17,7 @@ const testimonials = [
     initials: "AG",
     city: "Medellín",
     type: "Seguro Vehicular",
-    text: "Tuve un choque en la 80 y el asesor de VanTrust me acompañó en todo. Llamó a la aseguradora por mí, gestionó el peritaje y me tuvo al día. Eso no lo haces solo.",
+    text: "Tuve un choque en la 80 y el asesor de Vantrust me acompañó en todo. Llamó a la aseguradora por mí, gestionó el peritaje y me tuvo al día. Eso no lo haces solo.",
   },
   {
     name: "Julián Restrepo",
@@ -58,7 +58,7 @@ export default function Testimonials() {
             <span className="text-gold-gradient italic">reales</span>
           </h2>
           <p className="text-white/50 mt-4 max-w-2xl mx-auto text-lg">
-            Más de 500 personas ya confían en VanTrust para proteger lo que más
+            Más de 500 personas ya confían en Vantrust para proteger lo que más
             les importa.
           </p>
         </motion.div>

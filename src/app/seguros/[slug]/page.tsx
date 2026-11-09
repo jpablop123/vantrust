@@ -56,15 +56,15 @@ export async function generateMetadata({
       noindex: !publicable(pagina.todo),
     });
   }
-  if (!seguro) return { title: "Seguro no encontrado | VanTrust" };
+  if (!seguro) return { title: "Seguro no encontrado | Vantrust" };
   const empresa = seguro.categoria === "empresas";
   return buildMetadata({
-    title: `Seguro ${seguro.nombre} en Colombia | VanTrust`.length <= 60
-      ? `Seguro ${seguro.nombre} en Colombia | VanTrust`
-      : `${seguro.nombre} | VanTrust`,
+    title: `Seguro ${seguro.nombre} en Colombia | Vantrust`.length <= 60
+      ? `Seguro ${seguro.nombre} en Colombia | Vantrust`
+      : `${seguro.nombre} | Vantrust`,
     description: descripcionConCta(
       seguro.descripcion,
-      empresa ? "Asesoría gratis por WhatsApp." : "Cotiza gratis con VanTrust."
+      empresa ? "Asesoría gratis por WhatsApp." : "Cotiza gratis con Vantrust."
     ),
     path: `/seguros/${seguro.slug}`,
   });

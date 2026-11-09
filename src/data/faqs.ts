@@ -13,7 +13,7 @@ export const FAQS_HOME: Faq[] = [
   // ── General ──
   {
     cat: "General",
-    question: "¿Por qué usar VanTrust y no ir directo a la aseguradora?",
+    question: "¿Por qué usar Vantrust y no ir directo a la aseguradora?",
     answer:
       `Porque comparamos entre ${INSURERS.length} aseguradoras aliadas para encontrarte la mejor cobertura al mejor precio. Si vas directo, solo ves una opción; con nosotros ves varias y eliges la que más te conviene, con un asesor que te acompaña en todo el proceso.`,
   },
@@ -90,7 +90,7 @@ export const FAQS_HOME: Faq[] = [
     cat: "Empresas",
     question: "¿Qué seguro necesita una empresa?",
     answer:
-      "Depende de su actividad económica, tamaño, número de empleados y riesgos a los que está expuesta. Algunas de las pólizas más comunes son: Seguro Pyme, Todo Riesgo Daños Materiales, Responsabilidad Civil Extracontractual, Cumplimiento, Transporte de Mercancías, Manejo Global, Riesgos Cibernéticos, Vida Grupo, Salud Empresarial y D&O. En VanTrust analizamos cada empresa para recomendar las coberturas que realmente necesita, evitando sobrecostos y vacíos de protección.",
+      "Depende de su actividad económica, tamaño, número de empleados y riesgos a los que está expuesta. Algunas de las pólizas más comunes son: Seguro Pyme, Todo Riesgo Daños Materiales, Responsabilidad Civil Extracontractual, Cumplimiento, Transporte de Mercancías, Manejo Global, Riesgos Cibernéticos, Vida Grupo, Salud Empresarial y D&O. En Vantrust analizamos cada empresa para recomendar las coberturas que realmente necesita, evitando sobrecostos y vacíos de protección.",
   },
   {
     cat: "Empresas",

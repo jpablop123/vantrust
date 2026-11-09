@@ -1,4 +1,4 @@
-// Catálogo central de seguros VanTrust — fuente única para "Nuestros Seguros".
+// Catálogo central de seguros Vantrust — fuente única para "Nuestros Seguros".
 // Cada producto se renderiza en /seguros/[slug] a partir de estos datos.
 
 export type Categoria = "personas" | "empresas";

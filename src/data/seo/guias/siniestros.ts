@@ -1,5 +1,5 @@
 // Guías de siniestros: qué hacer cuando ya pasó algo. Es el diferencial de
-// VanTrust: el asesor acompaña el trámite. Casos ilustrativos rotulados; las
+// Vantrust: el asesor acompaña el trámite. Casos ilustrativos rotulados; las
 // normas citadas se verificaron en Función Pública (ver `todo` de cada guía).
 
 import type { Guia } from "../tipos";
@@ -125,7 +125,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
           {
             tipo: "p",
             texto:
-              "Si tienes asesor, escríbele también. En VanTrust el asesor te acompaña en el aviso y en la reclamación, te dice qué documentos pide tu aseguradora y hace seguimiento al trámite.",
+              "Si tienes asesor, escríbele también. En Vantrust el asesor te acompaña en el aviso y en la reclamación, te dice qué documentos pide tu aseguradora y hace seguimiento al trámite.",
           },
         ],
       },
@@ -185,7 +185,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Ley 769 de 2002, art. 143 (modificado por el art. 16 de la Ley 2251 de 2022), arts. 144 y 149 y la nota de la Sentencia C-429 de 2003 sobre la firma del informe — ${FP_LEY_769}`,
       `Verificar con el asesor: Código de Comercio, arts. 1075 (aviso en tres días) y 1078 (reducción por incumplimiento) — ${FP_CODIGO_COMERCIO}`,
-      "Verificar con el asesor: la cláusula de no reconocer responsabilidad ni transigir sin autorización, en las pólizas de las aseguradoras con las que trabaja VanTrust (se dejó en general: \"muchas pólizas\").",
+      "Verificar con el asesor: la cláusula de no reconocer responsabilidad ni transigir sin autorización, en las pólizas de las aseguradoras con las que trabaja Vantrust (se dejó en general: \"muchas pólizas\").",
       "Verificar con el asesor: el tipo de comparendo por no retirar el vehículo en un choque simple (se omitió el código y el valor por no tener fuente oficial).",
     ],
   },
@@ -327,7 +327,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1055 (culpa grave inasegurable), 1074 (evitar extensión del siniestro), 1075 (aviso), 1078 (reducción) y 1105 (riesgos catastróficos excluidos salvo pacto) — ${FP_CODIGO_COMERCIO}`,
-      "Verificar con el asesor: cómo tratan la inundación, los eventos de la naturaleza y el daño al motor por entrada de agua las pólizas de autos de las aseguradoras con las que trabaja VanTrust (se dejó en general).",
+      "Verificar con el asesor: cómo tratan la inundación, los eventos de la naturaleza y el daño al motor por entrada de agua las pólizas de autos de las aseguradoras con las que trabaja Vantrust (se dejó en general).",
       "Verificar con el asesor: si cabe citar alguna alerta oficial de la Alcaldía de Barranquilla sobre no cruzar arroyos (se dejó sin cita por no tener fuente).",
     ],
   },
@@ -492,8 +492,8 @@ export const GUIAS_SINIESTROS: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1075 (aviso), 1077 (carga de la prueba), 1080 (pago en un mes e intereses de mora), 1081 (prescripción) y 1096 (subrogación) — ${FP_CODIGO_COMERCIO}`,
-      "Verificar con el asesor: la lista de documentos para hurto total de las aseguradoras con las que trabaja VanTrust. La tabla se basó en el checklist público de indemnizaciones de autos de La Previsora (https://www.previsora.gov.co/documents/d/guest/fogsa006-checklistindemnizacionessegurodeautomvilesdaoshurtoyobligacionesfinancierasv2); lo de las llaves es práctica común, confirmarlo.",
-      "Verificar con el asesor: el plazo de espera antes de declarar la pérdida total por hurto en las pólizas con las que trabaja VanTrust (se omitió el número de días por no tener fuente oficial).",
+      "Verificar con el asesor: la lista de documentos para hurto total de las aseguradoras con las que trabaja Vantrust. La tabla se basó en el checklist público de indemnizaciones de autos de La Previsora (https://www.previsora.gov.co/documents/d/guest/fogsa006-checklistindemnizacionessegurodeautomvilesdaoshurtoyobligacionesfinancierasv2); lo de las llaves es práctica común, confirmarlo.",
+      "Verificar con el asesor: el plazo de espera antes de declarar la pérdida total por hurto en las pólizas con las que trabaja Vantrust (se omitió el número de días por no tener fuente oficial).",
       "Verificar con el asesor: el canal exacto para poner la denuncia por hurto de vehículo en Barranquilla (Fiscalía, Policía, denuncia virtual). Se dejó como \"la autoridad competente\".",
     ],
   },
@@ -623,7 +623,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
           {
             tipo: "p",
             texto:
-              "En VanTrust el asesor te acompaña: lee la objeción contigo, te ayuda a reunir las pruebas y hace seguimiento con la aseguradora. No podemos garantizarte el resultado, pero sí que no vas a hacer el trámite solo.",
+              "En Vantrust el asesor te acompaña: lee la objeción contigo, te ayuda a reunir las pruebas y hace seguimiento con la aseguradora. No podemos garantizarte el resultado, pero sí que no vas a hacer el trámite solo.",
           },
         ],
       },
@@ -678,7 +678,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
     titulo: "¿Qué hacer si se incendia tu negocio? Las primeras horas y el seguro",
     title: "Qué hacer si se incendia tu negocio: guía con tu seguro",
     description:
-      "Qué hacer si se incendia tu negocio: seguridad, evitar más daños, inventario, aviso en 3 días y ajustador. Si te pasó, escríbele a tu asesor de VanTrust.",
+      "Qué hacer si se incendia tu negocio: seguridad, evitar más daños, inventario, aviso en 3 días y ajustador. Si te pasó, escríbele a tu asesor de Vantrust.",
     respuesta:
       "Si se incendia tu negocio, lo primero es sacar a las personas y llamar a los bomberos por la línea de emergencias 123. Cuando el fuego esté controlado, protege lo que quedó para que el daño no crezca, toma fotos antes de mover nada, haz el inventario de lo perdido y avisa a la aseguradora dentro de los tres días siguientes.",
     secciones: [
@@ -820,7 +820,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
           {
             tipo: "p",
             texto:
-              "En VanTrust el asesor te acompaña desde el aviso hasta el pago: te dice qué documentos pide tu aseguradora, está pendiente de la visita del ajustador y hace seguimiento al trámite.",
+              "En Vantrust el asesor te acompaña desde el aviso hasta el pago: te dice qué documentos pide tu aseguradora, está pendiente de la visita del ajustador y hace seguimiento al trámite.",
           },
         ],
       },
@@ -859,7 +859,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1074 (evitar la extensión del siniestro y gastos razonables), 1075 (aviso en tres días), 1077 (carga de la prueba), 1078 (reducción por incumplimiento), 1080 (pago en un mes), 1088 (lucro cesante por acuerdo expreso), 1096 (subrogación) y 1110 (pago en dinero o reposición a opción del asegurador) — ${FP_CODIGO_COMERCIO} (texto consultado en https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr033.htm y https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr034.htm)`,
       "Verificar con el asesor: que el 123 sea la línea para pedir bomberos en Barranquilla y el área metropolitana, y si los bomberos expiden una constancia o informe de atención y cómo se pide (se dejó en general).",
-      "Verificar con el asesor: cómo tratan el salvamento y el daño eléctrico sin incendio las pólizas pyme de las aseguradoras con las que trabaja VanTrust (se dejó en general: \"en muchas pólizas\").",
+      "Verificar con el asesor: cómo tratan el salvamento y el daño eléctrico sin incendio las pólizas pyme de las aseguradoras con las que trabaja Vantrust (se dejó en general: \"en muchas pólizas\").",
     ],
   },
 
@@ -986,7 +986,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
           {
             tipo: "p",
             texto:
-              "Si el tubo que se rompió es de una zona común del edificio, puede responder el seguro de la copropiedad en vez del tuyo; pregúntalo en la administración. Y si te objetan la reclamación, revisa ¿Qué hacer si la aseguradora no quiere pagar tu reclamación? En VanTrust el asesor te acompaña en el aviso y en el trámite.",
+              "Si el tubo que se rompió es de una zona común del edificio, puede responder el seguro de la copropiedad en vez del tuyo; pregúntalo en la administración. Y si te objetan la reclamación, revisa ¿Qué hacer si la aseguradora no quiere pagar tu reclamación? En Vantrust el asesor te acompaña en el aviso y en el trámite.",
           },
         ],
       },
@@ -1024,7 +1024,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
       ...PENDIENTE_REVISION,
       PENDIENTE_CASO,
       `Verificar con el asesor: Código de Comercio, arts. 1074 (evitar la extensión del siniestro), 1075 (aviso en tres días), 1077 (carga de la prueba) y 1104 (vicio propio) — ${FP_CODIGO_COMERCIO} (texto consultado en https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr033.htm y https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr034.htm)`,
-      "Verificar con el asesor: cómo tratan las pólizas de hogar que comercializa VanTrust la rotura de tuberías, las filtraciones, la lluvia por techo dañado y el agua desde la calle (la tabla se dejó en general).",
+      "Verificar con el asesor: cómo tratan las pólizas de hogar que comercializa Vantrust la rotura de tuberías, las filtraciones, la lluvia por techo dañado y el agua desde la calle (la tabla se dejó en general).",
       "Verificar con el asesor: cuándo responde el seguro de la copropiedad por tuberías de zonas comunes. No se citó la Ley 675 de 2001 por no haberla verificado.",
     ],
   },
@@ -1035,7 +1035,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
     titulo: "¿Qué pasa en un siniestro de la póliza de cumplimiento cuando la entidad declara el incumplimiento?",
     title: "Siniestro de la póliza de cumplimiento: qué pasa ahora",
     description:
-      "Siniestro de la póliza de cumplimiento: audiencia, multas, cláusula penal, recursos y qué te cobra la aseguradora después. Habla con tu asesor de VanTrust.",
+      "Siniestro de la póliza de cumplimiento: audiencia, multas, cláusula penal, recursos y qué te cobra la aseguradora después. Habla con tu asesor de Vantrust.",
     respuesta:
       "El siniestro de la póliza de cumplimiento ocurre cuando la entidad estatal, por acto administrativo, declara el incumplimiento, impone una multa o declara la caducidad, y ordena el pago al contratista y a la aseguradora. Antes debe citarte a una audiencia donde te defiendes. Si la aseguradora paga, después puede cobrarte a ti lo que pagó.",
     secciones: [
@@ -1202,7 +1202,7 @@ export const GUIAS_SINIESTROS: Guia[] = [
       "Verificar con el asesor: Decreto 1082 de 2015, arts. 2.2.1.2.3.1.18 (restablecimiento de la garantía), 2.2.1.2.3.1.19 (efectividad de las garantías: caducidad, multas e incumplimiento con cláusula penal) y 2.2.1.2.3.2.6 (inoponibilidad de excepciones de la aseguradora; en la copia consultada aparece impreso como 2.2.1.1.3.2.6) — https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=77653 (texto consultado en https://normativa.colpensiones.gov.co/colpens/docs/decreto_1082_2015.htm)",
       `Verificar con el asesor: Código de Comercio, art. 1096 (subrogación del asegurador que paga) — ${FP_CODIGO_COMERCIO} (texto consultado en https://normativa.colpensiones.gov.co/colpens/docs/codigo_comercio_pr033.htm)`,
       "Verificar con el asesor: el plazo para demandar ante lo contencioso administrativo (no se puso por no haber verificado el CPACA).",
-      "Verificar con el asesor: el tipo de contragarantías que piden las aseguradoras con las que trabaja VanTrust y cómo se liberan (se dejó en general).",
+      "Verificar con el asesor: el tipo de contragarantías que piden las aseguradoras con las que trabaja Vantrust y cómo se liberan (se dejó en general).",
     ],
   },
 ];
