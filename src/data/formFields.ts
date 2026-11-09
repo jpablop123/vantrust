@@ -10,6 +10,31 @@ const SI_NO = ["Sí", "No"];
 const HOY = new Date().toISOString().slice(0, 10);
 
 export const RAMO_FIELDS: Record<string, FieldDef[]> = {
+  // Empresas y pymes: lo mínimo para que el asesor sepa qué póliza cotizar.
+  pyme: [
+    { name: "nombre", label: "Tu nombre", required: true, half: true },
+    { name: "empresa", label: "Empresa o razón social", required: true, half: true },
+    {
+      name: "poliza",
+      label: "¿Qué necesitas?",
+      type: "select",
+      required: true,
+      half: true,
+      options: [
+        "Póliza de cumplimiento (contrato o licitación)",
+        "Responsabilidad civil",
+        "Transporte de mercancías",
+        "Todo riesgo para el negocio",
+        "Seguros para empleados",
+        "Flota de vehículos",
+        "No sé, quiero asesoría",
+      ],
+    },
+    { name: "ciudad", label: "Ciudad", half: true },
+    { name: "celular", label: "Celular", type: "tel", required: true, half: true },
+    { name: "correo", label: "Correo", type: "email", required: true, half: true },
+    { name: "mensaje", label: "Cuéntanos brevemente (opcional)", type: "textarea", placeholder: "Ej.: me piden una póliza de cumplimiento para un contrato con una alcaldía." },
+  ],
   salud: [
     { name: "nombre", label: "Nombre completo", required: true },
     { name: "documento", label: "Documento", required: true, half: true },

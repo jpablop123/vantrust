@@ -14,7 +14,7 @@ import {
   ChevronDown,
   Search,
 } from "lucide-react";
-import { Heart, Home as HomeIcon } from "lucide-react";
+import { Building2, Heart, Home as HomeIcon } from "lucide-react";
 import { INSURERS, waLink } from "@/lib/site";
 import { HORARIOS, limiteDe } from "@/lib/horarios";
 import RamoForm from "@/components/cotizador/RamoForm";
@@ -23,12 +23,19 @@ import { GRACIAS_KEY } from "@/app/gracias/GraciasContent";
 import PasoContacto, { type LeadCreado } from "@/components/cotizador/PasoContacto";
 import { completarLead } from "@/lib/leads-client";
 
-type Ramo = "auto" | "salud" | "hogar";
+type Ramo = "auto" | "salud" | "hogar" | "pyme";
 const ramoTabs: { id: Ramo; label: string; icon: typeof Car }[] = [
   { id: "auto", label: "Automóvil", icon: Car },
   { id: "salud", label: "Salud", icon: Heart },
   { id: "hogar", label: "Hogar", icon: HomeIcon },
+  { id: "pyme", label: "Empresa / Pyme", icon: Building2 },
 ];
+const esRamo = (v: unknown): v is Ramo => ramoTabs.some((t) => t.id === v);
+const TITULO_RAMO: Record<Exclude<Ramo, "auto">, string> = {
+  salud: "Cotiza tu Seguro de Salud",
+  hogar: "Cotiza tu Seguro de Hogar",
+  pyme: "Cotiza el seguro de tu empresa",
+};
 
 // 1 = contacto (crea el lead parcial). 2-5 = datos del carro, opcionales.
 type Step = 1 | 2 | 3 | 4 | 5 | "loading" | "result";
@@ -427,11 +434,10 @@ export default function CotizadorExpress() {
 
   useEffect(() => {
     const r = new URLSearchParams(window.location.search).get("ramo");
-    if (r === "salud" || r === "hogar" || r === "auto") setRamo(r);
+    if (esRamo(r)) setRamo(r);
     const onRamo = (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      if (detail === "salud" || detail === "hogar" || detail === "auto")
-        setRamo(detail);
+      if (esRamo(detail)) setRamo(detail);
     };
     window.addEventListener("vt-ramo", onRamo);
     return () => window.removeEventListener("vt-ramo", onRamo);
@@ -604,7 +610,7 @@ export default function CotizadorExpress() {
         </motion.div>
 
         {/* Selector de ramo */}
-        <div className="flex justify-center gap-2 sm:gap-3 mb-8">
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
           {ramoTabs.map((t) => {
             const Icon = t.icon;
             const active = ramo === t.id;
@@ -1186,7 +1192,7 @@ export default function CotizadorExpress() {
             className="bg-white/[0.07] backdrop-blur-sm border border-white/15 rounded-2xl p-6 sm:p-10"
           >
             <h3 className="text-xl sm:text-2xl font-bold text-white text-center mb-1">
-              {ramo === "salud" ? "Cotiza tu Seguro de Salud" : "Cotiza tu Seguro de Hogar"}
+              {TITULO_RAMO[ramo]}
             </h3>
             <p className="text-white/40 text-sm text-center mb-6">
               Completa tus datos y un asesor te contacta en aproximadamente 1 hora en horario hábil
