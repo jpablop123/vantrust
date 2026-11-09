@@ -14,7 +14,7 @@ const RANGOS = [
 const control = "px-3 py-2.5 rounded-xl border border-primary/15 bg-white text-sm text-primary outline-none focus:border-accent focus:ring-2 focus:ring-accent/25";
 
 /** Periodo de las métricas: un rango rápido o fechas a mano. Vive en la URL. */
-export default function FiltrosMetricas({ filtros }: { filtros: Filtros }) {
+export default function FiltrosMetricas({ filtros, oscuro = false }: { filtros: Filtros; oscuro?: boolean }) {
   const router = useRouter();
   const ruta = usePathname();
   const ir = (p: Record<string, string>) => {
@@ -22,7 +22,7 @@ export default function FiltrosMetricas({ filtros }: { filtros: Filtros }) {
     router.push(`${ruta}${q.toString() ? `?${q}` : ""}`);
   };
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm text-primary/70">
+    <div className={`flex flex-wrap items-center gap-2 text-sm ${oscuro ? "text-white/60" : "text-primary/70"}`}>
       <Selector
         etiqueta="Periodo"
         valor={filtros.rango}

@@ -69,13 +69,15 @@ export interface Metricas {
   respuesta: { mediana: number | null; en15: number; contactados: number };
   abiertosSinContactar: number;
   prima: number;
-  porDia: { dia: string; n: number; etiqueta: string }[];
+  porDia: { dia: string; n: number; ganados: number; etiqueta: string }[];
   agrupado: "dia" | "semana";
   canal: Fila[];
   captura: Fila[];
   campana: Fila[];
   asesor: Fila[];
   ramo: Fila[];
+  /** Nombre del asesor → id (para su color en el ranking). */
+  asesorIds: Record<string, string>;
 }
 
 const mediana = (xs: number[]) => {
@@ -99,6 +101,7 @@ interface LeadMetrica {
   etapa: string;
   primer_contacto_at: string | null;
   prima_valor: number | null;
+  asignado_a: string | null;
   asesor: { nombre: string } | null;
 }
 
@@ -110,7 +113,7 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
   let q = db
     .from("leads")
     .select(
-      "id, created_at, tipo_seguro, fuente, utm_source, utm_medium, utm_campaign, gclid, fbclid, referrer, etapa, primer_contacto_at, prima_valor, asesor:asesores!leads_asignado_a_fkey(nombre)"
+      "id, created_at, tipo_seguro, fuente, utm_source, utm_medium, utm_campaign, gclid, fbclid, referrer, etapa, primer_contacto_at, prima_valor, asignado_a, asesor:asesores!leads_asignado_a_fkey(nombre)"
     )
     .lt("created_at", inicioDia(sumarDias(p.hasta, 1)))
     .order("created_at")
@@ -180,17 +183,19 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
   const agrupado = dias > 62 ? "semana" : "dia";
   const paso = agrupado === "semana" ? 7 : 1;
   const conteo = new Map<string, number>();
+  const ganadosDia = new Map<string, number>();
   for (const x of filas) {
     const d = diaCo(x.l.created_at);
     const idx = Math.floor((Date.parse(d) - Date.parse(desde)) / DIA / paso);
     const k = sumarDias(desde, idx * paso);
     conteo.set(k, (conteo.get(k) ?? 0) + 1);
+    if (x.ganado) ganadosDia.set(k, (ganadosDia.get(k) ?? 0) + 1);
   }
   const fmt = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "UTC" });
   const porDia = [];
   for (let d = desde; d <= p.hasta; d = sumarDias(d, paso)) {
     const etiqueta = fmt.format(new Date(`${d}T00:00:00Z`)).replace(/\s/g, " ");
-    porDia.push({ dia: d, n: conteo.get(d) ?? 0, etiqueta: agrupado === "semana" ? `Semana del ${etiqueta}` : etiqueta });
+    porDia.push({ dia: d, n: conteo.get(d) ?? 0, ganados: ganadosDia.get(d) ?? 0, etiqueta: agrupado === "semana" ? `Semana del ${etiqueta}` : etiqueta });
   }
 
   const minutos = filas.flatMap((x) => (x.minutos === null ? [] : [x.minutos]));
@@ -214,5 +219,16 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
     campana: agrupar((x) => x.campana),
     asesor: agrupar((x) => x.asesor),
     ramo: agrupar((x) => x.ramo),
+    asesorIds: Object.fromEntries(filas.flatMap((x) => (x.l.asignado_a ? [[x.asesor, x.l.asignado_a]] : []))),
   };
+}
+
+/**
+ * El periodo anterior de la misma duración, para comparar ("vs. los 30 días
+ * anteriores"). null cuando el periodo es "desde el inicio".
+ */
+export function filtrosAnteriores(f: FiltrosMetricas, m: Pick<Metricas, "desde" | "hasta">): FiltrosMetricas | null {
+  if (f.rango === "todo") return null;
+  const dias = Math.round((Date.parse(m.hasta) - Date.parse(m.desde)) / DIA) + 1;
+  return { rango: "", desde: sumarDias(m.desde, -dias), hasta: sumarDias(m.desde, -1) };
 }
