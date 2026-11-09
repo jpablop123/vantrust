@@ -20,7 +20,7 @@ export const RAMO_FIELDS: Record<string, FieldDef[]> = {
     { name: "correo", label: "Correo", type: "email", required: true, half: true },
     {
       name: "tiene_eps",
-      label: "¿Actualmente tiene EPS?",
+      label: "¿Actualmente tienes EPS?",
       type: "select",
       options: SI_NO,
       half: true,
@@ -35,7 +35,7 @@ export const RAMO_FIELDS: Record<string, FieldDef[]> = {
     },
     {
       name: "prepagada",
-      label: "¿Tiene medicina prepagada?",
+      label: "¿Tienes medicina prepagada?",
       type: "select",
       options: SI_NO,
       half: true,
@@ -72,7 +72,7 @@ export const RAMO_FIELDS: Record<string, FieldDef[]> = {
     },
     {
       name: "tiene_joyas",
-      label: "¿Tiene joyas?",
+      label: "¿Tienes joyas?",
       type: "select",
       options: SI_NO,
       half: true,
@@ -87,7 +87,7 @@ export const RAMO_FIELDS: Record<string, FieldDef[]> = {
     },
     {
       name: "tiene_arte",
-      label: "¿Tiene obras de arte?",
+      label: "¿Tienes obras de arte?",
       type: "select",
       options: SI_NO,
       half: true,
