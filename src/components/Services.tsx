@@ -64,7 +64,7 @@ const services = [
       "Medicina prepagada",
       "Pólizas complementarias",
       "Cobertura internacional",
-      "Sin preexistencias",
+      "Preexistencias según plan y aseguradora",
     ],
     insurers: ["Sura", "Allianz"],
   },
