@@ -13,8 +13,8 @@ export const SITE = {
   phoneDisplay: "+57 310 608 3637",
   phoneTel: "+573106083637",
   whatsapp: "573106083637", // formato wa.me (sin +, sin espacios)
+  // Único correo de contacto del sitio (pie, política de datos, términos).
   email: "coordinador@vantrust.com.co",
-  agencyEmail: "agencia@vantrust.com.co",
 
   // Dirección
   address: "Calle 77b No. 59-61, oficina 612",

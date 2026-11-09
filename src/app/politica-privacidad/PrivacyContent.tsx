@@ -1,6 +1,7 @@
 "use client";
 
 import Accordion from "@/components/Accordion";
+import { SITE } from "@/lib/site";
 
 export default function PrivacyContent() {
   const sections = [
@@ -31,7 +32,7 @@ export default function PrivacyContent() {
               </tr>
               <tr className="border-b border-gray-100">
                 <td className="py-2 font-medium text-primary">Correo electrónico:</td>
-                <td className="py-2">agencia@vantrust.com.co</td>
+                <td className="py-2">{SITE.email}</td>
               </tr>
               <tr>
                 <td className="py-2 font-medium text-primary">Teléfono:</td>
@@ -215,7 +216,7 @@ export default function PrivacyContent() {
               El usuario podrá revocar la autorización de contacto por cualquier canal específico en
               cualquier momento, sin necesidad de revocar la totalidad del tratamiento de sus datos.
               Para ello, podrá enviar un correo a{" "}
-              <strong>agencia@vantrust.com.co</strong> indicando el canal o canales que desea desactivar.
+              <strong>{SITE.email}</strong> indicando el canal o canales que desea desactivar.
             </li>
             <li>
               VanTrust atenderá las solicitudes de exclusión en un plazo máximo de{" "}
@@ -278,7 +279,7 @@ export default function PrivacyContent() {
           <p>Para ejercer cualquiera de estos derechos, el titular o su representante legal podrá:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              Enviar un correo electrónico a <strong>agencia@vantrust.com.co</strong> con el asunto
+              Enviar un correo electrónico a <strong>{SITE.email}</strong> con el asunto
               &quot;Ejercicio de derechos — [nombre del derecho]&quot;.
             </li>
             <li>
@@ -580,7 +581,7 @@ export default function PrivacyContent() {
             personales, el titular podrá contactar al responsable del tratamiento a través de:
           </p>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>Correo electrónico:</strong> agencia@vantrust.com.co</li>
+            <li><strong>Correo electrónico:</strong> {SITE.email}</li>
             <li><strong>WhatsApp:</strong> +57 310 608 3637</li>
             <li><strong>Dirección:</strong> Calle 77b No. 59-61, oficina 612, Barranquilla, Colombia</li>
           </ul>
