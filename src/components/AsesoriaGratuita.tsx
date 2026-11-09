@@ -35,7 +35,7 @@ export default function AsesoriaGratuita() {
   return (
     <section id="asesoria" className="py-24 bg-primary bg-grid relative overflow-hidden">
       <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[120%] h-64 bg-[radial-gradient(ellipse_at_top,rgba(191,161,92,0.16),transparent_70%)]" />
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_minmax(0,480px)] gap-10 lg:gap-16 items-center">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[minmax(0,1fr)_440px] gap-10 lg:gap-16 items-center">
         {/* Argumento */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -69,16 +69,16 @@ export default function AsesoriaGratuita() {
           </ul>
 
           {/* Qué pasa después: saberlo quita el miedo a dejar el número. */}
-          <ol className="hidden sm:flex items-center gap-3 text-sm">
+          <ol className="hidden sm:grid grid-cols-3 gap-4 max-w-xl">
             {PASOS.map((paso, i) => (
-              <li key={paso} className="flex items-center gap-3">
-                <span className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-accent text-primary font-bold text-xs flex items-center justify-center">
-                    {i + 1}
-                  </span>
-                  <span className="text-white/70 whitespace-nowrap">{paso}</span>
+              <li key={paso} className="relative">
+                {i < PASOS.length - 1 && (
+                  <span className="absolute top-3.5 left-9 right-0 h-px bg-gradient-to-r from-accent/50 to-white/10" />
+                )}
+                <span className="relative w-7 h-7 rounded-full bg-accent text-primary font-bold text-xs flex items-center justify-center">
+                  {i + 1}
                 </span>
-                {i < PASOS.length - 1 && <span className="w-6 h-px bg-white/20" />}
+                <p className="mt-2.5 text-white/70 text-sm leading-snug pr-2">{paso}</p>
               </li>
             ))}
           </ol>
@@ -91,15 +91,23 @@ export default function AsesoriaGratuita() {
 
         {/* Formulario */}
         <motion.div
-          className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/30"
+          className="relative overflow-hidden bg-[#0a3866]/60 backdrop-blur-sm border border-accent/25 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40 ring-1 ring-white/5"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <div className="mb-6">
-            <p className="text-white font-bold text-xl">Empieza aquí</p>
-            <p className="text-white/45 text-sm">Toma menos de 30 segundos.</p>
+          {/* Filo dorado y brillo arriba: la tarjeta se separa del fondo */}
+          <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent-dark via-accent-light to-accent-dark" />
+          <span className="absolute -top-24 left-1/2 -translate-x-1/2 w-[140%] h-48 bg-[radial-gradient(ellipse_at_center,rgba(191,161,92,0.22),transparent_65%)] pointer-events-none" />
+          <div className="relative mb-6 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-white font-bold text-2xl tracking-tight">Empieza aquí</p>
+              <p className="text-white/50 text-sm mt-0.5">Toma menos de 30 segundos.</p>
+            </div>
+            <span className="shrink-0 rounded-full bg-accent/15 border border-accent/30 text-accent text-xs font-bold uppercase tracking-wider px-3 py-1">
+              Gratis
+            </span>
           </div>
           <RamoForm
             tipoSeguro="otro"
