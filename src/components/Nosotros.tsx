@@ -135,7 +135,7 @@ export default function Nosotros() {
             </h3>
             <p className="text-2xl sm:text-3xl font-bold text-primary/80 leading-snug tracking-tight">
               Más que vender seguros,{" "}
-              <span className="text-gold-gradient italic">protegemos su patrimonio.</span>
+              <span className="text-gold-gradient italic">protegemos tu patrimonio.</span>
             </p>
             <a
               href={waLink({ mensaje: "Hola, quiero hablar con un asesor de Vantrust" })}
