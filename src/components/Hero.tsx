@@ -33,8 +33,8 @@ function AnimatedCounter({
 }
 
 const stats: { value?: number; suffix?: string; text?: string; label: string }[] = [
-  { value: 1, suffix: "h", label: "Tiempo de respuesta" },
-  { value: 10, suffix: "", label: "Aseguradoras aliadas" },
+  { value: 1, suffix: "h", label: "Respuesta en horario hábil" },
+  { value: INSURERS.length, suffix: "", label: "Aseguradoras aliadas" },
   { text: "Gratis", label: "Asesoría sin costo" },
   { text: "Nacional", label: "Cobertura" },
 ];

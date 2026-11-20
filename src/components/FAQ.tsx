@@ -168,11 +168,11 @@ export default function FAQ() {
           <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-[120%] h-40 bg-[radial-gradient(ellipse_at_top,rgba(191,161,92,0.18),transparent_70%)]" />
           <div className="relative z-10">
             <h3 className="text-2xl font-bold text-white mb-2">
-              ¿No encontró la respuesta que buscaba?
+              ¿No encontraste la respuesta que buscabas?
             </h3>
             <p className="text-white/60 max-w-xl mx-auto mb-4">
-              Nuestro equipo está listo para resolver sus dudas y ayudarle a
-              elegir el seguro que mejor se adapte a sus necesidades.
+              Nuestro equipo está listo para resolver tus dudas y ayudarte a
+              elegir el seguro que mejor se adapte a lo que necesitas.
             </p>
             <p className="text-white/40 text-xs flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mb-7">
               <span>✔ Atención personalizada</span>

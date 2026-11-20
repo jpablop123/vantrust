@@ -85,8 +85,8 @@ export default function Nosotros() {
               <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-[120%] h-40 bg-[radial-gradient(ellipse_at_top,rgba(191,161,92,0.18),transparent_70%)]" />
               <div className="relative z-10 grid grid-cols-3 gap-4 text-center">
                 {[
-                  { value: "10", label: "Aseguradoras aliadas" },
-                  { value: "1h", label: "Tiempo de respuesta" },
+                  { value: String(INSURERS.length), label: "Aseguradoras aliadas" },
+                  { value: "1h", label: "Respuesta en horario hábil" },
                   { value: "100%", label: "Asesoría sin costo" },
                 ].map((s) => (
                   <div key={s.label}>
