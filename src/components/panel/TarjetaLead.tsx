@@ -7,7 +7,6 @@ import { actuarSobreLead, registrarVista, type EstadoAccion } from "@/app/panel/
 import { reasignarLead } from "@/app/panel/admin/acciones";
 import type { EventoLead, LeadCola } from "@/lib/panel/leads";
 import {
-  ETIQUETA_ETAPA,
   MOTIVOS_PERDIDA,
   RESULTADOS,
   etiquetaRamo,
@@ -22,20 +21,11 @@ import { colorAsesor } from "@/lib/panel/colores-asesor";
 import Avatar, { IconoRamo } from "@/components/panel/Avatar";
 import MensajeWhatsApp from "@/components/panel/MensajeWhatsApp";
 import { enlaceWhatsApp, plantillasPara } from "@/lib/panel/mensajes";
-import { COLOR_CANAL, canalDe, capturaDe } from "@/lib/panel/origen";
+import { canalDe, capturaDe } from "@/lib/panel/origen";
 import { INSURERS } from "@/lib/site";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 type Modo = null | "contacto" | "cotizado" | "ganado" | "perdido" | "nota";
-
-const COLOR_ETAPA: Record<string, string> = {
-  nuevo: "bg-accent/15 text-accent-dark",
-  contactado: "bg-sky-100 text-sky-800",
-  cotizado: "bg-violet-100 text-violet-800",
-  ganado: "bg-green-100 text-green-800",
-  perdido: "bg-red-100 text-red-700",
-  archivado: "bg-gray-100 text-gray-600",
-};
 
 const TEXTO_TONO: Record<Tono, string> = {
   verde: "text-green-700",
@@ -205,9 +195,9 @@ export default function TarjetaLead({
         >
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2 min-w-0">
-              <span className="font-bold text-primary truncate">{lead.nombre}</span>
+              <span className="font-semibold text-[15px] text-primary truncate">{lead.nombre}</span>
               {lead.referencia && (
-                <span title="Lead de la página web" className="shrink-0 font-mono text-[10px] font-bold tracking-wide text-accent-dark bg-accent/10 rounded px-1.5 py-0.5">
+                <span title="Lead de la página web" className="shrink-0 font-mono text-xs text-slate-500">
                   {lead.referencia}
                 </span>
               )}
@@ -217,21 +207,18 @@ export default function TarjetaLead({
                 </span>
               )}
             </span>
-            <span className="block text-sm text-muted truncate">
+            <span className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-600 truncate">
+              <IconoRamo tipo={lead.tipo_seguro} className="w-3.5 h-3.5 shrink-0" />
               {etiquetaRamo(lead.tipo_seguro)}
-              {lead.ciudad ? ` · ${lead.ciudad}` : ""}
             </span>
           </span>
-          <span className="flex flex-wrap items-center gap-1.5 sm:justify-end shrink-0">
-            {verAsesor && (
-              <span className={`${chip} ${COLOR_CANAL[canal]}`} title={`Llegó por: ${canal} · ${capturaDe(lead.fuente)}`}>{canal}</span>
-            )}
-            {!pendiente && <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg ${COLOR_TONO[frase.tono]}`}>{frase.texto}</span>}
-            {verAsesor && <span className={`${chip} ${COLOR_ETAPA[lead.etapa]}`}>{ETIQUETA_ETAPA[lead.etapa]}</span>}
-            <span className="hidden sm:inline text-xs text-muted w-20 text-right">{hace(minutos)}</span>
+          {/* Solo lo que importa: qué hacer y desde cuándo. Canal y etapa, en el detalle. */}
+          <span className="flex items-center gap-3 sm:justify-end shrink-0">
+            {!pendiente && <span className={`text-[13px] font-semibold px-2.5 py-1 rounded-md ${COLOR_TONO[frase.tono]}`}>{frase.texto}</span>}
+            <span className="hidden sm:inline text-sm text-slate-500 w-24 text-right tabular-nums whitespace-nowrap">{hace(minutos)}</span>
           </span>
           {/* A quién está asignado: columna propia, con el color del asesor */}
-          <span className="shrink-0 sm:w-44 sm:pl-4 flex items-center gap-2 min-w-0" title={lead.asesor_nombre ? `Asignado a ${lead.asesor_nombre}` : "Sin asignar"}>
+          <span className="shrink-0 sm:w-36 sm:pl-3 flex items-center gap-2 min-w-0" title={lead.asesor_nombre ? `Asignado a ${lead.asesor_nombre}` : "Sin asignar"}>
             {lead.asignado_a ? (
               <AvatarAsesor nombre={lead.asesor_nombre} id={lead.asignado_a} className="w-7 h-7 text-[10px] ring-1" />
             ) : (
@@ -239,9 +226,9 @@ export default function TarjetaLead({
                 !
               </span>
             )}
-            <span className={`text-sm truncate ${lead.asignado_a ? "font-semibold text-primary" : "font-bold text-amber-700"}`}>
+            <span className={`text-sm truncate ${lead.asignado_a ? "font-medium text-slate-700" : "font-semibold text-amber-700"}`}>
               <span className="sr-only">Asignado a: </span>
-              {lead.asesor_nombre ?? "Sin asignar"}
+              {lead.asesor_nombre ? lead.asesor_nombre.split(" ")[0] : "Sin asignar"}
             </span>
           </span>
         </button>

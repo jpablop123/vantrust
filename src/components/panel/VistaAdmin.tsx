@@ -79,10 +79,10 @@ export default async function VistaAdmin({
 
       {leads.length ? (
         <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-sm">
-          <div aria-hidden="true" className="hidden sm:flex items-center gap-3 px-5 py-2.5 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+          <div aria-hidden="true" className="hidden sm:flex items-center gap-3 px-5 py-3 bg-slate-50 text-xs font-semibold text-slate-600">
             <span className="flex-1">Cliente</span>
-            <span className="text-right">Qué sigue · etapa · llegó</span>
-            <span className="w-44 pl-4">Asignado a</span>
+            <span className="text-right">Qué sigue · Llegó</span>
+            <span className="w-36 pl-3">Asignado a</span>
             <span className="w-9" />
             <span className="w-5" />
           </div>

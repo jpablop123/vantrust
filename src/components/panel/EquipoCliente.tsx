@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { BellOff, BellRing, CircleAlert, Clock, Copy, Inbox, KeyRound, MoreHorizontal, Pencil, ShieldCheck, Trophy, UserPlus, X } from "lucide-react";
 import {
   actualizarMiembro,
@@ -43,7 +44,8 @@ function Resultado({ estado }: { estado: EstadoAdmin }) {
 }
 
 function NuevoMiembro() {
-  const [abierto, setAbierto] = useState(false);
+  // /panel/equipo?agregar=1 (desde "Agregar asesor" en Leads) abre el formulario de una vez.
+  const [abierto, setAbierto] = useState(useSearchParams().get("agregar") === "1");
   const [estado, accion, enviando] = useActionState(crearMiembro, undefined);
   if (!abierto)
     return (
@@ -52,13 +54,13 @@ function NuevoMiembro() {
         onClick={() => setAbierto(true)}
         className="inline-flex items-center gap-2 bg-accent hover:bg-accent-light text-primary font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors"
       >
-        <UserPlus className="w-5 h-5" /> Agregar al equipo
+        <UserPlus className="w-5 h-5" /> Agregar asesor
       </button>
     );
   return (
     <form action={accion} className="w-full bg-white border-2 border-accent/50 rounded-2xl p-5 space-y-3 shadow-lg shadow-primary/5">
       <div className="flex items-center justify-between">
-        <h2 className="font-bold text-primary flex items-center gap-2"><UserPlus className="w-5 h-5 text-accent-dark" /> Agregar al equipo</h2>
+        <h2 className="font-bold text-primary flex items-center gap-2"><UserPlus className="w-5 h-5 text-accent-dark" /> Agregar asesor o administrador</h2>
         <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="w-8 h-8 rounded-full hover:bg-primary/5 flex items-center justify-center text-primary/50">
           <X className="w-4 h-4" />
         </button>
@@ -222,38 +224,32 @@ function TarjetaAsesor({ m, c, soyYo, maxAbiertos }: { m: MiembroEquipo; c?: Car
   ];
   const abiertos = c?.abiertos ?? m.abiertos;
   return (
-    <li className={`min-w-0 rounded-2xl border bg-white p-5 transition-shadow hover:shadow-md ${m.acceso ? "border-primary/10" : "border-dashed border-primary/20 opacity-70"}`}>
+    <li className={`min-w-0 rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md ${m.acceso ? "border-slate-200" : "border-dashed border-slate-300 opacity-70"}`}>
       {editando ? (
         <Editar m={m} onListo={() => setEditando(false)} />
       ) : (
         <>
           <div className="flex items-start justify-between gap-3">
-            <Encabezado m={m} soyYo={soyYo} grande />
+            <Encabezado m={m} soyYo={soyYo} />
             <Rotacion m={m} />
           </div>
 
-          <div className="mt-5">
-            <div className="flex items-baseline justify-between text-xs text-muted mb-1.5">
-              <span>Carga actual</span>
-              <span className="tabular-nums">{abiertos} abiertos</span>
-            </div>
-            <div className="h-2 rounded-full bg-primary/[0.06] overflow-hidden" aria-hidden="true">
-              <div className="h-full rounded-full bg-accent" style={{ width: `${maxAbiertos ? (abiertos / maxAbiertos) * 100 : 0}%` }} />
-            </div>
+          <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true" title={`${abiertos} abiertos`}>
+            <div className="h-full rounded-full bg-accent" style={{ width: `${maxAbiertos ? (abiertos / maxAbiertos) * 100 : 0}%` }} />
           </div>
 
-          <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {datos.map(({ icono: Icono, n, texto, alerta }) => (
-              <div key={texto} className="rounded-lg bg-slate-50 border border-slate-100 px-2 py-2.5 text-center flex flex-col-reverse">
-                <dt className="text-[11px] text-muted leading-tight mt-0.5 flex items-center justify-center gap-1">
-                  <Icono className="w-3 h-3 shrink-0" aria-hidden="true" /> {texto}
+          <dl className="mt-3 grid grid-cols-4 gap-1.5">
+            {datos.map(({ n, texto, alerta }) => (
+              <div key={texto} className="rounded-lg bg-slate-50 px-1.5 py-1.5 text-center flex flex-col-reverse">
+                <dt className="text-xs text-slate-600 leading-tight flex items-center justify-center gap-1">
+                  {texto}
                 </dt>
-                <dd className={`text-xl font-bold tabular-nums ${n && alerta ? alerta : "text-primary"}`}>{n}</dd>
+                <dd className={`text-lg font-bold tabular-nums ${n && alerta ? alerta : "text-primary"}`}>{n}</dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-4 pt-4 border-t border-primary/[0.07] flex flex-wrap items-center gap-2">
+          <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
             <ChipTelegram m={m} />
             {!m.acceso && <span className="text-xs font-semibold text-red-700 bg-red-50 rounded-full px-2.5 py-1">Sin acceso</span>}
             <span className="ml-auto" />
@@ -313,7 +309,7 @@ export default function EquipoCliente({
           <NuevoMiembro />
         </div>
         {asesores.length ? (
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {asesores.map((m) => (
               <TarjetaAsesor key={m.id} m={m} c={carga[m.id]} soyYo={m.id === yo} maxAbiertos={maxAbiertos} />
             ))}

@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BarChart3, CalendarClock, Inbox, LogOut, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarClock, Inbox, LogOut, MessageCircle, Users, type LucideIcon } from "lucide-react";
 import logoWhite from "../../../public/vantrust-logo-white.png";
 import { cerrarSesion } from "@/app/panel/acciones";
 import type { Miembro } from "@/lib/panel/sesion";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
-type Seccion = "leads" | "equipo" | "metricas" | "renovaciones";
+type Seccion = "leads" | "whatsapp" | "equipo" | "metricas" | "renovaciones";
 
 interface Item {
   k: Seccion;
@@ -20,12 +20,16 @@ interface Item {
 
 const ADMIN: Item[] = [
   { k: "leads", href: "/panel", texto: "Leads", corto: "Leads", icono: Inbox, grupo: "Comercial" },
+  { k: "whatsapp", href: "/panel/whatsapp", texto: "WhatsApp", corto: "WhatsApp", icono: MessageCircle, grupo: "Comercial" },
   { k: "renovaciones", href: "/panel/renovaciones", texto: "Renovaciones", corto: "Renovar", icono: CalendarClock, grupo: "Comercial" },
   { k: "metricas", href: "/panel/metricas", texto: "Métricas", corto: "Métricas", icono: BarChart3, grupo: "Comercial" },
   { k: "equipo", href: "/panel/equipo", texto: "Equipo", corto: "Equipo", icono: Users, grupo: "Gestión" },
 ];
 
-const ASESOR: Item[] = [{ k: "leads", href: "/panel", texto: "Mi bandeja", corto: "Bandeja", icono: Inbox, grupo: "Comercial" }];
+const ASESOR: Item[] = [
+  { k: "leads", href: "/panel", texto: "Mi bandeja", corto: "Bandeja", icono: Inbox, grupo: "Comercial" },
+  { k: "whatsapp", href: "/panel/whatsapp", texto: "WhatsApp", corto: "WhatsApp", icono: MessageCircle, grupo: "Comercial" },
+];
 
 /**
  * Navegación del panel: menú lateral fijo en computador; en celular, barra
@@ -119,8 +123,8 @@ export default function BarraPanel({ miembro, actual = "leads" }: { miembro: Mie
         </div>
       </header>
 
-      {/* Celular y tablet: pestañas abajo (admin) */}
-      {admin && (
+      {/* Celular y tablet: pestañas abajo */}
+      {items.length > 1 && (
         <nav
           data-tabbar
           aria-label="Secciones del panel"

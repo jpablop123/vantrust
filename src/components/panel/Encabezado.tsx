@@ -19,7 +19,7 @@ export function EncabezadoPanel({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-primary">{titulo}</h1>
-            {descripcion && <p className="mt-1 text-sm text-slate-500 max-w-2xl">{descripcion}</p>}
+            {descripcion && <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600 max-w-2xl">{descripcion}</p>}
           </div>
           {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}
         </div>
@@ -50,12 +50,12 @@ export function TarjetaCifra({
         tono === "destacada" ? "border-accent/40 bg-accent/[0.08]" : "border-slate-200 bg-white"
       }`}
     >
-      <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
         {Icono && <Icono className="w-3.5 h-3.5" aria-hidden="true" />}
         {etiqueta}
       </p>
       <p className={`mt-2 text-2xl font-bold tabular-nums tracking-tight ${tono === "alerta" ? "text-red-600" : "text-primary"}`}>{valor}</p>
-      {nota && <p className="mt-0.5 text-xs text-slate-500">{nota}</p>}
+      {nota && <p className="mt-0.5 text-sm text-slate-600">{nota}</p>}
     </div>
   );
 }

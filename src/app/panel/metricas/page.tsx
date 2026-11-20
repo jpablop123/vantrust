@@ -51,7 +51,7 @@ export default async function PanelMetricas({
             <div>
               <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-primary">Métricas</h1>
               {m && (
-                <p className="text-slate-500 mt-1 text-sm">
+                <p className="text-slate-600 mt-1.5 text-[15px]">
                   Del {fechaLarga(m.desde)} al {fechaLarga(m.hasta)}
                   {a ? (
                     <> · comparado con los {Math.round((Date.parse(m.hasta) - Date.parse(m.desde)) / 864e5) + 1} días anteriores</>

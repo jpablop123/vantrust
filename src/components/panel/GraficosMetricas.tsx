@@ -66,9 +66,9 @@ export function CifraHero({
   const Icono = !cambio || cambio.mejor === null ? Minus : (cambio.texto.startsWith("−") ? ArrowDownRight : ArrowUpRight);
   return (
     <div className={`rounded-xl border p-4 ${destacada ? "border-accent/40 bg-accent/[0.08]" : "border-slate-200 bg-white"}`}>
-      <p className="text-xs font-medium text-slate-500">{texto}</p>
+      <p className="text-sm font-medium text-slate-600">{texto}</p>
       <p className="text-2xl sm:text-[28px] font-bold mt-1.5 tabular-nums tracking-tight text-primary">{valor}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
         {cambio && (
           <span
             title="Frente al periodo anterior de la misma duración"
@@ -85,7 +85,7 @@ export function CifraHero({
             <span className="sr-only">{cambio.mejor === null ? "" : cambio.mejor ? " (mejoró)" : " (empeoró)"}</span>
           </span>
         )}
-        {nota && <span className="text-slate-500">{nota}</span>}
+        {nota && <span className="text-slate-600">{nota}</span>}
       </div>
     </div>
   );
