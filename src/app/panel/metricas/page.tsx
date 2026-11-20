@@ -44,15 +44,14 @@ export default async function PanelMetricas({
     <>
       <BarraPanel miembro={miembro} actual="metricas" />
 
-      {/* Encabezado oscuro con las cifras clave */}
-      <header className="bg-primary bg-grid text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+      {/* Encabezado con las cifras clave */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Panel comercial</p>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1">Métricas</h1>
+              <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-primary">Métricas</h1>
               {m && (
-                <p className="text-white/55 mt-1.5 text-sm">
+                <p className="text-slate-500 mt-1 text-sm">
                   Del {fechaLarga(m.desde)} al {fechaLarga(m.hasta)}
                   {a ? (
                     <> · comparado con los {Math.round((Date.parse(m.hasta) - Date.parse(m.desde)) / 864e5) + 1} días anteriores</>
@@ -62,11 +61,11 @@ export default async function PanelMetricas({
                 </p>
               )}
             </div>
-            <FiltrosMetricas filtros={filtros} oscuro />
+            <FiltrosMetricas filtros={filtros} />
           </div>
 
           {m && (
-            <div className="mt-8 grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="mt-6 grid grid-cols-2 lg:grid-cols-5 gap-3">
               <CifraHero
                 texto="Prima ganada"
                 valor={pesosCorto(m.prima)}

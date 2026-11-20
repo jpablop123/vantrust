@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import type { FiltrosAdmin as Filtros } from "@/lib/panel/leads";
 import Selector from "@/components/panel/Selector";
 
@@ -39,14 +39,35 @@ export default function FiltrosAdmin({ filtros, asesores }: { filtros: Filtros; 
   }, [q]);
 
   const hayFiltros = filtros.asesor || filtros.ramo || filtros.rango !== "todo" || filtros.desde || filtros.hasta || filtros.campana || filtros.q;
+  // Cuántos filtros (además de la búsqueda) están puestos.
+  const activos = [filtros.asesor, filtros.ramo, filtros.rango !== "todo" || filtros.desde || filtros.hasta, filtros.campana].filter(Boolean).length;
+  // Los filtros avanzados van plegados; se abren solos si alguno está puesto.
+  const [abierto, setAbierto] = useState(activos > 0);
 
   return (
-    <div className="bg-white border border-primary/10 rounded-2xl p-4 space-y-3">
-      <label className="flex items-center gap-2 rounded-xl border border-primary/15 px-3 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
-        <Search className="w-4 h-4 text-primary/40" aria-hidden="true" />
-        <span className="sr-only">Buscar</span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, teléfono o código (JP1001)" className="flex-1 bg-transparent outline-none text-primary text-[15px] placeholder-primary/35" />
-      </label>
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <label className="flex-1 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 shadow-sm focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
+          <Search className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          <span className="sr-only">Buscar</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, teléfono o código (JP1001)" className="flex-1 min-w-0 bg-transparent outline-none text-primary text-[15px] placeholder-slate-400" />
+        </label>
+        <button
+          type="button"
+          onClick={() => setAbierto((v) => !v)}
+          aria-expanded={abierto}
+          className={`shrink-0 inline-flex items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold shadow-sm transition-colors ${
+            abierto || activos ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-primary hover:border-slate-300"
+          }`}
+        >
+          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Filtros</span>
+          {activos > 0 && <span className="rounded-full bg-accent text-primary text-[11px] font-bold px-1.5 leading-5">{activos}</span>}
+          <ChevronDown className={`w-4 h-4 transition-transform ${abierto ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+      </div>
+      {abierto && (
+      <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3 shadow-sm">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <Selector
           etiqueta="Asesor"
@@ -75,6 +96,8 @@ export default function FiltrosAdmin({ filtros, asesores }: { filtros: Filtros; 
           </button>
         )}
       </div>
+      </div>
+      )}
     </div>
   );
 }

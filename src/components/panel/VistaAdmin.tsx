@@ -56,7 +56,7 @@ export default async function VistaAdmin({
               href={url({ etapa: k === "abiertos" ? "" : k, pagina: "" })}
               aria-current={activa ? "page" : undefined}
               className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
-                activa ? "bg-primary text-white border-primary" : "bg-white text-primary/70 border-primary/10 hover:border-accent/50"
+                activa ? "bg-primary text-white border-primary shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-primary"
               }`}
             >
               {t} <span className={activa ? "text-accent" : "text-primary/40"}>{conteos[k] ?? 0}</span>
@@ -78,8 +78,8 @@ export default async function VistaAdmin({
       </div>
 
       {leads.length ? (
-        <div className="bg-white rounded-2xl border border-primary/10 divide-y divide-primary/10 overflow-hidden">
-          <div aria-hidden="true" className="hidden sm:flex items-center gap-3 px-5 py-2.5 bg-primary/[0.03] text-[11px] font-bold uppercase tracking-[0.1em] text-primary/45">
+        <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-sm">
+          <div aria-hidden="true" className="hidden sm:flex items-center gap-3 px-5 py-2.5 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
             <span className="flex-1">Cliente</span>
             <span className="text-right">Qué sigue · etapa · llegó</span>
             <span className="w-44 pl-4">Asignado a</span>
@@ -100,7 +100,7 @@ export default async function VistaAdmin({
           ))}
         </div>
       ) : (
-        <p className="text-muted text-sm bg-white border border-dashed border-primary/15 rounded-2xl p-6">
+        <p className="text-slate-500 text-sm bg-white border border-dashed border-slate-300 rounded-xl p-6">
           No hay leads con estos filtros.
         </p>
       )}

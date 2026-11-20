@@ -33,23 +33,23 @@ export default function CargaEquipo({
           </Link>
         )}
       </div>
-      <ul className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3">
+      <ul className="flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
         {carga.map((c) => {
           const sel = activo === c.id;
           const sin = c.id === "sin";
           const parte = totalAbiertos ? Math.round((c.abiertos / totalAbiertos) * 100) : 0;
           return (
-            <li key={c.id}>
+            <li key={c.id} className="shrink-0 w-[82%] snap-start sm:w-auto">
               <Link
                 href={href(sel ? "" : c.id)}
                 aria-current={sel ? "true" : undefined}
                 title={sel ? "Quitar el filtro" : `Ver solo los leads de ${c.nombre}`}
-                className={`group block h-full rounded-2xl border p-4 transition-all ${
+                className={`group block h-full rounded-xl border p-4 shadow-sm transition-all ${
                   sel
                     ? "bg-primary border-primary text-white shadow-lg shadow-primary/20"
                     : sin && c.abiertos
                       ? "bg-amber-50 border-amber-300 hover:border-amber-400"
-                      : "bg-white border-primary/10 hover:border-accent/50 hover:shadow-md"
+                      : "bg-white border-slate-200 hover:border-slate-300 hover:shadow-md"
                 }`}
               >
                 <div className="flex items-center gap-3">

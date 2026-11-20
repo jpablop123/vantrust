@@ -21,7 +21,7 @@ export default function MoverLeads({ asesores }: { asesores: { id: string; nombr
     <form
       action={accion}
       onSubmit={(e) => { if (!confirm("¿Mover todos los leads abiertos de ese asesor?")) e.preventDefault(); }}
-      className="bg-white border border-primary/10 rounded-2xl p-4 flex flex-wrap items-center gap-2 text-sm"
+      className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-wrap items-center gap-2 text-sm"
     >
       <span className="font-semibold text-primary">Mover los leads abiertos de</span>
       <Selector

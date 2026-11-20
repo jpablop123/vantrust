@@ -38,20 +38,21 @@ export default async function RenovacionesPage() {
   return (
     <>
       <BarraPanel miembro={yo} actual="renovaciones" />
-      <header className="bg-primary bg-grid text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Panel comercial</p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1">Renovaciones</h1>
-          <p className="text-white/55 mt-1.5 text-sm max-w-2xl">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-6">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-primary">Renovaciones</h1>
+          <p className="text-slate-500 mt-1 text-sm max-w-2xl">
             Quienes dejaron la fecha de vencimiento de su póliza en la web. Cada una entra al panel como lead 30 días antes de vencer, con su código JP.
           </p>
-          <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <ul className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {resumen.map(({ icono: Icono, valor, texto, nota }) => (
-              <li key={texto} className="rounded-2xl p-4 sm:p-5 bg-white/[0.06] ring-1 ring-white/10">
-                <Icono className="w-5 h-5 text-accent" aria-hidden="true" />
-                <p className="mt-3 text-3xl sm:text-4xl font-bold tabular-nums">{valor}</p>
-                <p className="text-sm text-white/80">{texto}</p>
-                <p className="text-xs text-white/45 mt-0.5">{nota}</p>
+              <li key={texto} className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <Icono className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="block first-letter:uppercase">{texto}</span>
+                </p>
+                <p className="mt-1.5 text-2xl sm:text-[28px] font-bold tabular-nums tracking-tight text-primary">{valor}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{nota}</p>
               </li>
             ))}
           </ul>

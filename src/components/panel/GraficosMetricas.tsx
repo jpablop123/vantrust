@@ -65,19 +65,19 @@ export function CifraHero({
 }) {
   const Icono = !cambio || cambio.mejor === null ? Minus : (cambio.texto.startsWith("−") ? ArrowDownRight : ArrowUpRight);
   return (
-    <div className={`rounded-2xl p-4 sm:p-5 ${destacada ? "bg-accent text-primary" : "bg-white/[0.06] ring-1 ring-white/10"}`}>
-      <p className={`text-xs font-semibold uppercase tracking-[0.12em] ${destacada ? "text-primary/70" : "text-white/55"}`}>{texto}</p>
-      <p className={`text-3xl sm:text-4xl font-bold mt-2 tabular-nums tracking-tight ${destacada ? "text-primary" : "text-white"}`}>{valor}</p>
+    <div className={`rounded-xl border p-4 ${destacada ? "border-accent/40 bg-accent/[0.08]" : "border-slate-200 bg-white"}`}>
+      <p className="text-xs font-medium text-slate-500">{texto}</p>
+      <p className="text-2xl sm:text-[28px] font-bold mt-1.5 tabular-nums tracking-tight text-primary">{valor}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         {cambio && (
           <span
             title="Frente al periodo anterior de la misma duración"
             className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-bold ${
               cambio.mejor === null
-                ? destacada ? "bg-primary/10 text-primary/70" : "bg-white/10 text-white/70"
+                ? "bg-slate-100 text-slate-500"
                 : cambio.mejor
-                  ? destacada ? "bg-primary text-emerald-300" : "bg-emerald-400/15 text-emerald-300"
-                  : destacada ? "bg-primary text-red-300" : "bg-red-400/15 text-red-300"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-red-50 text-red-700"
             }`}
           >
             <Icono className="w-3 h-3" aria-hidden="true" />
@@ -85,7 +85,7 @@ export function CifraHero({
             <span className="sr-only">{cambio.mejor === null ? "" : cambio.mejor ? " (mejoró)" : " (empeoró)"}</span>
           </span>
         )}
-        {nota && <span className={destacada ? "text-primary/70" : "text-white/50"}>{nota}</span>}
+        {nota && <span className="text-slate-500">{nota}</span>}
       </div>
     </div>
   );

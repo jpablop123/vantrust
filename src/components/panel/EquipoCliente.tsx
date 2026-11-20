@@ -244,7 +244,7 @@ function TarjetaAsesor({ m, c, soyYo, maxAbiertos }: { m: MiembroEquipo; c?: Car
 
           <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
             {datos.map(({ icono: Icono, n, texto, alerta }) => (
-              <div key={texto} className="rounded-xl bg-background/60 px-2 py-2.5 text-center flex flex-col-reverse">
+              <div key={texto} className="rounded-lg bg-slate-50 border border-slate-100 px-2 py-2.5 text-center flex flex-col-reverse">
                 <dt className="text-[11px] text-muted leading-tight mt-0.5 flex items-center justify-center gap-1">
                   <Icono className="w-3 h-3 shrink-0" aria-hidden="true" /> {texto}
                 </dt>
