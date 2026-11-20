@@ -43,6 +43,8 @@ const cuandoCorto = (iso: string | null) => (!iso ? "" : etiquetaDia(iso) === "H
 
 const telefonoBonito = (t: string) => {
   const d = t.replace(/\D/g, "");
+  // Algunos contactos de WATI no traen teléfono (el chat igual funciona por su id).
+  if (!d) return "Sin número";
   return d.length === 12 && d.startsWith("57") ? `+57 ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : `+${d}`;
 };
 
