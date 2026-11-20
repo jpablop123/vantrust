@@ -48,7 +48,14 @@ export default function Aseguradoras() {
                     key={a}
                     className="rounded-xl border border-primary/10 bg-surface px-4 py-4 flex flex-col items-center justify-center gap-2 text-center min-h-[104px]"
                   >
-                    {logo && <Image src={logo} alt="" sizes="160px" className="h-9 w-auto max-w-full object-contain" />}
+                    {logo && (
+                      <Image
+                        src={logo}
+                        alt=""
+                        sizes="160px"
+                        className={`w-auto max-w-full object-contain ${logo.width / logo.height < 1.8 ? "h-14" : "h-9"}`}
+                      />
+                    )}
                     <span className={logo ? "text-xs text-muted" : "text-primary font-semibold"}>{a}</span>
                   </li>
                 );

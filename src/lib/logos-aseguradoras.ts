@@ -5,8 +5,10 @@ import axa from "../../public/aseguradoras/axa-colpatria.png";
 import colmena from "../../public/aseguradoras/colmena.png";
 import coomeva from "../../public/aseguradoras/coomeva.png";
 import equidad from "../../public/aseguradoras/equidad.png";
+import globalSeguros from "../../public/aseguradoras/global-seguros.png";
 import hdi from "../../public/aseguradoras/hdi.png";
 import mundial from "../../public/aseguradoras/mundial.png";
+import qualitas from "../../public/aseguradoras/qualitas.png";
 import sbs from "../../public/aseguradoras/sbs.png";
 import bolivar from "../../public/aseguradoras/bolivar.png";
 import solidaria from "../../public/aseguradoras/solidaria.png";
@@ -26,8 +28,10 @@ export const LOGOS_ASEGURADORAS: Record<string, StaticImageData> = {
   "Colmena Seguros": colmena,
   Coomeva: coomeva,
   "Equidad Seguros": equidad,
+  "Global Seguros": globalSeguros,
   "HDI Seguros": hdi,
   "Mundial Seguros": mundial,
+  "Quálitas": qualitas,
   "SBS Seguros": sbs,
   "Seguros Bolívar": bolivar,
   Solidaria: solidaria,
