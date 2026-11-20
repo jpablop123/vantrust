@@ -3,6 +3,7 @@ import { getSupabase } from "@/lib/supabase";
 import { enviarTelegram } from "@/lib/telegram";
 import { sendCapiLead } from "@/lib/meta-capi";
 import { escapeHtml } from "@/lib/email-templates";
+import { asignarYAvisar } from "@/lib/panel/asignacion";
 import { celularValido, normalizarCelular, normalizarPlaca } from "@/lib/validacion";
 import {
   DIAS_AVISO,
@@ -12,7 +13,8 @@ import {
 } from "@/lib/renovaciones";
 
 // Registro en la base de renovaciones (/renovacion). Si la póliza ya vence en
-// menos de 30 días se avisa de una vez como urgente y no espera al cron.
+// menos de 30 días se avisa de una vez como urgente, entra al panel como lead
+// (con el mismo código JP) y no espera al cron.
 
 const recientes = new Map<string, number>();
 const RATE_LIMIT_MS = 10 * 60 * 1000;
@@ -102,6 +104,34 @@ export async function POST(req: NextRequest) {
     }).select("referencia").single();
     if (error) console.error("Supabase renovaciones failed:", error.message);
     referencia = (fila?.referencia as string) || "";
+
+    // Urgente: al panel de una vez, asignado por turnos como cualquier lead.
+    if (urgente && !error) {
+      const detalles: Record<string, string> = { Vence: fecha };
+      if (aseguradora) detalles["Aseguradora actual"] = aseguradora;
+      const { data: lead, error: e } = await db
+        .from("leads")
+        .insert({
+          estado: "completo",
+          nombre,
+          telefono,
+          tipo_seguro: ramo,
+          placa: placa || null,
+          mensaje: `Su póliza${aseguradora ? ` con ${aseguradora}` : ""} vence en ${dias} día${dias === 1 ? "" : "s"} y quiere comparar antes de renovar.`,
+          detalles,
+          fuente: "renovacion_formulario",
+          ...atribucion,
+          autorizacion_datos: true,
+          autorizacion_at: new Date().toISOString(),
+          event_id: eventId || null,
+          // El mismo código de la renovación: el asesor ve uno solo.
+          ...(referencia ? { referencia } : {}),
+        })
+        .select("id")
+        .single();
+      if (e || !lead) console.error("Lead de renovación urgente:", e?.message);
+      else after(() => asignarYAvisar(lead.id).catch((err) => console.error("Asignar renovación:", err)));
+    }
   }
 
   const fechaLabel = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-CO", {
