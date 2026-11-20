@@ -248,16 +248,33 @@ async function completeLead(id: string, data: LeadData): Promise<{ existe: boole
 
 // ── Notificaciones ────────────────────────────────────────────────────────
 
+/** Correos del equipo real (dominio de Vantrust) con acceso al panel. */
+async function correosEquipo(): Promise<string[]> {
+  const db = getSupabase();
+  if (!db) return [];
+  const { data, error } = await db
+    .from("asesores")
+    .select("email")
+    .eq("acceso", true)
+    .ilike("email", "%@vantrust.com.co");
+  if (error) {
+    console.error("Correos del equipo:", error.message);
+    return [];
+  }
+  return (data ?? []).map((a) => a.email as string).filter(Boolean);
+}
+
 async function sendEmail(data: LeadData, estado: Estado) {
   const resend = getResend();
   // Admite varios destinatarios separados por coma, para que más de un asesor
   // reciba el lead sin tener que tocar el código.
-  const destinatarios = (
-    process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co"
-  )
+  const fijos = (process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co")
     .split(",")
     .map((e) => e.trim())
     .filter(Boolean);
+  // Todo el equipo con acceso al panel recibe el aviso por correo, atienda o
+  // no los leads (en la rotación solo están quienes los atienden).
+  const destinatarios = [...new Set([...fijos, ...(await correosEquipo())].map((e) => e.toLowerCase()))];
 
   if (!resend) {
     console.warn("Email not configured (missing RESEND_API_KEY), skipping");
