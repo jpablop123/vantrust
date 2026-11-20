@@ -44,7 +44,7 @@ export default function Footer() {
             <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               ¿Hablamos?{" "}
               <span className="text-gold-gradient italic">
-                Te respondemos en {SITE.responseTime.replace(" ", "\u00a0")}
+                Te respondemos en {SITE.responseTime.replace(" ", "\u00a0")} hábil
               </span>
             </p>
             <p className="text-white/50 text-sm mt-1.5">
