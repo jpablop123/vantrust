@@ -1,7 +1,7 @@
 # Brief para redactar guías de Vantrust
 
 ## Contexto
-Vantrust Agencia de Seguros LTDA., agencia (intermediario) en Barranquilla, Colombia. Trabaja con las aseguradoras de `INSURERS` en `src/lib/site.ts` (hoy 13: Afiancol, Allianz, AXA Colpatria, Colmena Seguros, Equidad Seguros, HDI Seguros, Mundial Seguros, SBS Seguros, Seguros Bolívar, Solidaria, Solunion, Sura y Zurich). No escribas la cifra en las guías.
+Vantrust Agencia de Seguros LTDA., agencia (intermediario) en Barranquilla, Colombia. Trabaja con las aseguradoras de `INSURERS` en `src/lib/site.ts` (hoy 16: Afiancol, Allianz, AXA Colpatria, Colmena Seguros, Coomeva, Equidad Seguros, Global Seguros, HDI Seguros, Mundial Seguros, Quálitas, SBS Seguros, Seguros Bolívar, Solidaria, Solunion, Sura y Zurich). No escribas la cifra en las guías.
 Lo que la hace distinta: un asesor humano, respuesta rápida por WhatsApp y acompañamiento cuando hay un siniestro. No compite por precio.
 Lo que más dinero le deja: pymes (cumplimiento, RC, transporte) y auto todo riesgo.
 Las guías existen para posicionarse en Google y en las IA (ChatGPT, Gemini, Perplexity) y para convertir lectores en leads de WhatsApp.

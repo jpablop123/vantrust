@@ -3,6 +3,7 @@ import afiancol from "../../public/aseguradoras/afiancol.png";
 import allianz from "../../public/aseguradoras/allianz.png";
 import axa from "../../public/aseguradoras/axa-colpatria.png";
 import colmena from "../../public/aseguradoras/colmena.png";
+import coomeva from "../../public/aseguradoras/coomeva.png";
 import equidad from "../../public/aseguradoras/equidad.png";
 import hdi from "../../public/aseguradoras/hdi.png";
 import mundial from "../../public/aseguradoras/mundial.png";
@@ -23,6 +24,7 @@ export const LOGOS_ASEGURADORAS: Record<string, StaticImageData> = {
   Allianz: allianz,
   "AXA Colpatria": axa,
   "Colmena Seguros": colmena,
+  Coomeva: coomeva,
   "Equidad Seguros": equidad,
   "HDI Seguros": hdi,
   "Mundial Seguros": mundial,

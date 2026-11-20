@@ -66,7 +66,7 @@ const services = [
       "Cobertura internacional",
       "Preexistencias según plan y aseguradora",
     ],
-    insurers: ["Sura", "Allianz"],
+    insurers: ["Sura", "Allianz", "Coomeva"],
   },
   {
     id: "vivienda",
