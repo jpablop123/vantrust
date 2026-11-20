@@ -41,7 +41,7 @@ export const NEGOCIO = {
     {
       dias: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
       abre: "08:00",
-      cierra: "19:00",
+      cierra: "17:00",
     },
   ],
   horarioVisible: SITE.hours,

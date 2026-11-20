@@ -14,7 +14,6 @@ const insuranceTypes = [
 const horarios = [
   { value: "manana", label: "Mañana (8am - 12pm)" },
   { value: "tarde", label: "Tarde (12pm - 5pm)" },
-  { value: "noche", label: "Noche (5pm - 8pm)" },
   { value: "cualquiera", label: "Cualquier horario" },
 ];
 

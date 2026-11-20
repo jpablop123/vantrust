@@ -28,8 +28,8 @@ export const SITE = {
   // Horario / respuesta
   responseTime: "1 hora",
   responseTimePhrase:
-    "Nos comunicaremos contigo en un plazo aproximado de 1 hora en horario hábil (lunes a viernes, 8 a. m. a 7 p. m.).",
-  hours: "Lun - Vie · 8am - 7pm",
+    "Nos comunicaremos contigo en un plazo aproximado de 1 hora en horario hábil (lunes a viernes, 8 a. m. a 5 p. m.).",
+  hours: "Lun - Vie · 8am - 5pm",
 
   // Redes sociales (solo las cuentas oficiales confirmadas)
   social: {

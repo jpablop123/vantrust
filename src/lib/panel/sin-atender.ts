@@ -12,8 +12,8 @@ export const MIN_ALERTA = 5;
 export const MIN_REASIGNAR = 60;
 export const MAX_REASIGNACIONES = 2;
 
-/** Horario laboral en Colombia: lunes a viernes, 8:00 a 19:00. */
-export const HORARIO = { dias: [1, 2, 3, 4, 5], desde: 8, hasta: 19 };
+/** Horario laboral en Colombia: lunes a viernes, 8:00 a 17:00. */
+export const HORARIO = { dias: [1, 2, 3, 4, 5], desde: 8, hasta: 17 };
 
 const BOGOTA = -5 * 3600e3; // UTC-5, sin horario de verano
 
