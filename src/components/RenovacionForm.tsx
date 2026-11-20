@@ -59,7 +59,8 @@ export default function RenovacionForm() {
     nombre: nombre.trim().length >= 3 ? null : "Escribe tu nombre",
     celular: celularValido(celular) ? null : CELULAR_ERROR,
     placa:
-      ramo === "vehiculo" && placa && !placaValida(placa) ? "Placa no válida (ej: ABC123)" : null,
+      // Placa obligatoria en carro, como en el resto de formularios.
+      ramo === "vehiculo" && !placaValida(placa) ? (placa ? "Placa no válida (ej: ABC123)" : "Escribe la placa del vehículo (ej: ABC123)") : null,
     autoriza: autoriza ? null : "Necesitamos tu autorización para avisarte",
   };
   const ver = (k: string) => (intentado ? errores[k] : null);
@@ -180,7 +181,7 @@ export default function RenovacionForm() {
       {ramo === "vehiculo" && (
         <div>
           <label htmlFor={`${uid}-placa`} className={labelCls}>
-            Placa <span className="text-white/35">(opcional)</span>
+            Placa <span className="text-accent">*</span>
           </label>
           <input
             id={`${uid}-placa`}

@@ -36,7 +36,7 @@ export default function PrivacyContent() {
               </tr>
               <tr>
                 <td className="py-2 font-medium text-primary">Teléfono:</td>
-                <td className="py-2">+57 310 608 3637</td>
+                <td className="py-2">{SITE.phoneDisplay} · WhatsApp {SITE.whatsappDisplay}</td>
               </tr>
             </tbody>
           </table>
@@ -283,7 +283,7 @@ export default function PrivacyContent() {
               &quot;Ejercicio de derechos — [nombre del derecho]&quot;.
             </li>
             <li>
-              Escribir al WhatsApp +57 310 608 3637 indicando su solicitud.
+              Escribir al WhatsApp {SITE.whatsappDisplay} indicando su solicitud.
             </li>
           </ul>
           <p>
@@ -582,7 +582,7 @@ export default function PrivacyContent() {
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Correo electrónico:</strong> {SITE.email}</li>
-            <li><strong>WhatsApp:</strong> +57 310 608 3637</li>
+            <li><strong>WhatsApp:</strong> {SITE.whatsappDisplay}</li>
             <li><strong>Dirección:</strong> Calle 77b No. 59-61, oficina 612, Barranquilla, Colombia</li>
           </ul>
           <p>

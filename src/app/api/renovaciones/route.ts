@@ -5,7 +5,7 @@ import { sendCapiLead } from "@/lib/meta-capi";
 import { escapeHtml } from "@/lib/email-templates";
 import { asignarYAvisar } from "@/lib/panel/asignacion";
 import { dentroDelLimite, ipDe } from "@/lib/limite";
-import { celularValido, normalizarCelular, normalizarPlaca } from "@/lib/validacion";
+import { celularValido, normalizarCelular, normalizarPlaca, placaValida } from "@/lib/validacion";
 import {
   DIAS_AVISO,
   MAX_DIAS_VENCIMIENTO,
@@ -55,6 +55,9 @@ export async function POST(req: NextRequest) {
       { error: "Ingresa un celular colombiano válido (ej: 3001234567)" },
       { status: 400 }
     );
+  }
+  if (ramo === "vehiculo" && !placaValida(placa)) {
+    return NextResponse.json({ error: "Escribe la placa del vehículo (ej: ABC123)" }, { status: 400 });
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(fecha))) {
     return NextResponse.json({ error: "Fecha de vencimiento inválida" }, { status: 400 });

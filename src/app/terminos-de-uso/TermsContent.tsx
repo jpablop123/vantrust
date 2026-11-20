@@ -1,6 +1,7 @@
 "use client";
 
 import Accordion from "@/components/Accordion";
+import { SITE } from "@/lib/site";
 
 export default function TermsContent() {
   const sections = [
@@ -308,7 +309,7 @@ export default function TermsContent() {
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Correo electrónico:</strong> coordinador@vantrust.com.co</li>
-            <li><strong>WhatsApp:</strong> +57 310 608 3637</li>
+            <li><strong>WhatsApp:</strong> {SITE.whatsappDisplay}</li>
             <li><strong>Dirección:</strong> Calle 77b No. 59-61, oficina 612, Barranquilla, Colombia</li>
           </ul>
           <p>

@@ -12,7 +12,11 @@ export const SITE = {
   // Contacto
   phoneDisplay: "+57 310 608 3637",
   phoneTel: "+573106083637",
-  whatsapp: "573106083637", // formato wa.me (sin +, sin espacios)
+  // WhatsApp de la empresa: el número conectado a WATI. Todo lo que entra por
+  // aquí queda registrado en el panel (pestaña WhatsApp). Las llamadas siguen
+  // al número de arriba.
+  whatsapp: "573107894055", // formato wa.me (sin +, sin espacios)
+  whatsappDisplay: "+57 310 789 4055",
   // Único correo de contacto del sitio (pie, política de datos, términos).
   email: "coordinador@vantrust.com.co",
 
