@@ -187,16 +187,20 @@ const inicioDiaCo = (fecha: string, sumarDias = 0) => {
 };
 const hoyCo = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 
+/** Ramos que son el mismo con otro nombre (la web vieja mandaba "auto"). */
+const ALIAS_RAMO: Record<string, string[]> = { vehiculo: ["vehiculo", "auto"], hogar: ["hogar", "vivienda"] };
+const ramoCanonico = (tipo: string) => Object.keys(ALIAS_RAMO).find((k) => ALIAS_RAMO[k].includes(tipo)) ?? tipo;
+
 export async function leadsAdmin(f: FiltrosAdmin) {
   const db = getSupabase();
-  if (!db) return { leads: [] as LeadCola[], total: 0, conteos: {} as Record<Pestana, number> };
+  if (!db) return { leads: [] as LeadCola[], total: 0, conteos: {} as Record<Pestana, number>, ramos: [] as { ramo: string; n: number }[] };
 
   // Filtros comunes a la lista y a los conteos de cada pestaña.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const aplicar = (q: any) => {
+  const aplicar = (q: any, conRamo = true) => {
     if (f.asesor === "sin") q = q.is("asignado_a", null);
     else if (f.asesor) q = q.eq("asignado_a", f.asesor);
-    if (f.ramo) q = q.eq("tipo_seguro", f.ramo);
+    if (f.ramo && conRamo) q = q.in("tipo_seguro", ALIAS_RAMO[f.ramo] ?? [f.ramo]);
     if (f.campana) q = q.ilike("utm_campaign", `%${limpiar(f.campana)}%`);
     const hoy = hoyCo();
     if (f.rango === "hoy") q = q.gte("created_at", inicioDiaCo(hoy));
@@ -234,22 +238,31 @@ export async function leadsAdmin(f: FiltrosAdmin) {
     const { data, error } = await db.from("leads").select(COLUMNAS).eq("id", f.lead).limit(1);
     if (error) throw new Error(`leadsAdmin: ${error.message}`);
     const leads = (data as unknown as FilaLead[]).map(aLead);
-    return { leads, total: leads.length, conteos: {} as Record<Pestana, number> };
+    return { leads, total: leads.length, conteos: {} as Record<Pestana, number>, ramos: [] as { ramo: string; n: number }[] };
   }
 
   const desde = (f.pagina - 1) * POR_PAGINA;
-  const [lista, ...conteos] = await Promise.all([
+  const [lista, delRamo, ...conteos] = await Promise.all([
     ordenar(porEtapa(aplicar(db.from("leads").select(COLUMNAS, { count: "exact" })), f.etapa))
       .order("id")
       .range(desde, desde + POR_PAGINA - 1),
+    // Cuántos hay de cada ramo con los demás filtros y la etapa (sin el ramo,
+    // para poder pasar de uno a otro).
+    porEtapa(aplicar(db.from("leads").select("tipo_seguro"), false), f.etapa).limit(20000),
     ...PESTANAS.map((p) =>
       porEtapa(aplicar(db.from("leads").select("id", { count: "exact", head: true })), p)
     ),
   ]);
   if (lista.error) throw new Error(`leadsAdmin: ${lista.error.message}`);
+  const porRamo = new Map<string, number>();
+  for (const r of (delRamo.data ?? []) as { tipo_seguro: string | null }[]) {
+    const k = ramoCanonico(r.tipo_seguro || "otro");
+    porRamo.set(k, (porRamo.get(k) ?? 0) + 1);
+  }
   return {
     leads: (lista.data as unknown as FilaLead[]).map(aLead),
     total: lista.count ?? 0,
+    ramos: [...porRamo.entries()].map(([ramo, n]) => ({ ramo, n })).sort((a, b) => b.n - a.n || a.ramo.localeCompare(b.ramo)),
     conteos: Object.fromEntries(PESTANAS.map((p, i) => [p, conteos[i].count ?? 0])) as Record<Pestana, number>,
   };
 }
