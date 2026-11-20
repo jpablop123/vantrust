@@ -16,8 +16,8 @@ function irAlCotizador(ramo: "auto" | "salud" | "hogar") {
 /**
  * Primera acción del hero: escribir la placa. Al enviar, lleva al cotizador
  * de autos con la placa ya puesta y el cursor en "Tu nombre" (luego viaja en
- * el lead). Acepta carro (ABC123) y moto (ABC12D). Es opcional: sin placa, el
- * botón solo lleva al cotizador. Al enviar se cuenta InitiateCheckout (una
+ * el lead). Acepta carro (ABC123) y moto (ABC12D). Es obligatoria: sin una
+ * placa válida no pasa al cotizador. Al enviar se cuenta InitiateCheckout (una
  * vez por pestaña, ver lib/tracking).
  */
 export default function HeroPlaca() {
@@ -26,12 +26,13 @@ export default function HeroPlaca() {
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
-    if (placa && !placaValida(placa)) {
+    // La placa es obligatoria: sin ella no se pasa al cotizador.
+    if (!placaValida(placa)) {
       setError(true);
       return;
     }
     trackInicioCotizacion("vehiculo", "hero_placa");
-    if (placa) enviarPlaca(placa);
+    enviarPlaca(placa);
     irAlCotizador("auto");
   };
 
@@ -75,7 +76,7 @@ export default function HeroPlaca() {
       </div>
       {error && (
         <p id="hero-placa-error" className="mt-2 text-red-300 text-sm">
-          Revisa la placa: ABC123 para carro o ABC12D para moto.
+          {placa ? "Revisa la placa: ABC123 para carro o ABC12D para moto." : "Escribe la placa para cotizar: ABC123 para carro o ABC12D para moto."}
         </p>
       )}
       <p className="mt-4 text-sm text-white/55">

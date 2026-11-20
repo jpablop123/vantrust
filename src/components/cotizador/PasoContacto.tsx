@@ -85,12 +85,20 @@ export default function PasoContacto({
   }, [conPlaca, uid]);
 
   const ramoFinal = tipoSeguro ?? ramo;
+  // La placa es obligatoria en todo lead de carro: con ella el asesor cotiza
+  // sin tener que volver a escribirle al cliente.
+  const pidePlaca = conPlaca || ramoFinal === "vehiculo";
 
   const errores: Record<string, string | null> = {
     nombre: nombreError(nombre),
     celular: celularValido(celular) ? null : CELULAR_ERROR,
-    // La placa ayuda pero no es obligatoria: muchos no la tienen a mano.
-    placa: conPlaca && placa && !placaValida(placa) ? "Placa no válida (ej: ABC123)" : null,
+    placa: !pidePlaca
+      ? null
+      : !placa
+        ? "Escribe la placa del carro o la moto (ej: ABC123)"
+        : placaValida(placa)
+          ? null
+          : "Placa no válida: ABC123 para carro o ABC12D para moto",
     ramo: tipoSeguro || ramo ? null : "Elige qué quieres asegurar",
     autoriza: autoriza ? null : "Necesitamos tu autorización para contactarte",
   };
@@ -113,7 +121,7 @@ export default function PasoContacto({
       nombre: nombre.trim().replace(/\s+/g, " "),
       telefono: normalizarCelular(celular),
       tipoSeguro: ramoFinal,
-      placa: conPlaca ? normalizarPlaca(placa) : "",
+      placa: pidePlaca ? normalizarPlaca(placa) : "",
       fuente,
     };
     const r = await crearLead(lead, { autorizacion: autoriza });
@@ -134,6 +142,25 @@ export default function PasoContacto({
   const labelCls = "block text-[13px] font-medium text-white/55 mb-1.5";
   const errCls = "mt-1.5 text-[12px] text-red-400 leading-snug";
 
+  const campoPlaca = (
+    <div>
+      <label htmlFor={`${uid}-placa`} className={labelCls}>
+        Placa del vehículo <span className="text-accent">*</span>
+      </label>
+      <input
+        id={`${uid}-placa`}
+        value={placa}
+        onChange={(e) => setPlaca(normalizarPlaca(e.target.value))}
+        onBlur={() => tocar("placa")}
+        placeholder="ABC123"
+        autoCapitalize="characters"
+        autoComplete="off"
+        className={`${inputCls(ver("placa"))} uppercase tracking-[0.25em] font-semibold text-center text-xl`}
+      />
+      {ver("placa") && <p className={errCls}>{ver("placa")}</p>}
+    </div>
+  );
+
   return (
     <form onSubmit={enviar} onFocusCapture={empezar} noValidate className="space-y-4">
       {errorEnvio && (
@@ -142,25 +169,7 @@ export default function PasoContacto({
         </div>
       )}
 
-      {conPlaca && (
-        <div>
-          <label htmlFor={`${uid}-placa`} className={labelCls}>
-            Escribe tu placa y te cotizamos{" "}
-            <span className="text-white/35">(opcional)</span>
-          </label>
-          <input
-            id={`${uid}-placa`}
-            value={placa}
-            onChange={(e) => setPlaca(normalizarPlaca(e.target.value))}
-            onBlur={() => tocar("placa")}
-            placeholder="ABC123"
-            autoCapitalize="characters"
-            autoComplete="off"
-            className={`${inputCls(ver("placa"))} uppercase tracking-[0.25em] font-semibold text-center text-xl`}
-          />
-          {ver("placa") && <p className={errCls}>{ver("placa")}</p>}
-        </div>
-      )}
+      {conPlaca && campoPlaca}
 
       {!tipoSeguro && (
         <div>
@@ -181,6 +190,8 @@ export default function PasoContacto({
           {ver("ramo") && <p className={errCls}>{ver("ramo")}</p>}
         </div>
       )}
+
+      {!conPlaca && pidePlaca && campoPlaca}
 
       <div>
         <label htmlFor={`${uid}-nombre`} className={labelCls}>
