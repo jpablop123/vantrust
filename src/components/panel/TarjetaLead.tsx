@@ -205,6 +205,11 @@ export default function TarjetaLead({
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2 min-w-0">
               <span className="font-bold text-primary truncate">{lead.nombre}</span>
+              {lead.referencia && (
+                <span title="Lead de la página web" className="shrink-0 font-mono text-[10px] font-bold tracking-wide text-accent-dark bg-accent/10 rounded px-1.5 py-0.5">
+                  {lead.referencia}
+                </span>
+              )}
               {solicitudes > 1 && (
                 <span title="Mismo teléfono: es la misma persona" className={`${chip} bg-primary text-white`}>
                   {solicitudes} solicitudes
@@ -272,7 +277,14 @@ export default function TarjetaLead({
           <Avatar nombre={lead.nombre} />
           <span className="flex-1 min-w-0">
             <span className="flex items-baseline justify-between gap-2">
-              <span className="font-bold text-primary truncate">{lead.nombre}</span>
+              <span className="flex items-baseline gap-1.5 min-w-0">
+                <span className="font-bold text-primary truncate">{lead.nombre}</span>
+                {lead.referencia && (
+                  <span title="Lead de la página web" className="shrink-0 font-mono text-[10px] font-bold tracking-wide text-accent-dark bg-accent/10 rounded px-1.5 py-0.5">
+                    {lead.referencia}
+                  </span>
+                )}
+              </span>
               {!pendiente && frase.cuando && (
                 <span className={`shrink-0 text-xs font-semibold ${TEXTO_TONO[frase.tono]}`}>{frase.corto}</span>
               )}

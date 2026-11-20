@@ -45,7 +45,7 @@ export default function FiltrosAdmin({ filtros, asesores }: { filtros: Filtros; 
       <label className="flex items-center gap-2 rounded-xl border border-primary/15 px-3 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
         <Search className="w-4 h-4 text-primary/40" aria-hidden="true" />
         <span className="sr-only">Buscar</span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o teléfono" className="flex-1 bg-transparent outline-none text-primary text-[15px] placeholder-primary/35" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, teléfono o código (JP1001)" className="flex-1 bg-transparent outline-none text-primary text-[15px] placeholder-primary/35" />
       </label>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <Selector

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle, Clock, Phone, ArrowLeft } from "lucide-react";
 import { SITE, waLink } from "@/lib/site";
+import { ultimaReferencia } from "@/lib/leads-client";
 
 // Los datos del lead viajan por sessionStorage y no por la URL: el nombre y el
 // ramo son datos personales y en la URL quedarían en el historial, en los logs
@@ -38,6 +39,8 @@ const enServidor = () => null;
 
 export default function GraciasContent() {
   const raw = useSyncExternalStore(subscribe, leerSesion, enServidor);
+  // Código del lead (JP1001…) para el mensaje de WhatsApp; en el servidor, vacío.
+  const referencia = useSyncExternalStore(subscribe, ultimaReferencia, () => "");
 
   const info = useMemo<GraciasInfo | null>(() => {
     if (!raw) return null;
@@ -122,6 +125,7 @@ export default function GraciasContent() {
                     nombre: info?.nombre,
                     tipoSeguro: info?.tipoSeguro,
                     resumen: info?.resumen,
+                    referencia,
                   },
                 })}
                 target="_blank"

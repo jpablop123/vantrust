@@ -5,6 +5,8 @@ import type { Etapa } from "@/lib/panel/etiquetas";
 
 export interface LeadCola {
   id: string;
+  /** Código del lead que llegó por la web (JP1001…). */
+  referencia: string;
   created_at: string;
   nombre: string;
   telefono: string;
@@ -46,7 +48,7 @@ export interface EventoLead {
   asesor_nombre: string | null;
 }
 
-const COLUMNAS = `id, created_at, nombre, telefono, email, ciudad, tipo_seguro, placa, mensaje,
+const COLUMNAS = `id, referencia, created_at, nombre, telefono, email, ciudad, tipo_seguro, placa, mensaje,
   detalles, fuente, utm_campaign, utm_source, utm_medium, gclid, fbclid, referrer, estado, etapa, asignado_a, primer_contacto_at,
   ultimo_contacto_at, resultado_contacto, proximo_seguimiento, nota_seguimiento,
   prima_valor, aseguradora_cierre, cerrado_at, motivo_perdida,
@@ -190,6 +192,8 @@ export async function leadsAdmin(f: FiltrosAdmin) {
     if (f.desde) q = q.gte("created_at", inicioDiaCo(f.desde));
     if (f.hasta) q = q.lt("created_at", inicioDiaCo(f.hasta, 1));
     const texto = limpiar(f.q);
+    // Código de la web (JP1001): busca ese lead exacto.
+    if (/^jp\s*\d+$/i.test(texto)) return q.eq("referencia", texto.replace(/\s/g, "").toUpperCase());
     if (texto) {
       const digitos = texto.replace(/\D/g, "");
       q = digitos.length >= 3

@@ -37,6 +37,26 @@ export function marcarLeadSesion(nombre: string) {
   }
 }
 
+// Código del último lead o renovación de esta pestaña (JP1001…). Viaja en el
+// mensaje de WhatsApp para que el asesor sepa que el contacto vino de la web.
+const REF_KEY = "vt-lead-ref";
+
+function guardarReferencia(ref: string) {
+  try {
+    sessionStorage.setItem(REF_KEY, ref);
+  } catch {
+    // sessionStorage bloqueado: el WhatsApp sale sin el código, nada más.
+  }
+}
+
+export function ultimaReferencia(): string {
+  try {
+    return sessionStorage.getItem(REF_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export function leadSesion(): { nombre: string } | null {
   try {
     const raw = sessionStorage.getItem(SESION_KEY);
@@ -47,7 +67,7 @@ export function leadSesion(): { nombre: string } | null {
 }
 
 export type LeadResult =
-  | { ok: true; id: string }
+  | { ok: true; id: string; referencia: string }
   | { ok: false; status: number; error: string };
 
 async function enviar(
@@ -71,7 +91,9 @@ async function enviar(
           "Hubo un problema, intenta de nuevo o escríbenos por WhatsApp",
       };
     }
-    return { ok: true, id: json?.id || "" };
+    const referencia = typeof json?.referencia === "string" ? json.referencia : "";
+    if (referencia) guardarReferencia(referencia);
+    return { ok: true, id: json?.id || "", referencia };
   } catch {
     return {
       ok: false,

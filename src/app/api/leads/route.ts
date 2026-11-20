@@ -7,7 +7,7 @@ import {
   confirmationEmailHtml,
   escapeHtml,
 } from "@/lib/email-templates";
-import { normalizarCelular, celularValido } from "@/lib/validacion";
+import { normalizarCelular, celularValido, placaValida } from "@/lib/validacion";
 import { sendCapiLead } from "@/lib/meta-capi";
 import { getAsesor } from "@/lib/asesor";
 import { enviarTelegram } from "@/lib/telegram";
@@ -93,7 +93,13 @@ interface LeadData {
   event_id?: string;
   fbp?: string;
   fbc?: string;
+  /** Código del lead que llegó por la web (JP1001…). Lo pone la base de datos. */
+  referencia?: string;
 }
+
+/** Línea que identifica el lead como propio de la página web. */
+const lineaReferencia = (ref?: string) =>
+  ref ? `🔖 Ref. <b>${ref}</b> · llegó por la página web` : "🔖 Llegó por la página web";
 
 // ── Saneado ───────────────────────────────────────────────────────────────
 
@@ -189,17 +195,23 @@ function toRow(data: LeadData, estado: Estado) {
   };
 }
 
-async function insertLead(id: string, data: LeadData, estado: Estado) {
+/** Guarda el lead y devuelve su código de referencia (JP1001…), o "" sin BD. */
+async function insertLead(id: string, data: LeadData, estado: Estado): Promise<string> {
   const db = getSupabase();
-  if (!db) return;
-  const { error } = await db.from("leads").insert({
-    id,
-    ...toRow(data, estado),
-    autorizacion_datos: data.autorizacion === true,
-    autorizacion_at: data.autorizacion ? new Date().toISOString() : null,
-    event_id: data.event_id || null,
-  });
+  if (!db) return "";
+  const { data: fila, error } = await db
+    .from("leads")
+    .insert({
+      id,
+      ...toRow(data, estado),
+      autorizacion_datos: data.autorizacion === true,
+      autorizacion_at: data.autorizacion ? new Date().toISOString() : null,
+      event_id: data.event_id || null,
+    })
+    .select("referencia")
+    .single();
   if (error) throw new Error(`Supabase insert: ${error.message}`);
+  return (fila?.referencia as string) || "";
 }
 
 /**
@@ -207,9 +219,9 @@ async function insertLead(id: string, data: LeadData, estado: Estado) {
  * para que el PATCH no sirva para llenar Telegram de mensajes con ids al azar.
  * Sin BD no hay cómo verificarlo y se acepta (devuelve true).
  */
-async function completeLead(id: string, data: LeadData): Promise<boolean> {
+async function completeLead(id: string, data: LeadData): Promise<{ existe: boolean; referencia: string }> {
   const db = getSupabase();
-  if (!db) return true;
+  if (!db) return { existe: true, referencia: "" };
   const row = toRow(data, "completo");
   // La atribución y el consentimiento quedan como se guardaron en el paso 1:
   // solo se actualiza lo que el paso 2 puede cambiar.
@@ -229,9 +241,9 @@ async function completeLead(id: string, data: LeadData): Promise<boolean> {
     .update(cambios)
     .eq("id", id)
     .eq("estado", "parcial")
-    .select("id");
+    .select("id, referencia");
   if (error) throw new Error(`Supabase update: ${error.message}`);
-  return (filas?.length ?? 0) > 0;
+  return { existe: (filas?.length ?? 0) > 0, referencia: (filas?.[0]?.referencia as string) || "" };
 }
 
 // ── Notificaciones ────────────────────────────────────────────────────────
@@ -266,7 +278,7 @@ async function sendEmail(data: LeadData, estado: Estado) {
     from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
     to: destinatarios,
     replyTo: data.email || undefined,
-    subject: `${etiqueta} - ${tipoLabel} | ${data.nombre.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
+    subject: `${data.referencia ? `[${data.referencia}] ` : "[Web] "}${etiqueta} - ${tipoLabel} | ${data.nombre.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
     html: leadEmailHtml(data, tipoLabel, horarioLabel, fecha),
   });
 }
@@ -332,7 +344,7 @@ async function sendWhatsAppNotification(data: LeadData) {
   const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || data.tipoSeguro;
   const horarioLabel = HORARIO_LABELS[data.horario] || "No especificado";
   const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro].filter(Boolean).join(" ");
-  const message = `*Nuevo Lead Vantrust*\n\n*${data.nombre}*\nEmail: ${data.email || "N/A"}\nTel: ${data.telefono}\nCiudad: ${data.ciudad || "N/A"}\nSeguro: ${tipoLabel}${data.placa ? `\nPlaca: ${data.placa}` : ""}${vehiculo ? `\nVehículo: ${vehiculo}` : ""}${data.uso_diario ? `\nUso: ${data.uso_diario}` : ""}\nHorario: ${horarioLabel}\n${data.mensaje ? `Mensaje: ${data.mensaje}` : ""}${data.fuente ? `\nFuente: ${data.fuente}` : ""}`;
+  const message = `*Nuevo Lead Vantrust*${data.referencia ? ` · Ref. ${data.referencia}` : ""} (página web)\n\n*${data.nombre}*\nEmail: ${data.email || "N/A"}\nTel: ${data.telefono}\nCiudad: ${data.ciudad || "N/A"}\nSeguro: ${tipoLabel}${data.placa ? `\nPlaca: ${data.placa}` : ""}${vehiculo ? `\nVehículo: ${vehiculo}` : ""}${data.uso_diario ? `\nUso: ${data.uso_diario}` : ""}\nHorario: ${horarioLabel}\n${data.mensaje ? `Mensaje: ${data.mensaje}` : ""}${data.fuente ? `\nFuente: ${data.fuente}` : ""}`;
 
   const res = await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, {
     method: "POST",
@@ -389,6 +401,7 @@ async function sendTelegramNotification(data: LeadData, estado: Estado) {
     // El filter() va solo sobre las líneas opcionales: aplicarlo al arreglo
     // completo se comía los separadores en blanco, que también son falsy.
     header,
+    lineaReferencia(data.referencia),
     "",
     ...[
       `👤 <b>${escapeHtml(data.nombre)}</b>`,
@@ -453,6 +466,14 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    // Placa obligatoria en los formularios de carro. La ventana de "te
+    // llamamos" (fuente cta_*) no la pide: ahí la persona solo pidió contacto.
+    if (data.tipoSeguro === "vehiculo" && !data.fuente?.startsWith("cta_") && !placaValida(data.placa)) {
+      return NextResponse.json(
+        { error: "Escribe la placa del vehículo (ej: ABC123)" },
+        { status: 400 }
+      );
+    }
     // Ley 1581: sin autorización expresa no se puede tratar el dato.
     if (!data.autorizacion) {
       return NextResponse.json(
@@ -478,7 +499,11 @@ export async function POST(req: NextRequest) {
 
     // Guardar va antes de responder: es lo único que no puede perderse si la
     // función se corta. Si falla, igual se avisa por Telegram y correo.
-    await settle([["Supabase", insertLead(id, data, estado)]]);
+    try {
+      data.referencia = await insertLead(id, data, estado);
+    } catch (e) {
+      console.error("Supabase failed:", e);
+    }
 
     // Datos de la petición para Conversions API (no se guardan en la BD).
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
@@ -516,7 +541,7 @@ export async function POST(req: NextRequest) {
       ])
     );
 
-    return NextResponse.json({ success: true, id });
+    return NextResponse.json({ success: true, id, referencia: data.referencia || "" });
   } catch (error) {
     console.error("Lead API error:", error);
     return NextResponse.json(
@@ -544,7 +569,9 @@ export async function PATCH(req: NextRequest) {
 
     let existe = true;
     try {
-      existe = await completeLead(id, data);
+      const r = await completeLead(id, data);
+      existe = r.existe;
+      data.referencia = r.referencia;
     } catch (e) {
       // Falla de BD: se avisa igual para no perder el detalle del lead.
       console.error("Supabase failed:", e);
@@ -564,7 +591,7 @@ export async function PATCH(req: NextRequest) {
       ])
     );
 
-    return NextResponse.json({ success: true, id });
+    return NextResponse.json({ success: true, id, referencia: data.referencia || "" });
   } catch (error) {
     console.error("Lead API PATCH error:", error);
     return NextResponse.json(

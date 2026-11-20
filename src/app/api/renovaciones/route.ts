@@ -84,8 +84,9 @@ export async function POST(req: NextRequest) {
   const eventId = str(raw.event_id, 100);
 
   const db = getSupabase();
+  let referencia = "";
   if (db) {
-    const { error } = await db.from("renovaciones").insert({
+    const { data: fila, error } = await db.from("renovaciones").insert({
       nombre,
       telefono,
       ramo,
@@ -98,8 +99,9 @@ export async function POST(req: NextRequest) {
       autorizacion_datos: true,
       autorizacion_at: new Date().toISOString(),
       event_id: eventId || null,
-    });
+    }).select("referencia").single();
     if (error) console.error("Supabase renovaciones failed:", error.message);
+    referencia = (fila?.referencia as string) || "";
   }
 
   const fechaLabel = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-CO", {
@@ -111,6 +113,7 @@ export async function POST(req: NextRequest) {
     urgente
       ? `⏰ <b>Renovación urgente</b> · vence en ${dias} día${dias === 1 ? "" : "s"}, contactar ya`
       : "🔁 <b>Nueva renovación registrada</b> · te aviso 30 días antes",
+    referencia ? `🔖 Ref. <b>${referencia}</b> · llegó por la página web` : "🔖 Llegó por la página web",
     "",
     `👤 <b>${escapeHtml(nombre)}</b>`,
     `📱 ${telefono} · <a href="https://wa.me/57${telefono}">WhatsApp</a>`,
@@ -148,5 +151,5 @@ export async function POST(req: NextRequest) {
     });
   });
 
-  return NextResponse.json({ success: true, urgente });
+  return NextResponse.json({ success: true, urgente, referencia });
 }

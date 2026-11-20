@@ -75,6 +75,14 @@ export interface WaLead {
   nombre?: string;
   tipoSeguro?: string; // etiqueta legible: "Seguro de Automóvil"
   resumen?: { label: string; value: string }[];
+  /** Código del lead (JP1001…), si ya se guardó. */
+  referencia?: string;
+}
+
+// Todo mensaje de WhatsApp que sale de la página lo dice al final, para que el
+// asesor sepa que el contacto vino de la web (y con el código, si lo hay).
+function firmaWeb(referencia?: string): string {
+  return referencia ? `Ref. ${referencia} · desde la página web` : "Escribo desde la página web";
 }
 
 /** Mensaje para quien acaba de dejar sus datos y no quiere esperar. */
@@ -91,6 +99,12 @@ function mensajeDeLead(lead: WaLead): string {
   return lineas.join("\n");
 }
 
+/** Agrega la firma de la web una sola vez. */
+function conFirma(texto: string, referencia?: string): string {
+  if (/desde la página web/i.test(texto)) return texto;
+  return `${texto}\n\n(${firmaWeb(referencia)})`;
+}
+
 /**
  * Enlace de WhatsApp con mensaje prellenado. Prioridad del texto:
  * `mensaje` explícito > resumen del `lead` > mensaje del `ramo` > genérico.
@@ -104,7 +118,7 @@ export function waLink(
     (opts.lead ? mensajeDeLead(opts.lead) : "") ||
     (opts.ramo ? waMensajeDe(opts.ramo) : "") ||
     WA_DEFAULT;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(conFirma(text, opts.lead?.referencia))}`;
 }
 
 // Enlace mailto con asunto opcional.

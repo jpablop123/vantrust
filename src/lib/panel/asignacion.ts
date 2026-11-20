@@ -25,7 +25,7 @@ export async function avisarAsesor(leadId: string, asesorId: string, reasignado 
   if (!db) return;
   const [{ data: asesor }, { data: lead }] = await Promise.all([
     db.from("asesores").select("nombre, telegram_chat_id").eq("id", asesorId).maybeSingle(),
-    db.from("leads").select("nombre, tipo_seguro, telefono, fuente").eq("id", leadId).maybeSingle(),
+    db.from("leads").select("nombre, tipo_seguro, telefono, fuente, referencia").eq("id", leadId).maybeSingle(),
   ]);
   if (!asesor?.telegram_chat_id || !lead) return;
 
@@ -33,6 +33,7 @@ export async function avisarAsesor(leadId: string, asesorId: string, reasignado 
   await enviarTelegram(
     [
       reasignado ? `🔁 <b>Te pasaron un lead</b>` : `🔔 <b>Te asignaron un lead</b>`,
+      lead.referencia ? `🔖 Ref. <b>${esc(lead.referencia)}</b> · llegó por la página web` : "",
       ``,
       `<b>${esc(lead.nombre)}</b> · ${esc(etiquetaRamo(lead.tipo_seguro))}`,
       `📱 ${esc(lead.telefono)}`,
