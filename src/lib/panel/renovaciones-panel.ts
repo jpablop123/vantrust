@@ -1,6 +1,7 @@
 import "server-only";
 import { getSupabase } from "@/lib/supabase";
 import { DIAS_AVISO, diasHasta } from "@/lib/renovaciones";
+import { todas } from "@/lib/panel/paginar";
 
 // Renovaciones registradas en /renovacion, para la vista del admin. Cada una
 // entra al panel como lead 30 días antes de vencer (o de una vez si ya está
@@ -28,13 +29,15 @@ export interface RenovacionPanel {
 export async function renovacionesPanel(): Promise<RenovacionPanel[]> {
   const db = getSupabase();
   if (!db) return [];
-  const { data, error } = await db
-    .from("renovaciones")
-    .select("id, referencia, created_at, nombre, telefono, ramo, aseguradora_actual, placa, fecha_vencimiento, avisado_at, utm_source, utm_campaign")
-    .order("fecha_vencimiento", { ascending: true })
-    .limit(2000);
-  if (error) throw new Error(`renovacionesPanel: ${error.message}`);
-  return (data ?? []).map((r) => {
+  const data = await todas<Record<string, unknown>>("renovacionesPanel", (a, b) =>
+    db
+      .from("renovaciones")
+      .select("id, referencia, created_at, nombre, telefono, ramo, aseguradora_actual, placa, fecha_vencimiento, avisado_at, utm_source, utm_campaign")
+      .order("fecha_vencimiento", { ascending: true })
+      .order("id")
+      .range(a, b)
+  );
+  return data.map((r) => {
     const dias = diasHasta(r.fecha_vencimiento as string);
     const estado: RenovacionPanel["estado"] = r.avisado_at ? "en_panel" : dias < 0 ? "vencida" : "programada";
     return { ...(r as Omit<RenovacionPanel, "dias" | "estado">), dias, estado };

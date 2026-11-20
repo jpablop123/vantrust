@@ -2,6 +2,7 @@ import "server-only";
 import { getSupabase } from "@/lib/supabase";
 import { canalDe, capturaDe } from "@/lib/panel/origen";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
+import { todas, trozos } from "@/lib/panel/paginar";
 
 // ── Filtros de fecha (en la URL) ───────────────────────────────────────────
 
@@ -117,22 +118,20 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
     )
     .lt("created_at", inicioDia(sumarDias(p.hasta, 1)))
     .order("created_at")
-    .limit(20000);
+    .order("id");
   if (p.desde) q = q.gte("created_at", inicioDia(p.desde));
-  const { data, error } = await q;
-  if (error) throw new Error(`metricas: ${error.message}`);
-  const leads = (data ?? []) as unknown as LeadMetrica[];
+  // Todas las filas del periodo, de 1.000 en 1.000 (Supabase corta en 1.000).
+  const leads = await todas<LeadMetrica>("metricas", (a, b) => q.range(a, b) as unknown as PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>);
 
   // Cotizado = llegó a cotizado o ganado, o se perdió después de cotizar.
   const cotizadosIds = new Set<string>();
   const ids = leads.map((l) => l.id);
-  for (let i = 0; i < ids.length; i += 500) {
-    const { data: ev } = await db
-      .from("lead_eventos")
-      .select("lead_id")
-      .eq("tipo", "cotizado")
-      .in("lead_id", ids.slice(i, i + 500));
-    for (const e of ev ?? []) cotizadosIds.add(e.lead_id as string);
+  // Ids de 100 en 100 (van en la URL) y todas las filas de cada trozo.
+  for (const grupo of trozos(ids, 100)) {
+    const ev = await todas<{ lead_id: string }>("metricas cotizados", (a, b) =>
+      db.from("lead_eventos").select("lead_id").eq("tipo", "cotizado").in("lead_id", grupo).order("id").range(a, b)
+    );
+    for (const e of ev) cotizadosIds.add(e.lead_id);
   }
 
   const filas = leads.map((l) => {

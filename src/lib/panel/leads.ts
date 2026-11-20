@@ -2,6 +2,7 @@ import "server-only";
 import { getSupabase } from "@/lib/supabase";
 import type { Miembro } from "@/lib/panel/sesion";
 import type { Etapa } from "@/lib/panel/etiquetas";
+import { todas, trozos } from "@/lib/panel/paginar";
 
 export interface LeadCola {
   id: string;
@@ -72,29 +73,41 @@ export async function leadsDeCola(miembro: Miembro): Promise<LeadCola[]> {
   const db = getSupabase();
   if (!db) return [];
   const hace14 = new Date(Date.now() - 14 * 864e5).toISOString();
-  let q = db
-    .from("leads")
-    .select(COLUMNAS)
-    .or(`etapa.in.(nuevo,contactado,cotizado),updated_at.gte.${hace14}`)
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (miembro.rol !== "admin") q = q.eq("asignado_a", miembro.id);
-  const { data, error } = await q;
-  if (error) throw new Error(`leadsDeCola: ${error.message}`);
-  return (data as unknown as FilaLead[]).map(aLead);
+  // Todas las filas, de 1.000 en 1.000: con muchos leads no se puede cortar la cola.
+  const filas = await todas<FilaLead>("leadsDeCola", (desde, hasta) => {
+    let q = db
+      .from("leads")
+      .select(COLUMNAS)
+      .or(`etapa.in.(nuevo,contactado,cotizado),updated_at.gte.${hace14}`)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(desde, hasta);
+    if (miembro.rol !== "admin") q = q.eq("asignado_a", miembro.id);
+    return q as unknown as PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>;
+  }, 20_000);
+  return filas.map(aLead);
 }
 
 /** Historial de varios leads de una vez (para no consultar uno por uno). */
 export async function eventosDe(leadIds: string[]): Promise<Record<string, EventoLead[]>> {
   const db = getSupabase();
   if (!db || leadIds.length === 0) return {};
-  const { data, error } = await db
-    .from("lead_eventos")
-    .select("id, lead_id, created_at, tipo, nota, detalle, asesor:asesores(nombre)")
-    .in("lead_id", leadIds)
-    .order("created_at", { ascending: false })
-    .limit(3000);
-  if (error) throw new Error(`eventosDe: ${error.message}`);
+  // Los ids van en la URL: de a 100 para no pasar el largo máximo ("URI too long").
+  const data = (
+    await Promise.all(
+      trozos(leadIds, 100).map((ids) =>
+        todas<unknown>("eventosDe", (desde, hasta) =>
+          db
+            .from("lead_eventos")
+            .select("id, lead_id, created_at, tipo, nota, detalle, asesor:asesores(nombre)")
+            .in("lead_id", ids)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(desde, hasta)
+        )
+      )
+    )
+  ).flat();
   const porLead: Record<string, EventoLead[]> = {};
   for (const e of data as unknown as (Omit<EventoLead, "asesor_nombre"> & { asesor: { nombre: string } | null })[]) {
     const { asesor, ...resto } = e;
@@ -257,12 +270,13 @@ export interface MiembroEquipo {
 export async function equipo(): Promise<MiembroEquipo[]> {
   const db = getSupabase();
   if (!db) return [];
-  const [{ data: filas }, { data: abiertos }] = await Promise.all([
+  const [{ data: filas }, { data: carga, error }] = await Promise.all([
     db.from("asesores").select("id, email, nombre, rol, activo, acceso, telegram_chat_id, created_at").order("created_at"),
-    db.from("leads").select("asignado_a").in("etapa", ["nuevo", "contactado", "cotizado"]).not("asignado_a", "is", null).limit(10000),
+    db.rpc("panel_carga"),
   ]);
+  if (error) throw new Error(`equipo: ${error.message}`);
   const n: Record<string, number> = {};
-  for (const l of abiertos ?? []) n[l.asignado_a as string] = (n[l.asignado_a as string] ?? 0) + 1;
+  for (const c of (carga ?? []) as { asignado_a: string | null; abiertos: number }[]) if (c.asignado_a) n[c.asignado_a] = Number(c.abiertos);
   return (filas ?? []).map((m) => ({ ...(m as Omit<MiembroEquipo, "abiertos">), abiertos: n[m.id] ?? 0 }));
 }
 
@@ -286,18 +300,13 @@ export interface CargaAsesor {
 export async function cargaEquipo(): Promise<CargaAsesor[]> {
   const db = getSupabase();
   if (!db) return [];
-  const hace30 = new Date(Date.now() - 30 * 864e5).toISOString();
-  const [{ data: miembros }, { data: abiertos }, { data: ganados }] = await Promise.all([
+  // Los conteos los hace la BD (panel_carga): exactos con cualquier cantidad de leads.
+  const [{ data: miembros }, { data: carga, error }] = await Promise.all([
     db.from("asesores").select("id, nombre, rol, acceso").order("nombre"),
-    db
-      .from("leads")
-      .select("asignado_a, etapa, primer_contacto_at, proximo_seguimiento")
-      .in("etapa", ["nuevo", "contactado", "cotizado"])
-      .limit(10000),
-    db.from("leads").select("asignado_a").eq("etapa", "ganado").gte("cerrado_at", hace30).limit(10000),
+    db.rpc("panel_carga"),
   ]);
+  if (error) throw new Error(`cargaEquipo: ${error.message}`);
 
-  const ahora = Date.now();
   const filas = new Map<string, CargaAsesor>();
   const fila = (id: string, nombre: string) => {
     if (!filas.has(id)) filas.set(id, { id, nombre, abiertos: 0, sinContactar: 0, atrasados: 0, ganados30: 0 });
@@ -306,16 +315,16 @@ export async function cargaEquipo(): Promise<CargaAsesor[]> {
   for (const m of miembros ?? []) if (m.rol === "asesor" && m.acceso) fila(m.id, m.nombre);
   const nombreDe = new Map((miembros ?? []).map((m) => [m.id as string, m.nombre as string]));
 
-  for (const l of abiertos ?? []) {
-    const id = (l.asignado_a as string | null) ?? "sin";
+  type Fila = { asignado_a: string | null; abiertos: number; sin_contactar: number; atrasados: number; ganados30: number };
+  for (const c of (carga ?? []) as Fila[]) {
+    const id = c.asignado_a ?? "sin";
+    // "Sin asignar" solo cuenta lo abierto; los ganados sin asesor no se muestran.
+    if (id === "sin" && !Number(c.abiertos)) continue;
     const f = fila(id, id === "sin" ? "Sin asignar" : nombreDe.get(id) ?? "Asesor");
-    f.abiertos++;
-    if (!l.primer_contacto_at && l.etapa === "nuevo") f.sinContactar++;
-    if (l.proximo_seguimiento && Date.parse(l.proximo_seguimiento as string) <= ahora) f.atrasados++;
-  }
-  for (const l of ganados ?? []) {
-    if (!l.asignado_a) continue;
-    fila(l.asignado_a as string, nombreDe.get(l.asignado_a as string) ?? "Asesor").ganados30++;
+    f.abiertos = Number(c.abiertos);
+    f.sinContactar = Number(c.sin_contactar);
+    f.atrasados = Number(c.atrasados);
+    f.ganados30 = id === "sin" ? 0 : Number(c.ganados30);
   }
 
   const lista = [...filas.values()];
