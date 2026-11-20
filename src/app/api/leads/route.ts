@@ -8,6 +8,7 @@ import {
   escapeHtml,
 } from "@/lib/email-templates";
 import { normalizarCelular, celularValido, placaValida } from "@/lib/validacion";
+import { EMAIL_VALIDO, dentroDelLimite, ipDe } from "@/lib/limite";
 import { sendCapiLead } from "@/lib/meta-capi";
 import { getAsesor } from "@/lib/asesor";
 import { enviarTelegram } from "@/lib/telegram";
@@ -470,6 +471,12 @@ export async function POST(req: NextRequest) {
     const data = sanitize(raw);
     const estado: Estado = raw.estado === "completo" ? "completo" : "parcial";
 
+    // Freno a bots: máximo 8 envíos por IP cada 10 minutos (una oficina con la
+    // misma IP puede mandar varios; un script que dispara cientos, no).
+    if (!dentroDelLimite(`leads:${ipDe(req.headers)}`, 8, 10 * 60_000)) {
+      return NextResponse.json({ error: "Demasiadas solicitudes seguidas. Intenta en unos minutos o escríbenos por WhatsApp." }, { status: 429 });
+    }
+
     // El correo NO es obligatorio: el contacto principal es WhatsApp.
     if (!data.nombre || !data.telefono || !data.tipoSeguro) {
       return NextResponse.json(
@@ -490,6 +497,10 @@ export async function POST(req: NextRequest) {
         { error: "Escribe la placa del vehículo (ej: ABC123)" },
         { status: 400 }
       );
+    }
+    // Correo opcional, pero si viene debe ser válido: a esa dirección sale la confirmación.
+    if (data.email && !EMAIL_VALIDO.test(data.email)) {
+      return NextResponse.json({ error: "El correo no parece válido (ej: nombre@correo.com)" }, { status: 400 });
     }
     // Ley 1581: sin autorización expresa no se puede tratar el dato.
     if (!data.autorizacion) {
@@ -582,6 +593,10 @@ export async function PATCH(req: NextRequest) {
         { error: "Campos requeridos faltantes" },
         { status: 400 }
       );
+    }
+
+    if (data.email && !EMAIL_VALIDO.test(data.email)) {
+      return NextResponse.json({ error: "El correo no parece válido (ej: nombre@correo.com)" }, { status: 400 });
     }
 
     let existe = true;

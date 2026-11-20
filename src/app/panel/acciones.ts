@@ -13,7 +13,9 @@ async function origenYCliente() {
   const host = h.get("x-forwarded-host") || h.get("host");
   const proto = h.get("x-forwarded-proto") || (host?.startsWith("localhost") ? "http" : "https");
   return {
-    origen: host ? `${proto}://${host}` : process.env.SITE_URL || "",
+    // El enlace de "olvidé mi contraseña" sale de SITE_URL cuando existe: los
+    // encabezados del pedido se pueden falsear fuera de Vercel.
+    origen: process.env.SITE_URL || (host ? `${proto}://${host}` : ""),
     ip: h.get("x-forwarded-for"),
     userAgent: h.get("user-agent"),
   };

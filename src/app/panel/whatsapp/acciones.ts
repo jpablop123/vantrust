@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { miembroActual } from "@/lib/panel/sesion";
 import { getSupabase } from "@/lib/supabase";
-import { ErrorWati, enviarTexto, telefonoNorm, watiConfigurado } from "@/lib/wati";
+import { ErrorWati, enviarTexto, listarChats, telefonoNorm, watiConfigurado } from "@/lib/wati";
 
 export type EstadoEnvio = { ok?: boolean; error?: string } | undefined;
 
@@ -14,17 +14,34 @@ export async function enviarMensaje(_: EstadoEnvio, form: FormData): Promise<Est
   if (!watiConfigurado()) return { error: "WhatsApp (WATI) no está conectado." };
 
   const target = String(form.get("target") || "").trim().slice(0, 120);
-  const telefono = String(form.get("telefono") || "");
   const texto = String(form.get("texto") || "").trim();
   if (!target || !texto) return { error: "Escribe un mensaje." };
   if (texto.length > 4000) return { error: "El mensaje es muy largo (máximo 4.000 caracteres)." };
 
+  // Solo se escribe a chats que existen en WATI. El teléfono sale del chat, no
+  // del formulario: así nadie puede mandar a un número cualquiera.
+  let chats;
+  try {
+    chats = await listarChats();
+  } catch {
+    return { error: "No se pudo conectar con WATI. Intenta de nuevo." };
+  }
+  const chat = chats.find((c) => c.target === target);
+  if (!chat) return { error: "Ese chat no existe en WATI." };
+
+  // El asesor solo escribe a sus clientes: el lead más reciente con ese
+  // teléfono debe ser suyo (la misma regla con la que la página muestra el chat).
   if (r.miembro.rol !== "admin") {
     const db = getSupabase();
     const { data } = db
-      ? await db.from("leads").select("id").eq("telefono_norm", telefonoNorm(telefono)).eq("asignado_a", r.miembro.id).limit(1)
+      ? await db
+          .from("leads")
+          .select("asignado_a")
+          .eq("telefono_norm", telefonoNorm(chat.telefono))
+          .order("created_at", { ascending: false })
+          .limit(1)
       : { data: [] };
-    if (!data?.length) return { error: "Solo puedes escribirle a clientes asignados a ti." };
+    if (!data?.length || data[0].asignado_a !== r.miembro.id) return { error: "Solo puedes escribirle a clientes asignados a ti." };
   }
 
   try {

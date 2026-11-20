@@ -4,6 +4,7 @@ import { enviarTelegram } from "@/lib/telegram";
 import { sendCapiLead } from "@/lib/meta-capi";
 import { escapeHtml } from "@/lib/email-templates";
 import { asignarYAvisar } from "@/lib/panel/asignacion";
+import { dentroDelLimite, ipDe } from "@/lib/limite";
 import { celularValido, normalizarCelular, normalizarPlaca } from "@/lib/validacion";
 import {
   DIAS_AVISO,
@@ -33,6 +34,10 @@ export async function POST(req: NextRequest) {
     if (!raw || typeof raw !== "object") throw new Error();
   } catch {
     return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
+  }
+
+  if (!dentroDelLimite(`renovaciones:${ipDe(req.headers)}`, 6, 10 * 60_000)) {
+    return NextResponse.json({ error: "Demasiadas solicitudes seguidas. Intenta en unos minutos." }, { status: 429 });
   }
 
   const nombre = str(raw.nombre, 120);

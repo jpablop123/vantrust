@@ -6,7 +6,7 @@ import { SendHorizontal } from "lucide-react";
 import { enviarMensaje, type EstadoEnvio } from "@/app/panel/whatsapp/acciones";
 
 /** Caja para escribir, como la de WhatsApp: Enter envía, Shift+Enter baja de línea. */
-export default function Redactor({ target, telefono, bloqueado }: { target: string; telefono: string; bloqueado: boolean }) {
+export default function Redactor({ target, bloqueado }: { target: string; bloqueado: boolean }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [estado, accion, enviando] = useActionState(async (p: EstadoEnvio, f: FormData) => {
@@ -21,7 +21,6 @@ export default function Redactor({ target, telefono, bloqueado }: { target: stri
   return (
     <form ref={form} action={accion} className="shrink-0 bg-[#f0f2f5] px-3 sm:px-4 py-2.5">
       <input type="hidden" name="target" value={target} />
-      <input type="hidden" name="telefono" value={telefono} />
       {estado?.error && (
         <p role="alert" className="mb-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800">
           {estado.error}

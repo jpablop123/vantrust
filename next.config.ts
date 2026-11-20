@@ -7,6 +7,26 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  // Encabezados de seguridad en todo el sitio: nadie puede meter el sitio ni
+  // el panel dentro de otra página (clickjacking), el navegador no adivina
+  // tipos de archivo y solo se usa HTTPS.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+      // El panel es privado: que ningún proxy ni el navegador lo guarden en caché.
+      { source: "/panel/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+    ];
+  },
   async redirects() {
     return [
       // La política de tratamiento de datos (Ley 1581) vive en una sola página.

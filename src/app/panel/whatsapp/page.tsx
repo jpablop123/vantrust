@@ -315,7 +315,7 @@ export default async function WhatsAppPage({
                 Pasaron más de 24 h desde el último mensaje del cliente: WhatsApp solo permite escribirle con una plantilla aprobada.
               </p>
             )}
-            <Redactor target={chat.target} telefono={chat.telefono} bloqueado={!ventanaAbierta} />
+            <Redactor target={chat.target} bloqueado={!ventanaAbierta} />
           </section>
         ) : (
           <section className="hidden md:flex flex-1 flex-col items-center justify-center gap-3 bg-[#f0f2f5] border-l border-slate-200 text-center px-8">
