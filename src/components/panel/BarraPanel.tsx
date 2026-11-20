@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import logoWhite from "../../../public/vantrust-logo-white.png";
 import { cerrarSesion } from "@/app/panel/acciones";
 import type { Miembro } from "@/lib/panel/sesion";
+import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 /** Barra superior del panel. Las pestañas de admin solo se ven si el rol lo permite. */
 export default function BarraPanel({ miembro, actual = "leads" }: { miembro: Miembro; actual?: "leads" | "equipo" | "metricas" | "renovaciones" }) {
@@ -31,6 +32,13 @@ export default function BarraPanel({ miembro, actual = "leads" }: { miembro: Mie
           </nav>
         )}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <AvatarAsesor
+            nombre={miembro.nombre}
+            email={miembro.email}
+            id={miembro.id}
+            className="w-9 h-9 text-xs ring-white/20"
+            colorSinFoto={miembro.rol === "admin" ? "bg-white/10 text-accent" : undefined}
+          />
           <div className="hidden sm:block text-right leading-tight">
             <p className="text-sm font-semibold">{miembro.nombre}</p>
             <p className="text-[11px] uppercase tracking-wider text-accent">

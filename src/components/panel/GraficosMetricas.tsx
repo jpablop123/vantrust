@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Lightbulb, Minus, Trophy } from "lucide-react";
 import type { Fila, Metricas } from "@/lib/panel/metricas";
-import { colorAsesor, inicialesAsesor } from "@/lib/panel/colores-asesor";
+import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 export const pesos = (n: number) =>
   new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n).replace(/\s/g, " ");
@@ -243,9 +243,7 @@ export function RankingAsesores({ filas, ids }: { filas: Fila[]; ids: Record<str
             >
               <div className="flex items-center gap-3">
                 <span className={`text-sm font-bold tabular-nums w-6 ${lider ? "text-accent" : "text-primary/35"}`}>#{i + 1}</span>
-                <span aria-hidden="true" className={`w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold ${colorAsesor(id)}`}>
-                  {inicialesAsesor(f.clave)}
-                </span>
+                <AvatarAsesor nombre={f.clave} id={id} className="w-11 h-11 text-sm" />
                 <span className="min-w-0 flex-1">
                   <span className={`block font-bold truncate ${lider ? "text-white" : "text-primary"}`}>{f.clave}</span>
                   <span className={`block text-xs ${lider ? "text-white/60" : "text-muted"}`}>{f.leads} leads atendidos</span>

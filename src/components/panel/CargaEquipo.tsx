@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CircleAlert, Clock, Trophy, UserX } from "lucide-react";
 import type { CargaAsesor } from "@/lib/panel/leads";
-import { colorAsesor, inicialesAsesor } from "@/lib/panel/colores-asesor";
+import { colorAsesor } from "@/lib/panel/colores-asesor";
+import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 /**
  * Resumen del equipo para el admin: cuántos leads tiene cada asesor y cuántos
@@ -52,12 +53,13 @@ export default function CargaEquipo({
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${colorAsesor(c.id)}`}
-                  >
-                    {sin ? <UserX className="w-5 h-5" /> : inicialesAsesor(c.nombre)}
-                  </span>
+                  {sin ? (
+                    <span aria-hidden="true" className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${colorAsesor(c.id)}`}>
+                      <UserX className="w-5 h-5" />
+                    </span>
+                  ) : (
+                    <AvatarAsesor nombre={c.nombre} id={c.id} className="w-10 h-10 text-sm" />
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className={`block font-bold truncate ${sel ? "text-white" : "text-primary"}`}>{c.nombre}</span>
                     <span className={`block text-xs ${sel ? "text-white/60" : "text-muted"}`}>

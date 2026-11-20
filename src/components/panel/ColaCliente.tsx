@@ -10,6 +10,7 @@ import SiguienteLead from "@/components/panel/SiguienteLead";
 import type { EventoLead, LeadCola } from "@/lib/panel/leads";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { IconoRamo } from "@/components/panel/Avatar";
+import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 /** "auto" y "vehiculo" son el mismo ramo: se agrupan por su etiqueta. */
 const claveRamo = (tipo: string) => etiquetaRamo(tipo);
@@ -239,9 +240,12 @@ export default function ColaCliente({
       <section className="bg-primary text-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-20">
           <p className="text-sm text-white/50 first-letter:uppercase">{fecha}</p>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight">
-            {saludo}, <span className="italic text-gold-gradient">{nombreMiembro.split(" ")[0]}</span>
-          </h1>
+          <div className="mt-1 flex items-center gap-3">
+            <AvatarAsesor nombre={nombreMiembro} className="w-12 h-12 sm:w-14 sm:h-14 text-base ring-accent/60" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              {saludo}, <span className="italic text-gold-gradient">{nombreMiembro.split(" ")[0]}</span>
+            </h1>
+          </div>
           <div className="mt-5">
             <div className="flex items-baseline justify-between text-sm">
               <span className="text-white/70">

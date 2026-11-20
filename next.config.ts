@@ -13,8 +13,8 @@ const nextConfig: NextConfig = {
       { source: "/politica-de-datos", destination: "/politica-privacidad", permanent: true },
 
       // Atajos al panel: /admin y /panel/admin (esta última solo tiene acciones).
-      { source: "/admin", destination: "/panel/equipo", permanent: false },
-      { source: "/panel/admin", destination: "/panel/equipo", permanent: false },
+      { source: "/admin", destination: "/panel", permanent: false },
+      { source: "/panel/admin", destination: "/panel", permanent: false },
 
       // SEO: el dominio de Vercel no debe competir con el dominio final.
       // Solo el host de producción exacto; los previews (*-git-*.vercel.app) siguen funcionando.

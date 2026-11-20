@@ -10,8 +10,8 @@ import {
   type EstadoAdmin,
 } from "@/app/panel/admin/acciones";
 import type { CargaAsesor, MiembroEquipo } from "@/lib/panel/leads";
-import { colorAsesor, inicialesAsesor } from "@/lib/panel/colores-asesor";
 import { SelectorCampo } from "@/components/panel/Selector";
+import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 const ROLES = [{ valor: "asesor", texto: "Asesor" }, { valor: "admin", texto: "Administrador" }];
 
@@ -170,14 +170,13 @@ function Editar({ m, onListo }: { m: MiembroEquipo; onListo: () => void }) {
 function Encabezado({ m, soyYo, grande = false }: { m: MiembroEquipo; soyYo: boolean; grande?: boolean }) {
   return (
     <div className="flex items-center gap-3 min-w-0">
-      <span
-        aria-hidden="true"
-        className={`shrink-0 rounded-full flex items-center justify-center font-bold ${grande ? "w-14 h-14 text-lg" : "w-11 h-11 text-sm"} ${
-          m.rol === "admin" ? "bg-primary text-accent" : colorAsesor(m.id)
-        }`}
-      >
-        {inicialesAsesor(m.nombre)}
-      </span>
+      <AvatarAsesor
+        nombre={m.nombre}
+        email={m.email}
+        id={m.id}
+        className={grande ? "w-14 h-14 text-lg" : "w-11 h-11 text-sm"}
+        colorSinFoto={m.rol === "admin" ? "bg-primary text-accent" : undefined}
+      />
       <div className="min-w-0">
         <p className="font-bold text-primary truncate">
           {m.nombre} {soyYo && <span className="text-xs font-semibold text-accent-dark">(tú)</span>}

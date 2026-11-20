@@ -18,12 +18,13 @@ import { hace } from "@/lib/panel/reglas";
 import { nombreCorto, proximaAccion, type Tono } from "@/lib/panel/proxima";
 import { useIntento } from "@/components/panel/useIntento";
 import Selector from "@/components/panel/Selector";
-import { colorAsesor, inicialesAsesor } from "@/lib/panel/colores-asesor";
+import { colorAsesor } from "@/lib/panel/colores-asesor";
 import Avatar, { IconoRamo } from "@/components/panel/Avatar";
 import MensajeWhatsApp from "@/components/panel/MensajeWhatsApp";
 import { enlaceWhatsApp, plantillasPara } from "@/lib/panel/mensajes";
 import { COLOR_CANAL, canalDe, capturaDe } from "@/lib/panel/origen";
 import { INSURERS } from "@/lib/site";
+import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
 type Modo = null | "contacto" | "cotizado" | "ganado" | "perdido" | "nota";
 
@@ -231,12 +232,13 @@ export default function TarjetaLead({
           </span>
           {/* A quién está asignado: columna propia, con el color del asesor */}
           <span className="shrink-0 sm:w-44 sm:pl-4 flex items-center gap-2 min-w-0" title={lead.asesor_nombre ? `Asignado a ${lead.asesor_nombre}` : "Sin asignar"}>
-            <span
-              aria-hidden="true"
-              className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${colorAsesor(lead.asignado_a)}`}
-            >
-              {lead.asignado_a ? inicialesAsesor(lead.asesor_nombre) : "!"}
-            </span>
+            {lead.asignado_a ? (
+              <AvatarAsesor nombre={lead.asesor_nombre} id={lead.asignado_a} className="w-7 h-7 text-[10px] ring-1" />
+            ) : (
+              <span aria-hidden="true" className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold ${colorAsesor(null)}`}>
+                !
+              </span>
+            )}
             <span className={`text-sm truncate ${lead.asignado_a ? "font-semibold text-primary" : "font-bold text-amber-700"}`}>
               <span className="sr-only">Asignado a: </span>
               {lead.asesor_nombre ?? "Sin asignar"}
