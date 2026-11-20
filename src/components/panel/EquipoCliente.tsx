@@ -1,18 +1,17 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { BellOff, BellRing, CircleAlert, Clock, Copy, Inbox, KeyRound, MoreHorizontal, Pencil, ShieldCheck, Trophy, UserPlus, X } from "lucide-react";
+import { BellOff, BellRing, CircleAlert, Clock, Copy, Inbox, KeyRound, MoreHorizontal, Pencil, ShieldCheck, Trophy } from "lucide-react";
 import {
   actualizarMiembro,
   alternarMiembro,
-  crearMiembro,
   nuevaClaveTemporal,
   type EstadoAdmin,
 } from "@/app/panel/admin/acciones";
 import type { CargaAsesor, MiembroEquipo } from "@/lib/panel/leads";
 import { SelectorCampo } from "@/components/panel/Selector";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
+import NuevoMiembro from "@/components/panel/NuevoMiembro";
 
 const ROLES = [{ valor: "asesor", texto: "Asesor" }, { valor: "admin", texto: "Administrador" }];
 
@@ -40,42 +39,6 @@ function Resultado({ estado }: { estado: EstadoAdmin }) {
         </div>
       )}
     </div>
-  );
-}
-
-function NuevoMiembro() {
-  // /panel/equipo?agregar=1 (desde "Agregar asesor" en Leads) abre el formulario de una vez.
-  const [abierto, setAbierto] = useState(useSearchParams().get("agregar") === "1");
-  const [estado, accion, enviando] = useActionState(crearMiembro, undefined);
-  if (!abierto)
-    return (
-      <button
-        type="button"
-        onClick={() => setAbierto(true)}
-        className="inline-flex items-center gap-2 bg-accent hover:bg-accent-light text-primary font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors"
-      >
-        <UserPlus className="w-5 h-5" /> Agregar asesor
-      </button>
-    );
-  return (
-    <form action={accion} className="w-full bg-white border-2 border-accent/50 rounded-2xl p-5 space-y-3 shadow-lg shadow-primary/5">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold text-primary flex items-center gap-2"><UserPlus className="w-5 h-5 text-accent-dark" /> Agregar asesor o administrador</h2>
-        <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="w-8 h-8 rounded-full hover:bg-primary/5 flex items-center justify-center text-primary/50">
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
-        <input name="nombre" required placeholder="Nombre completo" aria-label="Nombre completo" className={control} />
-        <input name="email" type="email" required placeholder="correo@vantrust.com.co" aria-label="Correo" className={control} />
-        <SelectorCampo name="rol" etiqueta="Rol" inicial="asesor" opciones={ROLES} />
-        <input name="telegram" placeholder="Chat de Telegram (opcional)" aria-label="Chat de Telegram" className={control} />
-      </div>
-      <button type="submit" disabled={enviando} className="bg-primary hover:bg-primary-light text-white font-bold px-5 py-2.5 rounded-xl disabled:opacity-60">
-        {enviando ? "Creando…" : "Crear y generar contraseña"}
-      </button>
-      <Resultado estado={estado} />
-    </form>
   );
 }
 
