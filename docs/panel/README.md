@@ -118,3 +118,37 @@ Asunto: `Crea tu nueva contraseña del panel VanTrust`
 <p><a href="{{ .ConfirmationURL }}">Crear contraseña nueva</a></p>
 <p>Si no fuiste tú, ignora este correo: tu contraseña sigue igual.</p>
 ```
+
+## WhatsApp (WATI): que no se pierda nada
+
+Todo lo que entra al WhatsApp de la empresa (el número conectado a WATI, `SITE.whatsapp`) queda en el panel:
+
+- **Copia de cada mensaje** en `whatsapp_mensajes` y un resumen por chat en `whatsapp_conversaciones` (migración `20261120000300_whatsapp_archivo.sql`).
+- **Lead automático** (con código JP) de cada cliente nuevo que escribe, sin asesor y con el ramo sugerido por su primer mensaje. Se avisa al grupo de Telegram. Lo toma un asesor en la pestaña WhatsApp.
+- **Contactado / Por contactar:** el lead se marca contactado cuando la empresa le responde (desde el panel o desde WATI). La pestaña WhatsApp separa las dos listas y muestra cuánto lleva esperando cada cliente.
+
+### Variables
+
+- `WATI_API_URL` = `https://live-mt-server.wati.io/api/ext/v3`
+- `WATI_API_TOKEN` = clave de la API de WATI (Dashboard → API Settings). Para el webhook necesita el permiso `webhooks`.
+- `WATI_WEBHOOK_SECRET` = texto largo al azar (solo para la URL del webhook).
+
+### Sincronización cada minuto (Supabase pg_cron)
+
+Igual que `leads-sin-atender`:
+
+```sql
+select cron.schedule('vantrust-whatsapp', '* * * * *', $$
+  select net.http_get(
+    url := 'https://vantrust.com.co/api/cron/whatsapp',
+    headers := jsonb_build_object(
+      'Authorization',
+      'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'vantrust_cron_secret')
+    )
+  );
+$$);
+```
+
+### Webhook de WATI (al instante)
+
+En WATI → Webhooks, URL `https://vantrust.com.co/api/wati/webhook?clave=<WATI_WEBHOOK_SECRET>` con los eventos `message`, `newContactMessageReceived` y `sessionMessageSent_v2`. WATI no firma sus avisos: la clave en la URL es la protección, y el aviso solo dispara la sincronización (los datos se leen de la API de WATI, no del aviso).

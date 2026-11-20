@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { miembroActual } from "@/lib/panel/sesion";
 import { getSupabase } from "@/lib/supabase";
-import { ErrorWati, enviarTexto, listarChats, telefonoNorm, watiConfigurado } from "@/lib/wati";
-import { tomarChat } from "@/lib/panel/whatsapp-leads";
+import { after } from "next/server";
+import { ErrorWati, enviarTexto, watiConfigurado } from "@/lib/wati";
+import { tomarLead } from "@/lib/panel/whatsapp-leads";
+import { sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
 
 export type EstadoEnvio = { ok?: boolean; error?: string } | undefined;
 
@@ -19,31 +21,18 @@ export async function enviarMensaje(_: EstadoEnvio, form: FormData): Promise<Est
   if (!target || !texto) return { error: "Escribe un mensaje." };
   if (texto.length > 4000) return { error: "El mensaje es muy largo (máximo 4.000 caracteres)." };
 
-  // Solo se escribe a chats que existen en WATI. El teléfono sale del chat, no
-  // del formulario: así nadie puede mandar a un número cualquiera.
-  let chats;
-  try {
-    chats = await listarChats();
-  } catch {
-    return { error: "No se pudo conectar con WATI. Intenta de nuevo." };
-  }
-  const chat = chats.find((c) => c.target === target);
-  if (!chat) return { error: "Ese chat no existe en WATI." };
-
-  // El asesor solo escribe a sus clientes: el lead más reciente con ese
-  // teléfono debe ser suyo (la misma regla con la que la página muestra el chat).
-  if (r.miembro.rol !== "admin") {
-    const db = getSupabase();
-    const { data } = db
-      ? await db
-          .from("leads")
-          .select("asignado_a")
-          .eq("telefono_norm", telefonoNorm(chat.telefono))
-          .order("created_at", { ascending: false })
-          .limit(1)
-      : { data: [] };
-    if (!data?.length || data[0].asignado_a !== r.miembro.id) return { error: "Solo puedes escribirle a clientes asignados a ti." };
-  }
+  // El chat y su lead salen de la base (la sincronización los guarda): nadie
+  // puede mandar a un número cualquiera. El asesor solo escribe a sus clientes.
+  const db = getSupabase();
+  if (!db) return { error: "El panel no está conectado a la base de datos." };
+  const { data: conv } = await db
+    .from("whatsapp_conversaciones")
+    .select("id, lead_id, lead:leads(asignado_a, primer_contacto_at, etapa)")
+    .eq("id", target)
+    .maybeSingle();
+  if (!conv) return { error: "Ese chat no existe." };
+  const lead = (conv as unknown as { lead: { asignado_a: string | null; primer_contacto_at: string | null; etapa: string } | null }).lead;
+  if (r.miembro.rol !== "admin" && lead?.asignado_a !== r.miembro.id) return { error: "Solo puedes escribirle a clientes asignados a ti." };
 
   try {
     await enviarTexto(target, texto);
@@ -57,6 +46,16 @@ export async function enviarMensaje(_: EstadoEnvio, form: FormData): Promise<Est
     console.error("WATI enviar:", e);
     return { error: "No se pudo enviar. Intenta de nuevo." };
   }
+  // Queda registrado que se le contestó (y quién).
+  if (conv.lead_id) {
+    const ahora = new Date().toISOString();
+    await db
+      .from("leads")
+      .update({ ultimo_contacto_at: ahora, ...(lead && !lead.primer_contacto_at ? { primer_contacto_at: ahora } : {}), ...(lead?.etapa === "nuevo" ? { etapa: "contactado" } : {}) })
+      .eq("id", conv.lead_id);
+    await db.from("lead_eventos").insert({ lead_id: conv.lead_id, asesor_id: r.miembro.id, tipo: "whatsapp", nota: texto.slice(0, 500), detalle: { via: "panel" } });
+  }
+  after(() => sincronizarWhatsApp(0).catch(() => {}));
   revalidatePath("/panel/whatsapp");
   return { ok: true };
 }
@@ -69,15 +68,10 @@ export async function tomarCliente(_: EstadoTomar, form: FormData): Promise<Esta
   if (!r.ok) return { error: "Tu sesión venció. Vuelve a entrar." };
   if (!watiConfigurado()) return { error: "WhatsApp (WATI) no está conectado." };
   const target = String(form.get("target") || "").trim().slice(0, 120);
-  let chats;
-  try {
-    chats = await listarChats();
-  } catch {
-    return { error: "No se pudo conectar con WATI. Intenta de nuevo." };
-  }
-  const chat = chats.find((c) => c.target === target);
-  if (!chat) return { error: "Ese chat no existe en WATI." };
-  const res = await tomarChat(chat, r.miembro.id);
+  const db = getSupabase();
+  const { data: conv } = db ? await db.from("whatsapp_conversaciones").select("lead_id").eq("id", target).maybeSingle() : { data: null };
+  if (!conv?.lead_id) return { error: "Este chat no tiene un celular válido en WATI; no se puede tomar como lead." };
+  const res = await tomarLead(conv.lead_id as string, r.miembro.id);
   if (!res.ok) return { error: res.duenoNombre ? `${res.error} Lo atiende ${res.duenoNombre}.` : res.error };
   revalidatePath("/panel/whatsapp");
   revalidatePath("/panel");

@@ -168,3 +168,37 @@ export async function enviarTexto(target: string, texto: string): Promise<void> 
   });
   cacheChats = null;
 }
+
+export interface ConversacionWati {
+  id: string;
+  contactoId: string | null;
+  nombre: string;
+  actualizado: string | null;
+}
+
+/** Todas las conversaciones de WhatsApp (pagina de 100 en 100). */
+export async function todasLasConversaciones(tope = 2000): Promise<ConversacionWati[]> {
+  type Conv = { id: string; contact_id?: string; contact_name?: string; last_updated?: string; started_date?: string };
+  const out: ConversacionWati[] = [];
+  for (let pagina = 1; out.length < tope; pagina++) {
+    const r = await pedir<{ conversation_list: Conv[] | null }>(
+      `/conversations?page_number=${pagina}&page_size=100&channel_type=whatsapp`
+    );
+    const lista = r.conversation_list ?? [];
+    for (const c of lista)
+      out.push({ id: c.id, contactoId: c.contact_id ?? null, nombre: c.contact_name || "", actualizado: c.last_updated || c.started_date || null });
+    if (lista.length < 100) break;
+  }
+  return out;
+}
+
+const telefonosDeContacto = new Map<string, string>();
+
+/** Teléfono (con indicativo) de un contacto de WATI; "" si no tiene. Se recuerda. */
+export async function telefonoDeContacto(contactoId: string): Promise<string> {
+  if (telefonosDeContacto.has(contactoId)) return telefonosDeContacto.get(contactoId)!;
+  const c = await pedir<{ wa_id?: string; phone?: string }>(`/contacts/${encodeURIComponent(contactoId)}`).catch(() => null);
+  const tel = soloDigitos(c?.wa_id || c?.phone || "");
+  telefonosDeContacto.set(contactoId, tel);
+  return tel;
+}
