@@ -6,7 +6,7 @@ import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { listarChats, mensajesDe, telefonoNorm, watiConfigurado, type ChatWati, type MensajeWati } from "@/lib/wati";
 import BarraPanel from "@/components/panel/BarraPanel";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
-import Redactor, { Refrescar } from "@/components/panel/whatsapp/Redactor";
+import Redactor, { Refrescar, TomarCliente } from "@/components/panel/whatsapp/Redactor";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +71,7 @@ export default async function WhatsAppPage({
   const sp = await searchParams;
   const elegido = typeof sp.chat === "string" ? sp.chat : "";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const ver = sp.ver === "sin" || sp.ver === "mios" ? sp.ver : "todos";
   const admin = yo.rol === "admin";
   // Alto disponible: menos la barra superior en celular y, para el admin, las pestañas de abajo.
   const alto = admin ? "h-[calc(100dvh-3.5rem-4.5rem)] lg:h-dvh" : "h-[calc(100dvh-3.5rem)] lg:h-dvh";
@@ -118,8 +119,12 @@ export default async function WhatsAppPage({
   }
   const leadDe = (c: ChatWati) => porTelefono.get(telefonoNorm(c.telefono));
 
-  // El asesor solo ve los chats de sus clientes.
-  let visibles = admin ? chats : chats.filter((c) => leadDe(c)?.asignado_a === yo.id);
+  // Bandeja compartida: todos ven todas las conversaciones y toman el cliente.
+  // Los contactos sin mensajes no se listan: no hay nada que contestar.
+  const conversaciones = chats.filter((c) => c.conConversacion);
+  const sinTomar = conversaciones.filter((c) => !leadDe(c)?.asignado_a);
+  const mios = conversaciones.filter((c) => leadDe(c)?.asignado_a === yo.id);
+  let visibles = ver === "sin" ? sinTomar : ver === "mios" ? mios : conversaciones;
   if (q) {
     const t = q.toLowerCase();
     const dig = q.replace(/\D/g, "");
@@ -148,6 +153,7 @@ export default async function WhatsAppPage({
   const url = (cambios: Record<string, string>) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
+    if (ver !== "todos") p.set("ver", ver);
     for (const [k, v] of Object.entries(cambios)) {
       if (v) p.set(k, v);
       else p.delete(k);
@@ -173,15 +179,30 @@ export default async function WhatsAppPage({
             <form action="/panel/whatsapp" className="flex items-center gap-2 rounded-lg bg-[#f0f2f5] px-3 py-2">
               <Search className="w-4 h-4 text-[#54656f]" aria-hidden="true" />
               <label className="sr-only" htmlFor="buscar-chat">Buscar chat</label>
+              {ver !== "todos" && <input type="hidden" name="ver" value={ver} />}
               <input id="buscar-chat" name="q" defaultValue={q} placeholder="Buscar nombre, número o JP" className="flex-1 bg-transparent outline-none text-[15px] text-[#111b21] placeholder-[#667781]" />
             </form>
+            <nav aria-label="Filtrar chats" className="flex gap-2">
+              {([["sin", "Sin tomar", sinTomar.length], ["mios", "Míos", mios.length], ["todos", "Todos", conversaciones.length]] as const).map(([k, t, n]) => (
+                <Link
+                  key={k}
+                  href={url({ ver: k === "todos" ? "" : k, chat: "" })}
+                  aria-current={ver === k ? "page" : undefined}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                    ver === k ? "bg-[#d9fdd3] text-[#008069]" : "bg-[#f0f2f5] text-[#54656f] hover:bg-[#e9edef]"
+                  }`}
+                >
+                  {t} <span className="tabular-nums">{n}</span>
+                </Link>
+              ))}
+            </nav>
           </header>
 
           {errorWati ? (
             <p className="m-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">WATI no respondió: {errorWati}</p>
           ) : visibles.length === 0 ? (
             <p className="m-4 text-[15px] text-slate-600">
-              {q ? "Ningún chat coincide con la búsqueda." : admin ? "Todavía no hay chats en WATI." : "Todavía no tienes chats con tus clientes."}
+              {q ? "Ningún chat coincide con la búsqueda." : ver === "sin" ? "No hay chats sin tomar. ¡Todo está atendido!" : ver === "mios" ? "Todavía no has tomado ningún chat." : "Todavía no hay conversaciones en WATI."}
             </p>
           ) : (
             <ul className="flex-1 overflow-y-auto">
@@ -204,13 +225,18 @@ export default async function WhatsAppPage({
                           <span className="shrink-0 text-xs text-[#667781]">{cuandoCorto(c.actualizado)}</span>
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-[#667781] truncate">
-                          {l ? (
+                          {l?.asignado_a ? (
                             <>
-                              <span className="font-mono text-xs font-semibold text-accent-dark">{l.referencia}</span>
-                              <span className="truncate">· {etiquetaRamo(l.tipo_seguro)}{l.asesor ? ` · ${l.asesor.nombre.split(" ")[0]}` : ""}</span>
+                              <AvatarAsesor nombre={l.asesor?.nombre ?? null} id={l.asignado_a} className="w-5 h-5 text-[8px] ring-0" />
+                              <span className="truncate">
+                                {l.asignado_a === yo.id ? "Tuyo" : l.asesor?.nombre.split(" ")[0]} · <span className="font-mono text-xs">{l.referencia}</span>
+                              </span>
                             </>
                           ) : (
-                            <span className="truncate">{telefonoBonito(c.telefono)}</span>
+                            <>
+                              <span className="shrink-0 rounded-full bg-[#25d366] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Sin tomar</span>
+                              <span className="truncate">{telefonoBonito(c.telefono)}</span>
+                            </>
                           )}
                         </span>
                       </span>
@@ -317,7 +343,15 @@ export default async function WhatsAppPage({
                 Pasaron más de 24 h desde el último mensaje del cliente: WhatsApp solo permite escribirle con una plantilla aprobada.
               </p>
             )}
-            <Redactor target={chat.target} bloqueado={!ventanaAbierta} />
+            {lead?.asignado_a && lead.asignado_a !== yo.id && !admin ? (
+              <p className="shrink-0 bg-[#f0f2f5] px-4 py-3.5 text-center text-[15px] text-[#54656f]">
+                Este cliente lo atiende <b className="text-[#111b21]">{lead.asesor?.nombre ?? "otro asesor"}</b>: solo esa persona le contesta.
+              </p>
+            ) : !lead?.asignado_a && !admin ? (
+              <TomarCliente target={chat.target} />
+            ) : (
+              <Redactor target={chat.target} bloqueado={!ventanaAbierta} />
+            )}
           </section>
         ) : (
           <section className="hidden md:flex flex-1 flex-col items-center justify-center gap-3 bg-[#f0f2f5] border-l border-slate-200 text-center px-8">

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { SendHorizontal } from "lucide-react";
-import { enviarMensaje, type EstadoEnvio } from "@/app/panel/whatsapp/acciones";
+import { enviarMensaje, tomarCliente, type EstadoEnvio, type EstadoTomar } from "@/app/panel/whatsapp/acciones";
 
 /** Caja para escribir, como la de WhatsApp: Enter envía, Shift+Enter baja de línea. */
 export default function Redactor({ target, bloqueado }: { target: string; bloqueado: boolean }) {
@@ -66,4 +66,29 @@ export function Refrescar({ cada = 15_000 }: { cada?: number }) {
     return () => clearInterval(t);
   }, [router, cada]);
   return null;
+}
+
+/** Botón "Tomar este cliente" de la bandeja compartida. */
+export function TomarCliente({ target }: { target: string }) {
+  const router = useRouter();
+  const [estado, accion, enviando] = useActionState(async (p: EstadoTomar, f: FormData) => {
+    const r = await tomarCliente(p, f);
+    if (r?.ok) router.refresh();
+    return r;
+  }, undefined);
+  return (
+    <form action={accion} className="shrink-0 bg-[#f0f2f5] px-4 py-3 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+      <input type="hidden" name="target" value={target} />
+      <p className="text-[15px] text-[#54656f]">
+        {estado?.error ? <span className="text-red-700">{estado.error}</span> : "Nadie ha tomado este cliente. Tómalo para contestarle."}
+      </p>
+      <button
+        type="submit"
+        disabled={enviando}
+        className="shrink-0 rounded-full bg-[#00a884] hover:bg-[#008f6f] text-white font-semibold px-5 py-2.5 text-[15px] transition-colors disabled:opacity-60"
+      >
+        {enviando ? "Tomando…" : "Tomar este cliente"}
+      </button>
+    </form>
+  );
 }

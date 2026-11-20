@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { miembroActual } from "@/lib/panel/sesion";
 import { getSupabase } from "@/lib/supabase";
 import { ErrorWati, enviarTexto, listarChats, telefonoNorm, watiConfigurado } from "@/lib/wati";
+import { tomarChat } from "@/lib/panel/whatsapp-leads";
 
 export type EstadoEnvio = { ok?: boolean; error?: string } | undefined;
 
@@ -58,4 +59,27 @@ export async function enviarMensaje(_: EstadoEnvio, form: FormData): Promise<Est
   }
   revalidatePath("/panel/whatsapp");
   return { ok: true };
+}
+
+export type EstadoTomar = { ok?: string; error?: string } | undefined;
+
+/** El asesor toma un chat de la bandeja compartida: queda como su lead (con código JP). */
+export async function tomarCliente(_: EstadoTomar, form: FormData): Promise<EstadoTomar> {
+  const r = await miembroActual();
+  if (!r.ok) return { error: "Tu sesión venció. Vuelve a entrar." };
+  if (!watiConfigurado()) return { error: "WhatsApp (WATI) no está conectado." };
+  const target = String(form.get("target") || "").trim().slice(0, 120);
+  let chats;
+  try {
+    chats = await listarChats();
+  } catch {
+    return { error: "No se pudo conectar con WATI. Intenta de nuevo." };
+  }
+  const chat = chats.find((c) => c.target === target);
+  if (!chat) return { error: "Ese chat no existe en WATI." };
+  const res = await tomarChat(chat, r.miembro.id);
+  if (!res.ok) return { error: res.duenoNombre ? `${res.error} Lo atiende ${res.duenoNombre}.` : res.error };
+  revalidatePath("/panel/whatsapp");
+  revalidatePath("/panel");
+  return { ok: `Listo: ahora es tu cliente (${res.referencia}).` };
 }
