@@ -13,6 +13,8 @@ export type Asesor = {
   slug: string;
   nombre: string;
   cargo: string;
+  /** Qué hace por el cliente, en una frase (sale de su cargo, sin inventar logros). */
+  paraTi: string;
   email: string;
   foto: StaticImageData;
 };
@@ -24,6 +26,7 @@ export const EQUIPO: Asesor[] = [
     slug: "martha-de-la-torre",
     nombre: "Martha De la Torre",
     cargo: "Comercial",
+    paraTi: "Te asesora y te cotiza con varias aseguradoras.",
     email: "comercial@vantrust.com.co",
     foto: fotoMartha,
   },
@@ -31,6 +34,7 @@ export const EQUIPO: Asesor[] = [
     slug: "patricia-pena",
     nombre: "Patricia Peña",
     cargo: "Coordinadora de la agencia",
+    paraTi: "Coordina tu caso de principio a fin.",
     email: "coordinador@vantrust.com.co",
     foto: fotoPatricia,
   },
@@ -38,6 +42,7 @@ export const EQUIPO: Asesor[] = [
     slug: "pedro-blanco",
     nombre: "Pedro Blanco",
     cargo: "Analista operativo",
+    paraTi: "Se encarga de los trámites de tu póliza.",
     email: "operativo@vantrust.com.co",
     foto: fotoPedro,
   },
@@ -45,6 +50,7 @@ export const EQUIPO: Asesor[] = [
     slug: "alberto-amador-rincon",
     nombre: "Alberto Amador Rincón",
     cargo: "Director de proyectos",
+    paraTi: "Lidera las soluciones para empresas.",
     email: "dproyectos@vantrust.com.co",
     foto: fotoAlberto,
   },
