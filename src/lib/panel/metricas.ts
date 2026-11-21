@@ -2,6 +2,7 @@ import "server-only";
 import { getSupabase } from "@/lib/supabase";
 import { canalDe, capturaDe } from "@/lib/panel/origen";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
+import { comisionDe, tasas } from "@/lib/panel/comisiones";
 import { todas, trozos } from "@/lib/panel/paginar";
 
 // ── Filtros de fecha (en la URL) ───────────────────────────────────────────
@@ -58,6 +59,8 @@ export interface Fila {
   cotizados: number;
   ganados: number;
   prima: number;
+  /** Comisión estimada de los ganados que tienen % configurado. */
+  comision: number;
   /** Mediana de minutos hasta el primer contacto (null si nadie fue contactado). */
   respuesta: number | null;
 }
@@ -70,6 +73,9 @@ export interface Metricas {
   respuesta: { mediana: number | null; en15: number; contactados: number };
   abiertosSinContactar: number;
   prima: number;
+  comision: number;
+  /** Ganados cuya aseguradora (o ramo) no tiene % de comisión configurado. */
+  ganadosSinTasa: number;
   porDia: { dia: string; n: number; ganados: number; etiqueta: string }[];
   agrupado: "dia" | "semana";
   canal: Fila[];
@@ -102,6 +108,7 @@ interface LeadMetrica {
   etapa: string;
   primer_contacto_at: string | null;
   prima_valor: number | null;
+  aseguradora_cierre: string | null;
   asignado_a: string | null;
   asesor: { nombre: string } | null;
 }
@@ -114,14 +121,14 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
   let q = db
     .from("leads")
     .select(
-      "id, created_at, tipo_seguro, fuente, utm_source, utm_medium, utm_campaign, gclid, fbclid, referrer, etapa, primer_contacto_at, prima_valor, asignado_a, asesor:asesores!leads_asignado_a_fkey(nombre)"
+      "id, created_at, tipo_seguro, fuente, utm_source, utm_medium, utm_campaign, gclid, fbclid, referrer, etapa, primer_contacto_at, prima_valor, aseguradora_cierre, asignado_a, asesor:asesores!leads_asignado_a_fkey(nombre)"
     )
     .lt("created_at", inicioDia(sumarDias(p.hasta, 1)))
     .order("created_at")
     .order("id");
   if (p.desde) q = q.gte("created_at", inicioDia(p.desde));
   // Todas las filas del periodo, de 1.000 en 1.000 (Supabase corta en 1.000).
-  const leads = await todas<LeadMetrica>("metricas", (a, b) => q.range(a, b) as unknown as PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>);
+  const [leads, listaTasas] = await Promise.all([todas<LeadMetrica>("metricas", (a, b) => q.range(a, b) as unknown as PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>), tasas().catch(() => [])]);
 
   // Cotizado = llegó a cotizado o ganado, o se perdió después de cotizar.
   const cotizadosIds = new Set<string>();
@@ -146,6 +153,7 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
       cotizado,
       ganado: l.etapa === "ganado",
       prima: l.etapa === "ganado" ? Number(l.prima_valor ?? 0) : 0,
+      comision: l.etapa === "ganado" ? comisionDe(listaTasas, Number(l.prima_valor ?? 0), l.aseguradora_cierre, l.tipo_seguro) : null,
       minutos,
       canal: canalDe(l),
       captura: capturaDe(l.fuente),
@@ -171,6 +179,7 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
         cotizados: xs.filter((x) => x.cotizado).length,
         ganados: xs.filter((x) => x.ganado).length,
         prima: xs.reduce((s, x) => s + x.prima, 0),
+        comision: xs.reduce((s, x) => s + (x.comision ?? 0), 0),
         respuesta: mediana(xs.flatMap((x) => (x.minutos === null ? [] : [x.minutos]))),
       }))
       .sort((a, b) => b.leads - a.leads || a.clave.localeCompare(b.clave, "es"));
@@ -211,6 +220,8 @@ export async function metricas(f: FiltrosMetricas): Promise<Metricas | null> {
     respuesta: { mediana: mediana(minutos), en15: minutos.filter((m) => m <= 15).length, contactados: minutos.length },
     abiertosSinContactar: filas.filter((x) => x.l.etapa === "nuevo").length,
     prima: filas.reduce((s, x) => s + x.prima, 0),
+    comision: filas.reduce((s, x) => s + (x.comision ?? 0), 0),
+    ganadosSinTasa: filas.filter((x) => x.ganado && x.comision === null).length,
     porDia,
     agrupado,
     canal: agrupar((x) => x.canal),

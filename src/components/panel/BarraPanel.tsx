@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BarChart3, CalendarClock, Inbox, LogOut, MessageCircle, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarClock, Inbox, LogOut, MessageCircle, Percent, Users, type LucideIcon } from "lucide-react";
 import logoWhite from "../../../public/vantrust-logo-white.png";
 import { cerrarSesion } from "@/app/panel/acciones";
 import type { Miembro } from "@/lib/panel/sesion";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
-type Seccion = "leads" | "whatsapp" | "equipo" | "metricas" | "renovaciones";
+type Seccion = "leads" | "whatsapp" | "equipo" | "metricas" | "comisiones" | "renovaciones";
 
 interface Item {
   k: Seccion;
@@ -24,6 +24,7 @@ const ADMIN: Item[] = [
   { k: "renovaciones", href: "/panel/renovaciones", texto: "Renovaciones", corto: "Renovar", icono: CalendarClock, grupo: "Comercial" },
   { k: "metricas", href: "/panel/metricas", texto: "Métricas", corto: "Métricas", icono: BarChart3, grupo: "Comercial" },
   { k: "equipo", href: "/panel/equipo", texto: "Equipo", corto: "Equipo", icono: Users, grupo: "Gestión" },
+  { k: "comisiones", href: "/panel/comisiones", texto: "Comisiones", corto: "Comisión", icono: Percent, grupo: "Gestión" },
 ];
 
 const ASESOR: Item[] = [

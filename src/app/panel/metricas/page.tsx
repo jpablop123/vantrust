@@ -65,13 +65,23 @@ export default async function PanelMetricas({
           </div>
 
           {m && (
-            <div className="mt-6 grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
               <CifraHero
                 texto="Prima ganada"
                 valor={pesosCorto(m.prima)}
                 nota={pesos(m.prima)}
                 cambio={a && cambio(m.prima, a.prima, "pct")}
                 destacada
+              />
+              <CifraHero
+                texto="Comisión estimada"
+                valor={pesosCorto(m.comision)}
+                nota={
+                  m.ganadosSinTasa
+                    ? `${m.ganadosSinTasa} venta${m.ganadosSinTasa === 1 ? "" : "s"} sin % · ver Comisiones`
+                    : pesos(m.comision)
+                }
+                cambio={a && cambio(m.comision, a.comision, "pct")}
               />
               <CifraHero
                 texto="Leads"
@@ -133,7 +143,7 @@ export default async function PanelMetricas({
             <p className="text-xs text-muted">
               Respuesta: mediana entre la llegada del lead y su primer contacto registrado (cuenta noches y fines de semana).
               Cotizados incluye los que se perdieron después de cotizar. El canal sale de utm_source, gclid/fbclid y el sitio de donde venía la persona.
-              Las flechas comparan con el periodo anterior de la misma duración.
+              Las flechas comparan con el periodo anterior de la misma duración. La comisión es prima × el % configurado en Comisiones para esa aseguradora (y ramo).
             </p>
           </>
         )}
