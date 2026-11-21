@@ -135,6 +135,14 @@ export default function PrivacyContent() {
             <li>Cookies técnicas, de rendimiento y de medición publicitaria (ver sección 11)</li>
             <li>Parámetros de la campaña por la que llegaste (utm, gclid, fbclid)</li>
           </ul>
+          <h4 className="font-semibold text-primary mt-4">3.1. Si nos escribes por WhatsApp</h4>
+          <p>
+            Cuando escribes al WhatsApp de Vantrust ({SITE.whatsappDisplay}), recibimos tu nombre de
+            perfil, tu número de celular y los mensajes que nos envías. Guardamos una copia de la
+            conversación en nuestro sistema interno para atender tu solicitud, asignarla a un asesor y
+            hacerle seguimiento. En el primer mensaje te pedimos tu autorización para tratar tus datos
+            según esta política; si no la das, solo usamos tus datos para responder lo que preguntaste.
+          </p>
         </div>
       ),
     },
@@ -323,6 +331,10 @@ export default function PrivacyContent() {
                 <td className="px-4 py-2">10 años desde la terminación de la relación comercial, conforme a la Circular 029 de la SFC</td>
               </tr>
               <tr className="border-t border-gray-100">
+                <td className="px-4 py-2">Conversaciones de WhatsApp con la agencia</td>
+                <td className="px-4 py-2">Hasta 2 años desde la última interacción, o hasta que el titular solicite su eliminación</td>
+              </tr>
+              <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Datos de navegación y cookies</td>
                 <td className="px-4 py-2">Máximo 13 meses</td>
               </tr>
@@ -380,14 +392,18 @@ export default function PrivacyContent() {
               </tr>
               <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Meta Platforms, Inc. (WhatsApp Business)</td>
-                <td className="px-4 py-2">Envío de notificaciones al equipo comercial vía WhatsApp</td>
+                <td className="px-4 py-2">Canal de WhatsApp de la agencia: recepción y envío de mensajes con los clientes</td>
                 <td className="px-4 py-2">Estados Unidos</td>
+              </tr>
+              <tr className="border-t border-gray-100">
+                <td className="px-4 py-2">WATI (plataforma de WhatsApp Business API)</td>
+                <td className="px-4 py-2">Gestión de las conversaciones de WhatsApp con los clientes y copia de esas conversaciones en el sistema interno de Vantrust</td>
+                <td className="px-4 py-2">Internacional (según el proveedor)</td>
               </tr>
               <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Supabase, Inc.</td>
                 <td className="px-4 py-2">Base de datos donde se almacenan las solicitudes de cotización</td>
-                {/* TODO: confirmar la región del proyecto de Supabase */}
-                <td className="px-4 py-2">Según la región del proyecto</td>
+                <td className="px-4 py-2">Estados Unidos</td>
               </tr>
               <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Meta Platforms, Inc. (Pixel y Conversions API)</td>
