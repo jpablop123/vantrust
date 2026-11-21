@@ -35,6 +35,8 @@ export interface LeadCola {
   nota_seguimiento: string | null;
   prima_valor: number | null;
   aseguradora_cierre: string | null;
+  poliza_vence: string | null;
+  origen_lead_id: string | null;
   cerrado_at: string | null;
   motivo_perdida: string | null;
 }
@@ -52,7 +54,7 @@ export interface EventoLead {
 const COLUMNAS = `id, referencia, created_at, nombre, telefono, email, ciudad, tipo_seguro, placa, mensaje,
   detalles, fuente, utm_campaign, utm_source, utm_medium, gclid, fbclid, referrer, estado, etapa, asignado_a, primer_contacto_at,
   ultimo_contacto_at, resultado_contacto, proximo_seguimiento, nota_seguimiento,
-  prima_valor, aseguradora_cierre, cerrado_at, motivo_perdida,
+  prima_valor, aseguradora_cierre, poliza_vence, cerrado_at, motivo_perdida, origen_lead_id,
   asesor:asesores!leads_asignado_a_fkey(nombre)`;
 
 type FilaLead = Omit<LeadCola, "asesor_nombre"> & { asesor: { nombre: string } | null };
@@ -122,12 +124,23 @@ export async function leadEditable(id: string, miembro: Miembro) {
   if (!db) return null;
   const { data } = await db
     .from("leads")
-    .select("id, etapa, asignado_a, primer_contacto_at")
+    .select("id, etapa, asignado_a, primer_contacto_at, nombre, telefono, tipo_seguro, placa, autorizacion_datos, autorizacion_at")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
   if (miembro.rol !== "admin" && data.asignado_a !== miembro.id) return null;
-  return data as { id: string; etapa: Etapa; asignado_a: string | null; primer_contacto_at: string | null };
+  return data as {
+    id: string;
+    etapa: Etapa;
+    asignado_a: string | null;
+    primer_contacto_at: string | null;
+    nombre: string;
+    telefono: string;
+    tipo_seguro: string;
+    placa: string | null;
+    autorizacion_datos: boolean;
+    autorizacion_at: string | null;
+  };
 }
 
 // ── Vista del admin ────────────────────────────────────────────────────────

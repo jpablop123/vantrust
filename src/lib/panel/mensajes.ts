@@ -57,11 +57,31 @@ function preguntaInicial(lead: LeadCola): string {
   }
 }
 
+/** "2027-11-11" → "11 de noviembre". Vacío si no es una fecha. */
+function fechaCorta(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-CO", { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
 /** Qué hizo el cliente para llegar, en una frase. */
 function contexto(lead: LeadCola, ramo: string): string {
   const vehiculo = [dato(lead, "marca"), dato(lead, "modelo"), dato(lead, "año", "ano")].filter(Boolean).join(" ");
+  // Clientes de cartera: no llegaron consultando, los buscamos nosotros.
+  const captura = capturaDe(lead.fuente);
+  if (captura === "Renovación") {
+    const vence = fechaCorta(dato(lead, "vence"));
+    const con = dato(lead, "aseguradora");
+    const cual = lead.placa ? `de la placa ${lead.placa}` : `de ${ramo}`;
+    return lead.fuente === "renovacion_cartera"
+      ? `Tu seguro ${cual}${con ? ` con ${con}` : ""} vence${vence ? ` el ${vence}` : " pronto"} y quiero que lo renueves sin quedar un solo día sin cobertura.`
+      : `Me pediste que te avisara antes de que venza tu seguro ${cual}${vence ? ` (el ${vence})` : ""}.`;
+  }
+  if (captura === "Venta cruzada") {
+    const compro = dato(lead, "ya compro").toLowerCase();
+    return `Gracias por confiar en nosotros${compro ? ` con tu seguro de ${compro}` : ""}. Te escribo porque muchos de nuestros clientes complementan su protección con un seguro de ${ramo}.`;
+  }
   if (lead.placa) return `Vi que consultaste el seguro para la placa ${lead.placa}${vehiculo ? ` (${vehiculo})` : ""}.`;
-  switch (capturaDe(lead.fuente)) {
+  switch (captura) {
     case "Cotizador":
       return `Recibí lo que llenaste en nuestro cotizador de ${ramo}.`;
     case "Asesoría gratuita":
@@ -90,7 +110,11 @@ export function plantillasPara(lead: LeadCola, asesor: string, aseguradoras = ""
     primero: {
       clave: "primero",
       titulo: "Primer contacto",
-      texto: `${hola}, te habla ${yo} de Vantrust 👋 ${contexto(lead, ramo)}\n\nTe comparo opciones de varias aseguradoras (Sura, Bolívar, Allianz y más) para que elijas la que más te conviene, sin costo.\n\n${preguntaInicial(lead)}`,
+      texto: `${hola}, te habla ${yo} de Vantrust 👋 ${contexto(lead, ramo)}\n\nTe comparo opciones de varias aseguradoras (Sura, Bolívar, Allianz y más) para que elijas la que más te conviene, sin costo.\n\n${
+        capturaDe(lead.fuente) === "Renovación"
+          ? "¿Renovamos con la misma aseguradora o prefieres que te compare otras antes?"
+          : preguntaInicial(lead)
+      }`,
     },
     reintento: {
       clave: "reintento",

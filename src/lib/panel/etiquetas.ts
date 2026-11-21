@@ -24,6 +24,23 @@ export function etiquetaRamo(tipo: string | null | undefined): string {
   return RAMOS[tipo] ?? tipo.replace(/[-_]/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 }
 
+/** Ramos canónicos (sin alias), p. ej. para las excepciones de comisión. */
+export const RAMOS_CANONICOS = [
+  "vehiculo", "salud", "hogar", "vida", "accidentes", "exequial", "viajes", "mascotas",
+  "pyme", "cumplimiento", "rc", "transporte", "todo_riesgo",
+] as const;
+
+const CORTOS: Record<string, string> = {
+  accidentes: "Accidentes",
+  rc: "RC",
+  transporte: "Transporte",
+};
+
+/** Para chips y filtros: "Todo riesgo" entero, "RC" en vez de "Responsabilidad civil". */
+export function etiquetaRamoCorta(tipo: string | null | undefined): string {
+  return (tipo && CORTOS[tipo]) || etiquetaRamo(tipo);
+}
+
 export const ETAPAS = ["nuevo", "contactado", "cotizado", "ganado", "perdido", "archivado"] as const;
 export type Etapa = (typeof ETAPAS)[number];
 

@@ -10,6 +10,7 @@ import {
   MOTIVOS_PERDIDA,
   RESULTADOS,
   etiquetaRamo,
+  etiquetaRamoCorta,
   textoMotivo,
   textoResultado,
 } from "@/lib/panel/etiquetas";
@@ -90,7 +91,8 @@ function detalleEvento(e: EventoLead): string {
     return d.regla === "sin_atender" ? "automático: nadie lo atendió en 1 h" : d.masivo ? "en bloque" : d.a_nombre ? `a ${d.a_nombre}` : "";
   if (d.resultado) return textoResultado(String(d.resultado));
   if (d.motivo) return textoMotivo(String(d.motivo));
-  if (d.prima) return `${pesos(Number(d.prima))} · ${d.aseguradora ?? ""}`;
+  if (d.prima)
+    return [pesos(Number(d.prima)), d.aseguradora, d.vence ? `vence el ${fechaVence(String(d.vence))}` : ""].filter(Boolean).join(" · ");
   if (d.aseguradoras) return String(d.aseguradoras);
   return "";
 }
@@ -286,7 +288,7 @@ export default function TarjetaLead({
               )}
               <span className="text-muted shrink-0 inline-flex items-center gap-1">
                 <IconoRamo tipo={lead.tipo_seguro} className="w-3.5 h-3.5" />
-                {etiquetaRamo(lead.tipo_seguro).split(" ")[0]}
+                {etiquetaRamoCorta(lead.tipo_seguro)}
               </span>
               {!pendiente && (
                 <>
@@ -350,6 +352,7 @@ export default function TarjetaLead({
           {lead.etapa === "ganado" && lead.prima_valor !== null && (
             <span className="text-green-800 font-semibold">
               {pesos(lead.prima_valor)} · {lead.aseguradora_cierre}
+              {lead.poliza_vence && <span className="font-normal text-primary/60"> · vence el {fechaVence(lead.poliza_vence)}</span>}
             </span>
           )}
           {lead.etapa === "perdido" && <span className="text-red-700">Motivo: {textoMotivo(lead.motivo_perdida)}</span>}
@@ -479,6 +482,12 @@ export default function TarjetaLead({
             <div className="grid sm:grid-cols-2 gap-3">
               <Campo label="Valor de la prima (COP)" name="prima" placeholder="1.850.000" inputMode="numeric" required />
               <ElegirAseguradora />
+              <div className="sm:col-span-2">
+                <Campo label="¿Cuándo vence la póliza?" name="vence" type="date" defaultValue={enUnAno()} required />
+                <p className="mt-1 text-xs text-primary/50">
+                  30 días antes te llega como lead de renovación, para que no se la lleve otro.
+                </p>
+              </div>
             </div>
           )}
 
@@ -554,6 +563,19 @@ function Dato({ k, v }: { k: string; v: string }) {
       <dd className="text-primary font-medium break-words min-w-0">{v}</dd>
     </div>
   );
+}
+
+/** "2027-11-11" → "11 nov 2027" */
+function fechaVence(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** Hoy + 1 año (YYYY-MM-DD, hora local): la vigencia normal de una póliza. */
+function enUnAno(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function Campo({

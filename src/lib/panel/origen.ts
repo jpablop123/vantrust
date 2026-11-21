@@ -55,6 +55,7 @@ export const CAPTURAS = [
   "Botón de WhatsApp",
   "Llamada",
   "Renovación",
+  "Venta cruzada",
   "Otro",
 ] as const;
 export type Captura = (typeof CAPTURAS)[number];
@@ -69,6 +70,7 @@ export function capturaDe(fuente: string | null): Captura {
   if (f.startsWith("cta_whatsapp")) return "Botón de WhatsApp";
   if (f.startsWith("cta_llamada") || f.startsWith("cta_solicitar")) return "Llamada";
   if (f.startsWith("renovacion")) return "Renovación";
+  if (f === "venta_cruzada") return "Venta cruzada";
   return "Otro";
 }
 

@@ -7,6 +7,7 @@ import { leadEditable } from "@/lib/panel/leads";
 import { DESCANSO_DIAS, esMotivo, esResultado, puedePasar } from "@/lib/panel/reglas";
 import type { Etapa } from "@/lib/panel/etiquetas";
 import { INSURERS } from "@/lib/site";
+import { MAX_DIAS_VENCIMIENTO, diasHasta } from "@/lib/renovaciones";
 
 const ES_ASEGURADORA = (v: string) => (INSURERS as readonly string[]).includes(v);
 /** "Sura, Allianz y AXA Colpatria" */
@@ -38,6 +39,13 @@ function fechaSeguimiento(valor: string): string | null | "invalida" {
   return "invalida";
 }
 
+/** YYYY-MM-DD desde hoy hasta ~13 meses (una póliza ya vencida no se renueva). */
+function fechaVencimientoValida(v: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(`${v}T00:00:00Z`))) return false;
+  const dias = diasHasta(v);
+  return dias >= 0 && dias <= MAX_DIAS_VENCIMIENTO;
+}
+
 const texto = (v: FormDataEntryValue | null, max = 1000) =>
   String(v ?? "").trim().replace(/\s+\n/g, "\n").slice(0, max);
 
@@ -58,6 +66,7 @@ export async function actuarSobreLead(_: EstadoAccion, form: FormData): Promise<
   const ahora = new Date().toISOString();
   const cambios: Record<string, unknown> = {};
   let evento: { tipo: string; detalle?: Record<string, unknown> } | null = null;
+  let renovacion: { vence: string; aseguradora: string } | null = null;
   const pasarA = (etapa: Etapa) => {
     if (!puedePasar(lead.etapa, etapa)) return false;
     cambios.etapa = etapa;
@@ -103,14 +112,18 @@ export async function actuarSobreLead(_: EstadoAccion, form: FormData): Promise<
       const aseguradora = ES_ASEGURADORA(elegida) ? elegida : elegida === "otra" ? texto(form.get("aseguradora_otra"), 80) : "";
       if (!prima || prima < 1000) return { error: "Escribe el valor de la prima." };
       if (!aseguradora) return { error: "Elige con qué aseguradora se cerró." };
+      const vence = String(form.get("vence") || "");
+      if (!fechaVencimientoValida(vence)) return { error: "Escribe cuándo vence la póliza (máximo en 13 meses)." };
       if (!pasarA("ganado")) return { error: "Este lead no se puede cerrar como ganado." };
       Object.assign(cambios, {
         prima_valor: prima,
         aseguradora_cierre: aseguradora,
+        poliza_vence: vence,
         cerrado_at: ahora,
         proximo_seguimiento: null,
       });
-      evento = { tipo: "ganado", detalle: { prima, aseguradora } };
+      evento = { tipo: "ganado", detalle: { prima, aseguradora, vence } };
+      renovacion = { vence, aseguradora };
       break;
     }
     case "perdido": {
@@ -146,6 +159,28 @@ export async function actuarSobreLead(_: EstadoAccion, form: FormData): Promise<
   if (Object.keys(cambios).length) {
     const { error } = await db.from("leads").update(cambios).eq("id", lead.id);
     if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
+  }
+  if (renovacion) {
+    // La venta queda agendada como renovación: el cron avisa 30 días antes y
+    // le crea el lead al mismo asesor. Si falla, la venta igual quedó guardada.
+    const { error } = await db.from("renovaciones").upsert(
+      {
+        lead_id: lead.id,
+        origen: "venta",
+        asesor_id: lead.asignado_a ?? miembro.id,
+        nombre: lead.nombre,
+        telefono: lead.telefono,
+        ramo: lead.tipo_seguro,
+        aseguradora_actual: renovacion.aseguradora,
+        placa: lead.placa,
+        fecha_vencimiento: renovacion.vence,
+        avisado_at: null,
+        autorizacion_datos: lead.autorizacion_datos,
+        autorizacion_at: lead.autorizacion_at,
+      },
+      { onConflict: "lead_id" }
+    );
+    if (error) console.error("Agendar renovación:", error.message);
   }
   if (evento) {
     await db.from("lead_eventos").insert({

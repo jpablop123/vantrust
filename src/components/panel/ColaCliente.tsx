@@ -8,7 +8,7 @@ import Selector from "@/components/panel/Selector";
 import Paginacion from "@/components/panel/Paginacion";
 import SiguienteLead from "@/components/panel/SiguienteLead";
 import type { EventoLead, LeadCola } from "@/lib/panel/leads";
-import { etiquetaRamo } from "@/lib/panel/etiquetas";
+import { etiquetaRamo, etiquetaRamoCorta } from "@/lib/panel/etiquetas";
 import { IconoRamo } from "@/components/panel/Avatar";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
 
@@ -319,7 +319,7 @@ export default function ColaCliente({
                   }`}
                 >
                   {r.tipo && <IconoRamo tipo={r.tipo} className={`w-3.5 h-3.5 ${activo ? "text-accent" : "text-primary/50"}`} />}
-                  {r.clave ? r.clave.split(" ")[0] : "Todos"}
+                  {r.tipo ? etiquetaRamoCorta(r.tipo) : "Todos"}
                   <span className={`text-xs tabular-nums ${activo ? "text-white/70" : "text-primary/40"}`}>{r.n}</span>
                 </button>
               );
