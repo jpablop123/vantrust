@@ -17,7 +17,7 @@ export default async function EquipoPage() {
 
   const resumen = [
     { icono: Users, valor: conAcceso.length, texto: "con acceso al panel", nota: `${miembros.length - conAcceso.length} sin acceso` },
-    { icono: RefreshCw, valor: enRotacion, texto: enRotacion === 1 ? "asesor recibe leads" : "asesores reciben leads", nota: "se reparten por turnos" },
+    { icono: RefreshCw, valor: enRotacion, texto: enRotacion === 1 ? "asesor recibe leads" : "asesores reciben leads", nota: "se reparten con equilibrio" },
     { icono: Inbox, valor: abiertos, texto: "leads abiertos", nota: sinAsignar ? `${sinAsignar} sin asignar` : "todos tienen asesor" },
     { icono: BellOff, valor: sinTelegram, texto: "sin Telegram", nota: sinTelegram ? "no reciben avisos" : "todos reciben avisos" },
   ];
@@ -29,7 +29,7 @@ export default async function EquipoPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-6">
           <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-primary">Equipo</h1>
           <p className="text-slate-600 mt-1.5 text-[15px] leading-relaxed max-w-2xl">
-            Quién entra al panel y quién recibe leads. Los leads nuevos se reparten por turnos entre los asesores en rotación.
+            Quién entra al panel y quién recibe leads. Los leads nuevos se reparten con equilibrio entre los asesores en rotación: le toca al que menos lleva hoy. Si el cliente ya había escrito, vuelve a su mismo asesor.
           </p>
           <ul className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {resumen.map(({ icono: Icono, valor, texto, nota }) => (
