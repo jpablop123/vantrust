@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revisarSinAtender } from "@/lib/panel/sin-atender";
+import { alertarAdmin } from "@/lib/alertas";
 
 // Cada minuto (pg_cron en Supabase, ver docs/panel/README.md): aviso al admin
 // por leads sin atender a los 5 min y reasignación a la hora.
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(await revisarSinAtender(ahora));
   } catch (e) {
     console.error("leads-sin-atender:", e);
+    await alertarAdmin("Proceso de leads sin atender (cada minuto)", e);
     return NextResponse.json({ error: "Error revisando leads" }, { status: 500 });
   }
 }

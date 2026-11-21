@@ -122,8 +122,13 @@ function limpiarNombre(n: string): string {
   return s.length > 60 ? `${s.slice(0, 57)}…` : s;
 }
 
-/** Mensajes de un chat, del más viejo al más nuevo. Sin conversación: lista vacía. */
-export async function mensajesDe(target: string): Promise<MensajeWati[]> {
+/**
+ * Mensajes de un chat, del más viejo al más nuevo. Sin conversación: lista vacía.
+ * `paginas`: cuántas páginas de 100 leer como máximo (la sincronización lee
+ * varias para no perder mensajes si entraron muchos entre una revisión y otra);
+ * `hasta`: deja de pedir páginas cuando ya llegó a mensajes anteriores a esa fecha.
+ */
+export async function mensajesDe(target: string, opts: { paginas?: number; hasta?: number } = {}): Promise<MensajeWati[]> {
   type M = {
     id?: string;
     text?: string | null;
@@ -137,10 +142,22 @@ export async function mensajesDe(target: string): Promise<MensajeWati[]> {
     failed_detail?: string | null;
   };
   try {
-    const r = await pedir<{ message_list: M[] | null }>(
-      `/conversations/${encodeURIComponent(target)}/messages?page_number=1&page_size=60`
-    );
-    return (r.message_list ?? [])
+    const crudos: M[] = [];
+    const paginas = Math.max(1, opts.paginas ?? 1);
+    for (let pagina = 1; pagina <= paginas; pagina++) {
+      const r = await pedir<{ message_list: M[] | null }>(
+        `/conversations/${encodeURIComponent(target)}/messages?page_number=${pagina}&page_size=100`
+      );
+      const lista = r.message_list ?? [];
+      crudos.push(...lista);
+      if (lista.length < 100) break;
+      // Ya se alcanzó lo que estaba guardado: no hace falta seguir hacia atrás.
+      const masViejo = Math.min(...lista.map((m) => Date.parse(m.created || "") || Infinity));
+      if (opts.hasta && masViejo <= opts.hasta) break;
+    }
+    const vistos = new Set<string>();
+    return crudos
+      .filter((m) => (m.id ? !vistos.has(m.id) && vistos.add(m.id) : true))
       .filter((m) => (m.event_type ?? "message") === "message" || m.text)
       .map((m, i) => ({
         id: m.id || `m${i}`,

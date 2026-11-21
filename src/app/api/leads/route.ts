@@ -13,6 +13,7 @@ import { sendCapiLead } from "@/lib/meta-capi";
 import { getAsesor } from "@/lib/asesor";
 import { enviarTelegram } from "@/lib/telegram";
 import { asignarYAvisar } from "@/lib/panel/asignacion";
+import { alertarAdmin } from "@/lib/alertas";
 
 // Flujo en dos pasos:
 //   POST  → paso 1 (nombre + WhatsApp + ramo). Crea el lead "parcial" y avisa
@@ -249,14 +250,17 @@ async function completeLead(id: string, data: LeadData): Promise<{ existe: boole
 
 // ── Notificaciones ────────────────────────────────────────────────────────
 
-/** Correos del equipo real (dominio de Vantrust) con acceso al panel. */
+/**
+ * Correos del equipo real (dominio de Vantrust). Incluye a quien no entra al
+ * panel: hay asesores que solo reciben el aviso por correo (p. ej. Pedro y
+ * Martha). Para que alguien deje de recibirlo, se borra del equipo.
+ */
 async function correosEquipo(): Promise<string[]> {
   const db = getSupabase();
   if (!db) return [];
   const { data, error } = await db
     .from("asesores")
     .select("email")
-    .eq("acceso", true)
     .ilike("email", "%@vantrust.com.co");
   if (error) {
     console.error("Correos del equipo:", error.message);
@@ -273,8 +277,8 @@ async function sendEmail(data: LeadData, estado: Estado) {
     .split(",")
     .map((e) => e.trim())
     .filter(Boolean);
-  // Todo el equipo con acceso al panel recibe el aviso por correo, atienda o
-  // no los leads (en la rotación solo están quienes los atienden).
+  // Todo el equipo recibe el aviso por correo, atienda o no los leads (en la
+  // rotación solo están quienes los atienden).
   const destinatarios = [...new Set([...fijos, ...(await correosEquipo())].map((e) => e.toLowerCase()))];
 
   if (!resend) {
@@ -530,7 +534,9 @@ export async function POST(req: NextRequest) {
     try {
       data.referencia = await insertLead(id, data, estado);
     } catch (e) {
+      // El lead igual sale por Telegram y correo, pero no quedó en el panel.
       console.error("Supabase failed:", e);
+      after(() => alertarAdmin("Un lead de la web NO se guardó en el panel", `${e instanceof Error ? e.message : e} · ${data.nombre} · ${data.telefono}`));
     }
 
     // Datos de la petición para Conversions API (no se guardan en la BD).

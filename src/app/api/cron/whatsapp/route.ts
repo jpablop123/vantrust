@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
+import { alertarAdmin } from "@/lib/alertas";
 
 // Cada minuto (pg_cron en Supabase, como leads-sin-atender): guarda los
 // mensajes nuevos de WATI, crea los leads de quien escribe y marca los
@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(await sincronizarWhatsApp(0));
   } catch (e) {
     console.error("cron whatsapp:", e);
+    await alertarAdmin("Proceso de WhatsApp (cada minuto)", e);
     return NextResponse.json({ error: "Error sincronizando WhatsApp" }, { status: 500 });
   }
 }
