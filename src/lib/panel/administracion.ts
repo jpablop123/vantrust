@@ -4,6 +4,7 @@ import { getSupabase } from "@/lib/supabase";
 import type { Miembro } from "@/lib/panel/sesion";
 import { avisar, type Aviso } from "@/lib/avisos/cola";
 import { registrarEvento } from "@/lib/panel/eventos";
+import { registrarAuditoria } from "@/lib/panel/auditoria";
 
 // Capa de negocio del admin: reasignar leads y administrar el equipo. Cada
 // función vuelve a comprobar que quien la llama es admin (aunque la acción
@@ -16,7 +17,6 @@ export type Campos = Record<string, string>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ABIERTAS = ["nuevo", "contactado", "cotizado"];
 
 /** Toda acción de esta capa exige rol admin. */
 function admin(yo: Miembro): { yo: Miembro; db: NonNullable<ReturnType<typeof getSupabase>> } | { error: string } {
@@ -98,28 +98,21 @@ export async function reasignarMasivo(yo: Miembro, form: Campos): Promise<Result
     destinos = [d];
   }
 
-  const { data: leads } = await a.db
-    .from("leads")
-    .select("id")
-    .eq("asignado_a", de)
-    .in("etapa", ABIERTAS)
-    .order("created_at")
-    .limit(2000);
-  if (!leads?.length) return { ok: "Ese asesor no tiene leads abiertos." };
-
-  const ahora = new Date().toISOString();
-  const porDestino: Record<string, number> = {};
-  for (const [i, l] of leads.entries()) {
-    const d = destinos[i % destinos.length];
-    await a.db.from("leads").update({ asignado_a: d.id, asignado_at: ahora }).eq("id", l.id);
-    await registrarEvento({
-      leadId: l.id,
-      asesorId: a.yo.id,
-      tipo: "reasignado",
-      detalle: { de, a: d.id, a_nombre: d.nombre, masivo: true },
-    });
-    porDestino[d.id] = (porDestino[d.id] ?? 0) + 1;
+  // Una sola transacción en Postgres: se mueven todos (con su evento
+  // "reasignado") o ninguno. Antes era un loop y si se cortaba quedaba a medias.
+  const { data: reparto, error } = await a.db.rpc("reasignar_masivo", {
+    p_de: de,
+    p_destinos: destinos.map((d) => d.id),
+    p_admin: a.yo.id,
+  });
+  if (error) {
+    console.error("Reasignar masivo:", error.message);
+    return { error: "No se pudo mover. Intenta de nuevo." };
   }
+  const porDestino: Record<string, number> = {};
+  for (const r of (reparto ?? []) as { asesor_id: string; cantidad: number }[]) porDestino[r.asesor_id] = r.cantidad;
+  const total = Object.values(porDestino).reduce((n, x) => n + x, 0);
+  if (!total) return { ok: "Ese asesor no tiene leads abiertos." };
 
   // Un solo aviso por asesor, no uno por lead.
   const { data: chats } = await a.db.from("asesores").select("id, telegram_chat_id").in("id", Object.keys(porDestino));
@@ -131,7 +124,7 @@ export async function reasignarMasivo(yo: Miembro, form: Campos): Promise<Result
         datos: { html: `🔁 <b>Te pasaron ${porDestino[m.id]} leads</b>\nRevísalos en tu cola del panel.`, chatId: m.telegram_chat_id as string },
       }))
   );
-  return { ok: `Movidos ${leads.length} leads.` };
+  return { ok: `Movidos ${total} leads.` };
 }
 
 // ── Equipo ─────────────────────────────────────────────────────────────────
@@ -169,11 +162,22 @@ export async function crearMiembro(yo: Miembro, form: Campos): Promise<Resultado
   const yaTeniaCuenta = errAuth && /already|registered|exists/i.test(errAuth.message);
   if (errAuth && !yaTeniaCuenta) return { error: "No se pudo crear la cuenta." };
 
-  const { error } = await a.db.from("asesores").insert({ email, nombre, rol, telegram_chat_id: telegram });
+  const { data: nuevo, error } = await a.db
+    .from("asesores")
+    .insert({ email, nombre, rol, telegram_chat_id: telegram })
+    .select("id")
+    .single();
   if (error) {
     if (creado?.user) await a.db.auth.admin.deleteUser(creado.user.id);
     return { error: "No se pudo registrar en el equipo." };
   }
+  // La contraseña temporal nunca va a la auditoría: solo si se generó.
+  await registrarAuditoria(a.yo, {
+    accion: "miembro_crear",
+    objetoTipo: "miembro",
+    objetoId: nuevo?.id ?? email,
+    despues: { email, nombre, rol, telegram_chat_id: telegram, clave_temporal: !yaTeniaCuenta },
+  });
   return yaTeniaCuenta
     ? { ok: `${nombre} ya tenía cuenta: entra con su contraseña de siempre.` }
     : { ok: `${nombre} quedó en el equipo. Pásale esta contraseña temporal:`, clave };
@@ -192,8 +196,11 @@ export async function actualizarMiembro(yo: Miembro, form: Campos): Promise<Resu
     if (id === a.yo.id) return { error: "No puedes quitarte el rol de admin a ti mismo." };
     if (!(await quedariaAdmin(a.db, id))) return { error: "Debe quedar al menos un admin." };
   }
-  const { error } = await a.db.from("asesores").update({ nombre, rol, telegram_chat_id: telegram }).eq("id", id);
+  const { data: antes } = await a.db.from("asesores").select("nombre, rol, telegram_chat_id").eq("id", id).maybeSingle();
+  const despues = { nombre, rol, telegram_chat_id: telegram };
+  const { error } = await a.db.from("asesores").update(despues).eq("id", id);
   if (error) return { error: "No se pudo guardar." };
+  await registrarAuditoria(a.yo, { accion: "miembro_actualizar", objetoTipo: "miembro", objetoId: id, antes, despues });
   return { ok: "Guardado." };
 }
 
@@ -213,6 +220,13 @@ export async function alternarMiembro(yo: Miembro, form: Campos): Promise<Result
   }
   const { error } = await a.db.from("asesores").update({ [campo]: nuevo }).eq("id", id);
   if (error) return { error: "No se pudo guardar." };
+  await registrarAuditoria(a.yo, {
+    accion: "miembro_alternar",
+    objetoTipo: "miembro",
+    objetoId: id,
+    antes: { [campo]: m[campo] },
+    despues: { [campo]: nuevo },
+  });
   return { ok: "Guardado." };
 }
 
@@ -236,5 +250,12 @@ export async function nuevaClaveTemporal(yo: Miembro, form: Campos): Promise<Res
   const clave = claveTemporal();
   const { error } = await a.db.auth.admin.updateUserById(userId, { password: clave });
   if (error) return { error: "No se pudo cambiar la contraseña." };
+  // Solo que se generó: la contraseña no se guarda en ningún lado.
+  await registrarAuditoria(a.yo, {
+    accion: "miembro_clave_temporal",
+    objetoTipo: "miembro",
+    objetoId: id,
+    despues: { email: m.email, clave_temporal: true },
+  });
   return { ok: `Nueva contraseña temporal para ${m.nombre}:`, clave };
 }

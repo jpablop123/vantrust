@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchConTiempo } from "@/lib/externo";
 
 // Envío al grupo de asesores. Telegram corta en 4096 caracteres: los mensajes
 // largos (el resumen diario de renovaciones) se parten por líneas.
@@ -32,8 +33,10 @@ export async function enviarTelegram(
   }
   if (actual) partes.push(actual);
 
+  // Cada parte con su propio límite de tiempo: si una se cuelga, lanza y la
+  // cola reintenta el mensaje.
   for (const text of partes) {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const res = await fetchConTiempo("Telegram", `https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

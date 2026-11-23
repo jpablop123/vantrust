@@ -5,6 +5,7 @@ import { HORARIO_LABELS } from "@/lib/horarios";
 import { leadEmailHtml, confirmationEmailHtml, escapeHtml } from "@/lib/email-templates";
 import { getAsesor } from "@/lib/asesor";
 import { enviarTelegram } from "@/lib/telegram";
+import { conTiempo, fetchConTiempo } from "@/lib/externo";
 
 // Avisos de un lead que llegó por los formularios de la web: correo al equipo,
 // Telegram al grupo, Google Sheets, WhatsApp comercial y confirmación al
@@ -83,6 +84,19 @@ async function throwIfNotOk(res: Response, servicio: string) {
   throw new Error(`${servicio} respondió ${res.status}: ${detalle.slice(0, 300)}`);
 }
 
+type ResendCliente = NonNullable<ReturnType<typeof getResend>>;
+
+// El SDK de Resend no acepta timeout ni signal, y ante un error no lanza:
+// devuelve { error }. Aquí se pone el límite de tiempo y se lanza, para que la
+// cola registre la falla y reintente.
+// `clave`: la cola pasa el id del aviso. Si un envío se pasa del tiempo pero
+// Resend sí lo mandó, el reintento con la misma clave no sale dos veces
+// (Resend la recuerda 24 h).
+async function enviarResend(resend: ResendCliente, correo: Parameters<ResendCliente["emails"]["send"]>[0], clave?: string) {
+  const { error } = await conTiempo("Resend", resend.emails.send(correo, clave ? { idempotencyKey: clave } : undefined));
+  if (error) throw new Error(`Resend respondió con error: ${error.name}: ${error.message}`.slice(0, 300));
+}
+
 /**
  * Correos del equipo real (dominio de Vantrust). Incluye a quien no entra al
  * panel: hay asesores que solo reciben el aviso por correo (p. ej. Pedro y
@@ -102,7 +116,7 @@ async function correosEquipo(): Promise<string[]> {
   return (data ?? []).map((a) => a.email as string).filter(Boolean);
 }
 
-export async function sendEmail(data: LeadData, estado: Estado) {
+export async function sendEmail(data: LeadData, estado: Estado, clave?: string) {
   const resend = getResend();
   // Admite varios destinatarios separados por coma, para que más de un asesor
   // reciba el lead sin tener que tocar el código.
@@ -129,30 +143,30 @@ export async function sendEmail(data: LeadData, estado: Estado) {
   });
   const etiqueta = estado === "parcial" ? "Nuevo lead (parcial)" : "Lead completo";
 
-  await resend.emails.send({
+  await enviarResend(resend, {
     from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
     to: destinatarios,
     replyTo: data.email || undefined,
     subject: `${data.referencia ? `[${data.referencia}] ` : "[Web] "}${etiqueta} - ${tipoLabel} | ${data.nombre.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
     html: leadEmailHtml(data, tipoLabel, horarioLabel, fecha),
-  });
+  }, clave);
 }
 
-export async function sendConfirmationToCustomer(data: LeadData) {
+export async function sendConfirmationToCustomer(data: LeadData, clave?: string) {
   const resend = getResend();
   if (!resend || !data.email) return;
 
   const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || "seguro";
 
   const asesor = getAsesor();
-  await resend.emails.send({
+  await enviarResend(resend, {
     from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
     to: data.email,
     subject: asesor
       ? `${asesor.nombre.split(" ")[0]} de Vantrust recibió tu solicitud`
       : "¡Gracias por confiar en Vantrust! Recibimos tu solicitud",
     html: confirmationEmailHtml(data.nombre, tipoLabel, asesor),
-  });
+  }, clave);
 }
 
 export async function saveToGoogleSheets(data: LeadData) {
@@ -176,7 +190,7 @@ export async function saveToGoogleSheets(data: LeadData) {
         .join(" | ")
     : "";
 
-  const res = await fetch(url, {
+  const res = await fetchConTiempo("Google Sheets", url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -201,7 +215,7 @@ export async function sendWhatsAppNotification(data: LeadData) {
   const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro].filter(Boolean).join(" ");
   const message = `*Nuevo Lead Vantrust*${data.referencia ? ` · Ref. ${data.referencia}` : ""} (página web)\n\n*${data.nombre}*\nEmail: ${data.email || "N/A"}\nTel: ${data.telefono}\nCiudad: ${data.ciudad || "N/A"}\nSeguro: ${tipoLabel}${data.placa ? `\nPlaca: ${data.placa}` : ""}${vehiculo ? `\nVehículo: ${vehiculo}` : ""}${data.uso_diario ? `\nUso: ${data.uso_diario}` : ""}\nHorario: ${horarioLabel}\n${data.mensaje ? `Mensaje: ${data.mensaje}` : ""}${data.fuente ? `\nFuente: ${data.fuente}` : ""}`;
 
-  const res = await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, {
+  const res = await fetchConTiempo("WhatsApp", `https://graph.facebook.com/v18.0/${phoneId}/messages`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

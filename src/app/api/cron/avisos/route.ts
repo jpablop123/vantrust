@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cronAutorizado } from "@/lib/cron-auth";
 import { procesarAvisos } from "@/lib/avisos/cola";
 import { alertarAdmin } from "@/lib/alertas";
 
@@ -7,8 +8,7 @@ import { alertarAdmin } from "@/lib/alertas";
 // se revisa sola cada vez que alguien abre el panel. Protegido con CRON_SECRET.
 
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAutorizado(req)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   try {

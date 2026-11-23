@@ -38,12 +38,23 @@ function textoAutorizacion(nombre: string) {
 let corriendo: Promise<ResumenSync> | null = null;
 let ultima = 0;
 
+// Candado en Postgres (tomar_bloqueo): el webhook y el cron pueden caer en
+// copias distintas del servidor, y si sincronizan a la vez un cliente nuevo
+// puede quedar con dos leads. Vence solo a los 6 min (más que los 5 min que
+// Vercel deja vivir una función) por si el proceso muere sin soltarlo, y se
+// renueva mientras la sincronización sigue avanzando.
+const CANDADO = "whatsapp_sync";
+const CANDADO_SEG = 360;
+const RENOVAR_CADA_MS = 60_000;
+
 export interface ResumenSync {
   conversaciones: number;
   revisadas: number;
   mensajesNuevos: number;
   leadsCreados: number;
   contactados: number;
+  /** true si no corrió porque otra copia del servidor ya estaba sincronizando. */
+  enOtraCopia?: boolean;
 }
 
 /** Corre la sincronización. Si ya hay una en curso, espera esa; como mucho una cada `cadaMs`. */
@@ -53,18 +64,45 @@ export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
   if (corriendo) return corriendo;
   if (Date.now() - ultima < cadaMs) return Promise.resolve(vacio);
   ultima = Date.now();
-  corriendo = correr()
+  corriendo = conCandado(vacio)
     .catch(async (e) => {
       await alertarAdmin("WhatsApp: la sincronización con WATI falló", e);
       throw e;
     })
     .finally(() => {
-    corriendo = null;
-  });
+      corriendo = null;
+    });
   return corriendo;
 }
 
-async function correr(): Promise<ResumenSync> {
+/** true si el candado es nuestro. Si la base no responde a esto, se sigue (el freno en memoria queda). */
+async function tomarCandado(dueno: string): Promise<boolean> {
+  const { data, error } = await getSupabase()!.rpc("tomar_bloqueo", { p_nombre: CANDADO, p_segundos: CANDADO_SEG, p_dueno: dueno });
+  if (error || typeof data !== "boolean") {
+    console.error("WhatsApp sync: no se pudo consultar el candado:", error?.message ?? data);
+    return true;
+  }
+  return data;
+}
+
+async function conCandado(vacio: ResumenSync): Promise<ResumenSync> {
+  const dueno = crypto.randomUUID();
+  if (!(await tomarCandado(dueno))) return { ...vacio, enOtraCopia: true };
+  let renovado = Date.now();
+  const renovar = async () => {
+    if (Date.now() - renovado < RENOVAR_CADA_MS) return;
+    renovado = Date.now();
+    await tomarCandado(dueno);
+  };
+  try {
+    return await correr(renovar);
+  } finally {
+    const { error } = await getSupabase()!.rpc("soltar_bloqueo", { p_nombre: CANDADO, p_dueno: dueno });
+    if (error) console.error("WhatsApp sync: no se pudo soltar el candado (vence solo):", error.message);
+  }
+}
+
+async function correr(renovar: () => Promise<void>): Promise<ResumenSync> {
   const db = getSupabase()!;
   const r: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
   const conversaciones = await todasLasConversaciones();
@@ -82,6 +120,7 @@ async function correr(): Promise<ResumenSync> {
     const guardado = ultimoGuardado.get(conv.id);
     if (guardado && conv.actualizado && Date.parse(conv.actualizado) <= guardado + 1000) continue;
     r.revisadas++;
+    await renovar();
     try {
       await sincronizarConversacion(conv.id, conv.contactoId, conv.nombre, r, guardado);
     } catch (e) {
@@ -90,6 +129,24 @@ async function correr(): Promise<ResumenSync> {
     }
   }
   return r;
+}
+
+/**
+ * Segunda comprobación justo antes de crear un lead de WhatsApp: la conversación
+ * ya tiene lead o el teléfono ya tiene uno. Defensa extra además del candado.
+ */
+async function leadYaCreado(convId: string, norm: string): Promise<string | null> {
+  const db = getSupabase()!;
+  const { data: conv } = await db.from("whatsapp_conversaciones").select("lead_id").eq("id", convId).maybeSingle();
+  if (conv?.lead_id) return conv.lead_id as string;
+  const { data: lead } = await db
+    .from("leads")
+    .select("id")
+    .eq("telefono_norm", norm)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (lead?.id as string | undefined) ?? null;
 }
 
 async function sincronizarConversacion(convId: string, contactoId: string | null, nombre: string, r: ResumenSync, guardadoHasta?: number) {
@@ -158,6 +215,8 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
           r.contactados++;
         }
       }
+    } else if (primeroDelCliente && (leadId = await leadYaCreado(convId, norm))) {
+      // Otra sincronización lo creó mientras se leían los mensajes: se usa ese.
     } else if (primeroDelCliente) {
       const ramo = ramoDeTexto(primeroDelCliente.texto);
       const { data: nuevo, error } = await db

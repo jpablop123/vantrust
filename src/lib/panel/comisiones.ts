@@ -3,6 +3,7 @@ import { getSupabase } from "@/lib/supabase";
 import type { Miembro } from "@/lib/panel/sesion";
 import { RAMOS_CANONICOS } from "@/lib/panel/etiquetas";
 import { INSURERS } from "@/lib/site";
+import { registrarAuditoria } from "@/lib/panel/auditoria";
 
 // % de comisión de Vantrust por aseguradora, y opcionalmente por ramo dentro
 // de esa aseguradora. Los llena el admin con sus contratos reales: aquí no hay
@@ -56,27 +57,36 @@ export async function guardarPorcentaje(
   if (ramoTxt && !(RAMOS_CANONICOS as readonly string[]).includes(ramoTxt)) return { error: "Ramo no válido." };
   const ramo = ramoTxt || null;
 
-  // Borrar la fila que corresponde (general o del ramo).
-  const borrar = () => {
-    const q = db.from("comisiones").delete().eq("aseguradora", aseguradora);
-    return ramo ? q.eq("ramo", ramo) : q.is("ramo", null);
-  };
-
+  const objetoId = `${aseguradora}/${ramo ?? "general"}`;
   const txt = form.porcentaje.trim().replace(",", ".").replace("%", "");
-  if (!txt) {
-    const { error } = await borrar();
-    if (error) return { error: "No se pudo borrar." };
+  // Vacío = borrar.
+  let valor: number | null = null;
+  if (txt) {
+    const porcentaje = Number(txt);
+    if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) {
+      return { error: "Escribe un porcentaje entre 0 y 100." };
+    }
+    valor = Math.round(porcentaje * 100) / 100;
+  }
+
+  // Reemplazo atómico en la base (guardar_comision): o queda el % nuevo, o el de antes.
+  const { data: previo, error } = await db.rpc("guardar_comision", { p_aseguradora: aseguradora, p_ramo: ramo, p_porcentaje: valor });
+  if (error) {
+    console.error("guardar_comision:", error.message);
+    return { error: valor === null ? "No se pudo borrar." : "No se pudo guardar." };
+  }
+  const antes = previo === null || previo === undefined ? null : { aseguradora, ramo, porcentaje: Number(previo) };
+
+  if (valor === null) {
+    if (antes) await registrarAuditoria(yo, { accion: "comision_borrar", objetoTipo: "comision", objetoId, antes, despues: null });
     return { ok: "Borrado." };
   }
-  const porcentaje = Number(txt);
-  if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) {
-    return { error: "Escribe un porcentaje entre 0 y 100." };
-  }
-
-  // Reemplaza: el índice único usa coalesce(ramo, ''), que upsert no sabe usar.
-  const { error: errBorrar } = await borrar();
-  if (errBorrar) return { error: "No se pudo guardar." };
-  const { error } = await db.from("comisiones").insert({ aseguradora, ramo, porcentaje: Math.round(porcentaje * 100) / 100 });
-  if (error) return { error: "No se pudo guardar." };
+  await registrarAuditoria(yo, {
+    accion: "comision_guardar",
+    objetoTipo: "comision",
+    objetoId,
+    antes,
+    despues: { aseguradora, ramo, porcentaje: valor },
+  });
   return { ok: "Guardado." };
 }

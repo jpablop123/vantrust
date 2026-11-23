@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { fetchConTiempo } from "@/lib/externo";
 
 // Meta Conversions API: manda el Lead desde el servidor. iOS y los
 // bloqueadores se comen buena parte de los eventos del Pixel; este envío los
@@ -76,7 +77,8 @@ export async function sendCapiLead(lead: CapiLead) {
       : {}),
   };
 
-  const res = await fetch(
+  const res = await fetchConTiempo(
+    "Meta CAPI",
     `https://graph.facebook.com/${API_VERSION}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(token)}`,
     {
       method: "POST",

@@ -43,14 +43,15 @@ interface Tareas {
 export type TipoAviso = keyof Tareas;
 export type Aviso = { [K in TipoAviso]: { tipo: K; leadId?: string | null; datos: Tareas[K] } }[TipoAviso];
 
-type Manejador<K extends TipoAviso> = (datos: Tareas[K], leadId: string | null) => Promise<unknown>;
+/** `avisoId`: id de la fila en la cola (null si se envía sin cola). Sirve de clave anti-duplicados. */
+type Manejador<K extends TipoAviso> = (datos: Tareas[K], leadId: string | null, avisoId: string | null) => Promise<unknown>;
 
 const MANEJADORES: { [K in TipoAviso]: Manejador<K> } = {
-  lead_correo: (d) => sendEmail(d.data, d.estado),
+  lead_correo: (d, _, id) => sendEmail(d.data, d.estado, id ? `aviso-${id}` : undefined),
   lead_telegram: (d) => sendTelegramNotification(d.data, d.estado),
   lead_sheets: (d) => saveToGoogleSheets(d.data),
   lead_whatsapp_comercial: (d) => sendWhatsAppNotification(d.data),
-  lead_confirmacion: (d) => sendConfirmationToCustomer(d.data),
+  lead_confirmacion: (d, _, id) => sendConfirmationToCustomer(d.data, id ? `aviso-${id}` : undefined),
   meta_capi: (d) => sendCapiLead(d.lead),
   asignar: async (_, leadId) => {
     if (!leadId) return;
@@ -70,10 +71,10 @@ const MANEJADORES: { [K in TipoAviso]: Manejador<K> } = {
 
 const MAX_INTENTOS = 6;
 
-function ejecutar(a: { tipo: string; lead_id?: string | null; leadId?: string | null; datos: unknown }) {
+function ejecutar(a: { id?: string; tipo: string; lead_id?: string | null; leadId?: string | null; datos: unknown }) {
   const fn = MANEJADORES[a.tipo as TipoAviso] as Manejador<TipoAviso> | undefined;
   if (!fn) return Promise.reject(new Error(`Aviso desconocido: ${a.tipo}`));
-  return fn(a.datos as never, a.leadId ?? a.lead_id ?? null);
+  return fn(a.datos as never, a.leadId ?? a.lead_id ?? null, a.id ?? null);
 }
 
 /** Guarda los avisos en la cola. Devuelve sus ids, o null si no hay base de datos o falló. */

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cronAutorizado } from "@/lib/cron-auth";
 import { revisarSinAtender } from "@/lib/panel/sin-atender";
 import { alertarAdmin } from "@/lib/alertas";
 
@@ -7,8 +8,7 @@ import { alertarAdmin } from "@/lib/alertas";
 // Protegido con CRON_SECRET, igual que el cron de renovaciones.
 
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAutorizado(req)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   // Solo fuera de producción: simular otra hora para probar el reloj laboral.

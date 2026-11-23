@@ -16,19 +16,9 @@ import { completeLead, insertLead } from "@/lib/leads/guardar";
 //           detalle. Se identifica por el id que devolvió el POST.
 // Un cliente puede mandar estado "completo" en el POST si ya tiene todo.
 
-// Anti-spam: track recent submissions by phone number
-const recentSubmissions = new Map<string, number>();
-const RATE_LIMIT_MS = 10 * 60 * 1000; // 10 minutes
-
-// Clean up old entries periodically to prevent memory leak
-function cleanupOldEntries() {
-  const now = Date.now();
-  for (const [key, timestamp] of recentSubmissions) {
-    if (now - timestamp > RATE_LIMIT_MS) {
-      recentSubmissions.delete(key);
-    }
-  }
-}
+// Anti-spam: el mismo celular solo puede enviar una vez cada 10 minutos.
+// El conteo es compartido entre las copias del servidor (src/lib/limite.ts).
+const MISMO_CELULAR_MS = 10 * 60 * 1000;
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -103,7 +93,7 @@ export async function POST(req: NextRequest) {
 
     // Freno a bots: máximo 8 envíos por IP cada 10 minutos (una oficina con la
     // misma IP puede mandar varios; un script que dispara cientos, no).
-    if (!dentroDelLimite(`leads:${ipDe(req.headers)}`, 8, 10 * 60_000)) {
+    if (!(await dentroDelLimite(`leads:${ipDe(req.headers)}`, 8, 10 * 60_000))) {
       return NextResponse.json({ error: "Demasiadas solicitudes seguidas. Intenta en unos minutos o escríbenos por WhatsApp." }, { status: 429 });
     }
 
@@ -140,16 +130,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Anti-spam check
-    cleanupOldEntries();
-    const lastSubmission = recentSubmissions.get(data.telefono);
-    if (lastSubmission && Date.now() - lastSubmission < RATE_LIMIT_MS) {
+    // Anti-spam: mismo celular, una vez cada 10 minutos.
+    if (!(await dentroDelLimite(`tel:${data.telefono}`, 1, MISMO_CELULAR_MS))) {
       return NextResponse.json(
         { error: "Ya tenemos tu solicitud, te contactamos pronto" },
         { status: 429 }
       );
     }
-    recentSubmissions.set(data.telefono, Date.now());
 
     // El id se genera aquí y no en la BD: así el paso 2 funciona aunque
     // Supabase no esté configurado (solo se pierde la actualización en BD).
@@ -162,7 +149,14 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       // El lead igual sale por Telegram y correo, pero no quedó en el panel.
       console.error("Supabase failed:", e);
-      after(() => alertarAdmin("Un lead de la web NO se guardó en el panel", `${e instanceof Error ? e.message : e} · ${data.nombre} · ${data.telefono}`));
+      // Sin datos personales en la alerta: ya salieron en el aviso del grupo y el correo.
+      const hora = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "short", timeStyle: "short" });
+      after(() =>
+        alertarAdmin(
+          "Un lead de la web NO se guardó en el panel",
+          `${e instanceof Error ? e.message : e} · ${hora} · ${data.tipoSeguro} · fuente: ${data.fuente || "sin fuente"}. Los datos del cliente salieron en el aviso del grupo y en el correo de esa hora.`
+        )
+      );
     }
 
     // Datos de la petición para Conversions API (no se guardan en la BD).

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cronAutorizado } from "@/lib/cron-auth";
 import { getSupabase } from "@/lib/supabase";
 import { enviarTelegram, telegramConfigurado } from "@/lib/telegram";
 import { escapeHtml } from "@/lib/email-templates";
@@ -14,8 +15,7 @@ import { procesarCartera } from "@/lib/panel/cartera";
 //  3. Resumen de renovaciones al grupo de Telegram, si está configurado.
 
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAutorizado(req)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   if (!getSupabase()) {

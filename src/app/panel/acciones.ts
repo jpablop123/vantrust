@@ -8,6 +8,13 @@ export type EstadoForm = { error?: string; ok?: string } | undefined;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Para el log: alcanza para reconocer la cuenta sin dejar el correo completo
+// (dato personal) en los registros del servidor. ju***@dominio.com
+function enmascararCorreo(email: string): string {
+  const [usuario, dominio] = email.split("@");
+  return `${usuario.slice(0, 2)}***@${dominio ?? ""}`;
+}
+
 async function origenYCliente() {
   const h = await headers();
   const host = h.get("x-forwarded-host") || h.get("host");
@@ -34,7 +41,7 @@ export async function iniciarSesion(_: EstadoForm, form: FormData): Promise<Esta
   if (error) {
     await registrarAcceso("login_fallido", email, { ip, userAgent });
     // El motivo va al log del servidor (nunca la contraseña) para diagnosticar.
-    console.warn("panel login fallido:", { email, codigo: error.code, estado: error.status });
+    console.warn("panel login fallido:", { email: enmascararCorreo(email), codigo: error.code, estado: error.status });
     // Supabase solo responde "no confirmado" si la contraseña era correcta,
     // así que este mensaje no le revela nada a quien no la sabe.
     if (error.code === "email_not_confirmed")

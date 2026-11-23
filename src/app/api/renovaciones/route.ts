@@ -15,8 +15,8 @@ import {
 // menos de 30 días se avisa de una vez como urgente, entra al panel como lead
 // (con el mismo código JP) y no espera al cron.
 
-const recientes = new Map<string, number>();
-const RATE_LIMIT_MS = 10 * 60 * 1000;
+// Mismo celular, una vez cada 10 minutos (conteo compartido: src/lib/limite.ts).
+const MISMO_CELULAR_MS = 10 * 60 * 1000;
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
   }
 
-  if (!dentroDelLimite(`renovaciones:${ipDe(req.headers)}`, 6, 10 * 60_000)) {
+  if (!(await dentroDelLimite(`renovaciones:${ipDe(req.headers)}`, 6, 10 * 60_000))) {
     return NextResponse.json({ error: "Demasiadas solicitudes seguidas. Intenta en unos minutos." }, { status: 429 });
   }
 
@@ -74,15 +74,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const ahora = Date.now();
-  for (const [k, t] of recientes) if (ahora - t > RATE_LIMIT_MS) recientes.delete(k);
-  if (recientes.has(telefono)) {
+  if (!(await dentroDelLimite(`tel_renovacion:${telefono}`, 1, MISMO_CELULAR_MS))) {
     return NextResponse.json(
       { error: "Ya registramos tu renovación, te avisamos antes del vencimiento" },
       { status: 429 }
     );
   }
-  recientes.set(telefono, ahora);
 
   const a = (raw.atribucion && typeof raw.atribucion === "object"
     ? raw.atribucion

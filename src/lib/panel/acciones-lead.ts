@@ -173,33 +173,33 @@ export async function aplicarAccion(miembro: Miembro, form: EntradaAccion): Prom
     if (!lead.primer_contacto_at) cambios.primer_contacto_at = ahora;
   }
 
-  if (Object.keys(cambios).length) {
-    const { error } = await db.from("leads").update(cambios).eq("id", lead.id);
-    if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
+  // Lead, renovación (si se ganó) y evento: todo o nada, en una transacción
+  // de Postgres. Si falla, no queda una venta sin renovación agendada.
+  const { error } = await db.rpc("guardar_accion_lead", {
+    p_lead: lead.id,
+    p_etapa_antes: lead.etapa,
+    p_cambios: cambios,
+    p_evento: evento ? { tipo: evento.tipo, asesor_id: miembro.id, nota: nota || null, detalle: evento.detalle ?? {} } : null,
+    // El cron avisa 30 días antes del vencimiento y le crea el lead al mismo asesor.
+    p_renovacion: renovacion
+      ? {
+          origen: "venta",
+          asesor_id: lead.asignado_a ?? miembro.id,
+          nombre: lead.nombre,
+          telefono: lead.telefono,
+          ramo: lead.tipo_seguro,
+          aseguradora_actual: renovacion.aseguradora,
+          placa: lead.placa,
+          fecha_vencimiento: renovacion.vence,
+          autorizacion_datos: lead.autorizacion_datos,
+          autorizacion_at: lead.autorizacion_at,
+        }
+      : null,
+  });
+  if (error) {
+    console.error("Guardar acción del lead:", error.message);
+    return { error: "No se pudo guardar. Intenta de nuevo." };
   }
-  if (renovacion) {
-    // La venta queda agendada como renovación: el cron avisa 30 días antes y
-    // le crea el lead al mismo asesor. Si falla, la venta igual quedó guardada.
-    const { error } = await db.from("renovaciones").upsert(
-      {
-        lead_id: lead.id,
-        origen: "venta",
-        asesor_id: lead.asignado_a ?? miembro.id,
-        nombre: lead.nombre,
-        telefono: lead.telefono,
-        ramo: lead.tipo_seguro,
-        aseguradora_actual: renovacion.aseguradora,
-        placa: lead.placa,
-        fecha_vencimiento: renovacion.vence,
-        avisado_at: null,
-        autorizacion_datos: lead.autorizacion_datos,
-        autorizacion_at: lead.autorizacion_at,
-      },
-      { onConflict: "lead_id" }
-    );
-    if (error) console.error("Agendar renovación:", error.message);
-  }
-  if (evento) await registrarEvento({ leadId: lead.id, asesorId: miembro.id, tipo: evento.tipo, nota: nota || null, detalle: evento.detalle });
   return {
     ok: "Guardado",
     seguimiento: "proximo_seguimiento" in cambios ? (cambios.proximo_seguimiento as string | null) : undefined,
