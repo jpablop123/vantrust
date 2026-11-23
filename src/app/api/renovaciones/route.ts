@@ -1,9 +1,7 @@
-import { NextRequest, NextResponse, after } from "next/server";
-import { getSupabase } from "@/lib/supabase";
-import { enviarTelegram } from "@/lib/telegram";
-import { sendCapiLead } from "@/lib/meta-capi";
+import { NextRequest, NextResponse } from "next/server";
 import { escapeHtml } from "@/lib/email-templates";
-import { asignarYAvisar } from "@/lib/panel/asignacion";
+import { avisar, type Aviso } from "@/lib/avisos/cola";
+import { guardarRenovacion } from "@/lib/leads/renovacion";
 import { dentroDelLimite, ipDe } from "@/lib/limite";
 import { celularValido, normalizarCelular, normalizarPlaca, placaValida } from "@/lib/validacion";
 import {
@@ -93,54 +91,9 @@ export async function POST(req: NextRequest) {
   const urgente = dias <= DIAS_AVISO;
   const eventId = str(raw.event_id, 100);
 
-  const db = getSupabase();
-  let referencia = "";
-  if (db) {
-    const { data: fila, error } = await db.from("renovaciones").insert({
-      nombre,
-      telefono,
-      ramo,
-      aseguradora_actual: aseguradora || null,
-      placa: placa || null,
-      fecha_vencimiento: fecha,
-      // Si ya está dentro de la ventana se avisa ahora y el cron no la repite.
-      avisado_at: urgente ? new Date().toISOString() : null,
-      ...atribucion,
-      autorizacion_datos: true,
-      autorizacion_at: new Date().toISOString(),
-      event_id: eventId || null,
-    }).select("referencia").single();
-    if (error) console.error("Supabase renovaciones failed:", error.message);
-    referencia = (fila?.referencia as string) || "";
-
-    // Urgente: al panel de una vez, asignado por turnos como cualquier lead.
-    if (urgente && !error) {
-      const detalles: Record<string, string> = { Vence: fecha };
-      if (aseguradora) detalles["Aseguradora actual"] = aseguradora;
-      const { data: lead, error: e } = await db
-        .from("leads")
-        .insert({
-          estado: "completo",
-          nombre,
-          telefono,
-          tipo_seguro: ramo,
-          placa: placa || null,
-          mensaje: `Su póliza${aseguradora ? ` con ${aseguradora}` : ""} vence en ${dias} día${dias === 1 ? "" : "s"} y quiere comparar antes de renovar.`,
-          detalles,
-          fuente: "renovacion_formulario",
-          ...atribucion,
-          autorizacion_datos: true,
-          autorizacion_at: new Date().toISOString(),
-          event_id: eventId || null,
-          // El mismo código de la renovación: el asesor ve uno solo.
-          ...(referencia ? { referencia } : {}),
-        })
-        .select("id")
-        .single();
-      if (e || !lead) console.error("Lead de renovación urgente:", e?.message);
-      else after(() => asignarYAvisar(lead.id).catch((err) => console.error("Asignar renovación:", err)));
-    }
-  }
+  const { referencia, leadUrgenteId } = await guardarRenovacion({
+    nombre, telefono, ramo, aseguradora, placa, fecha, dias, urgente, atribucion, eventId,
+  });
 
   const fechaLabel = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-CO", {
     dateStyle: "long",
@@ -167,27 +120,29 @@ export async function POST(req: NextRequest) {
   const userAgent = req.headers.get("user-agent") || undefined;
   const url = req.headers.get("referer") || undefined;
 
-  after(async () => {
-    const r = await Promise.allSettled([
-      enviarTelegram(lineas.join("\n")),
-      sendCapiLead({
-        eventId,
-        telefono,
-        nombre,
-        tipoSeguro: `renovacion_${ramo}`,
-        fbp: str(raw.fbp, 200) || undefined,
-        fbc: str(raw.fbc, 300) || undefined,
-        fbclid: (atribucion.fbclid as string) || undefined,
-        ip,
-        userAgent,
-        url,
-      }),
-    ]);
-    r.forEach((x, i) => {
-      if (x.status === "rejected")
-        console.error(`${["Telegram", "Meta CAPI"][i]} failed:`, x.reason);
-    });
-  });
+  await avisar([
+    { tipo: "telegram", leadId: leadUrgenteId, datos: { html: lineas.join("\n") } },
+    {
+      tipo: "meta_capi",
+      leadId: leadUrgenteId,
+      datos: {
+        lead: {
+          eventId,
+          telefono,
+          nombre,
+          tipoSeguro: `renovacion_${ramo}`,
+          fbp: str(raw.fbp, 200) || undefined,
+          fbc: str(raw.fbc, 300) || undefined,
+          fbclid: (atribucion.fbclid as string) || undefined,
+          ip,
+          userAgent,
+          url,
+        },
+      },
+    },
+    // Urgente: al panel de una vez, asignado como cualquier lead.
+    ...(leadUrgenteId ? [{ tipo: "asignar", leadId: leadUrgenteId, datos: {} } as Aviso] : []),
+  ]);
 
   return NextResponse.json({ success: true, urgente, referencia });
 }

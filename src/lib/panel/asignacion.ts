@@ -6,17 +6,25 @@ import { etiquetaRamo } from "@/lib/panel/etiquetas";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Asigna el lead por turnos (función asignar_lead en la BD) y avisa por
- * Telegram al asesor que lo recibe, si tiene su chat configurado. Sin BD no
- * hace nada: el lead igual llegó al grupo por Telegram y correo.
+ * Reparte el lead (función asignar_lead en la BD: mismo cliente → mismo
+ * asesor; si no, el que menos lleva hoy). Devuelve el asesor, o null si no hay
+ * nadie activo o no hay BD. Es idempotente: si ya tenía asesor, lo devuelve.
  */
-export async function asignarYAvisar(leadId: string) {
+export async function asignarLead(leadId: string): Promise<string | null> {
   const db = getSupabase();
-  if (!db) return;
+  if (!db) return null;
   const { data: asesorId, error } = await db.rpc("asignar_lead", { p_lead: leadId });
   if (error) throw new Error(`asignar_lead: ${error.message}`);
-  if (!asesorId) return; // no hay asesores activos: queda sin asignar
-  await avisarAsesor(leadId, asesorId as string);
+  return (asesorId as string | null) ?? null;
+}
+
+/**
+ * Asigna y avisa en el mismo paso, sin cola. Lo usan los procesos automáticos
+ * (crons), que ya corren fuera de una petición del cliente.
+ */
+export async function asignarYAvisar(leadId: string) {
+  const asesorId = await asignarLead(leadId);
+  if (asesorId) await avisarAsesor(leadId, asesorId);
 }
 
 /** Telegram privado al asesor: "te asignaron un lead". Si no tiene chat, nada. */

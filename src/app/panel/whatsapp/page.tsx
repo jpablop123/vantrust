@@ -2,7 +2,7 @@ import Link from "next/link";
 import { after } from "next/server";
 import { ArrowLeft, CheckCheck, Check, Clock3, Lock, MessageCircle, Search, TriangleAlert } from "lucide-react";
 import { exigirMiembro } from "@/lib/panel/sesion";
-import { getSupabase } from "@/lib/supabase";
+import { conversacionesBandeja, mensajesDeChat, type Conversacion } from "@/lib/panel/whatsapp-bandeja";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { watiConfigurado } from "@/lib/wati";
 import { sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
@@ -19,35 +19,6 @@ export const dynamic = "force-dynamic";
 
 const ZONA = "America/Bogota";
 const VENTANA_MS = 24 * 3600e3;
-
-interface Conversacion {
-  id: string;
-  telefono_norm: string | null;
-  nombre: string | null;
-  ultimo_texto: string | null;
-  ultimo_enviado: boolean | null;
-  ultimo_at: string | null;
-  esperando_desde: string | null;
-  respondida: boolean;
-  lead: {
-    id: string;
-    referencia: string;
-    tipo_seguro: string;
-    asignado_a: string | null;
-    primer_contacto_at: string | null;
-    asesor: { nombre: string } | null;
-  } | null;
-}
-
-interface Mensaje {
-  id: string;
-  enviado: boolean;
-  texto: string | null;
-  tipo: string | null;
-  operador: string | null;
-  estado: string | null;
-  fecha: string;
-}
 
 const hora = (iso: string) =>
   new Intl.DateTimeFormat("es-CO", { timeZone: ZONA, hour: "numeric", minute: "2-digit" }).format(new Date(iso)).replace(/\s/g, " ");
@@ -130,18 +101,7 @@ export default async function WhatsAppPage({
   // Trae lo nuevo de WATI después de responder: la página no espera a WATI.
   after(() => sincronizarWhatsApp().catch((e) => console.error("WhatsApp sync:", e)));
 
-  const db = getSupabase();
-  let conversaciones: Conversacion[] = [];
-  if (db) {
-    const { data } = await db
-      .from("whatsapp_conversaciones")
-      .select(
-        "id, telefono_norm, nombre, ultimo_texto, ultimo_enviado, ultimo_at, esperando_desde, respondida, lead:leads(id, referencia, tipo_seguro, asignado_a, primer_contacto_at, asesor:asesores!leads_asignado_a_fkey(nombre))"
-      )
-      .order("ultimo_at", { ascending: false })
-      .limit(500);
-    conversaciones = (data ?? []) as unknown as Conversacion[];
-  }
+  const conversaciones = await conversacionesBandeja();
 
   const porContactar = conversaciones.filter((c) => !contactada(c));
   const contactadas = conversaciones.filter(contactada);
@@ -158,16 +118,7 @@ export default async function WhatsAppPage({
   }
 
   const chat = elegido ? conversaciones.find((c) => c.id === elegido) ?? null : null;
-  let mensajes: Mensaje[] = [];
-  if (chat && db) {
-    const { data } = await db
-      .from("whatsapp_mensajes")
-      .select("id, enviado, texto, tipo, operador, estado, fecha")
-      .eq("conversation_id", chat.id)
-      .order("fecha", { ascending: true })
-      .limit(300);
-    mensajes = (data ?? []) as Mensaje[];
-  }
+  const mensajes = chat ? await mensajesDeChat(chat.id) : [];
   const lead = chat?.lead ?? null;
   const ultimoDelCliente = [...mensajes].reverse().find((m) => !m.enviado);
   const ventanaAbierta = Boolean(ultimoDelCliente && dentroDeVentana(ultimoDelCliente.fecha));

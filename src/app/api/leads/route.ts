@@ -1,20 +1,14 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { getResend } from "@/lib/resend";
-import { getSupabase } from "@/lib/supabase";
-import { HORARIO_LABELS } from "@/lib/horarios";
-import {
-  leadEmailHtml,
-  confirmationEmailHtml,
-  escapeHtml,
-} from "@/lib/email-templates";
 import { normalizarCelular, celularValido, placaValida } from "@/lib/validacion";
 import { EMAIL_VALIDO, dentroDelLimite, ipDe } from "@/lib/limite";
-import { sendCapiLead } from "@/lib/meta-capi";
-import { getAsesor } from "@/lib/asesor";
-import { enviarTelegram } from "@/lib/telegram";
-import { asignarYAvisar } from "@/lib/panel/asignacion";
 import { alertarAdmin } from "@/lib/alertas";
+import { avisar, type Aviso } from "@/lib/avisos/cola";
+import type { Atribucion, Estado, LeadData } from "@/lib/avisos/lead-web";
+import { completeLead, insertLead } from "@/lib/leads/guardar";
 
+// Capa de entrada: valida y sanea. Guardar vive en src/lib/leads/guardar.ts y
+// los avisos salen por la cola (src/lib/avisos/cola.ts), que los reintenta.
+//
 // Flujo en dos pasos:
 //   POST  → paso 1 (nombre + WhatsApp + ramo). Crea el lead "parcial" y avisa
 //           al equipo de una vez: un lead a medias ya se puede llamar.
@@ -36,72 +30,8 @@ function cleanupOldEntries() {
   }
 }
 
-const INSURANCE_LABELS: Record<string, string> = {
-  vehiculo: "Seguro de Automóvil",
-  salud: "Seguro de Salud",
-  hogar: "Seguro de Hogar",
-  vivienda: "Seguro de Hogar",
-  vida: "Seguro de Vida",
-  accidentes: "Accidentes Personales",
-  exequial: "Seguro Exequial",
-  viajes: "Seguro de Viajes",
-  mascotas: "Seguro de Mascotas",
-  pyme: "Seguro Pyme",
-  cumplimiento: "Póliza de Cumplimiento",
-  rc: "Responsabilidad Civil",
-  transporte: "Transporte de Mercancías",
-  todo_riesgo: "Todo Riesgo Daños Materiales",
-  otro: "Otro / No está seguro",
-};
-
-// Ramos de empresa: los que más facturan, se marcan con 🔥 en Telegram.
-const RAMOS_PYME = new Set(["pyme", "cumplimiento", "rc", "transporte", "todo_riesgo"]);
-
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-type Estado = "parcial" | "completo";
-
-interface Atribucion {
-  utm_source?: string;
-  utm_medium?: string;
-  utm_campaign?: string;
-  utm_content?: string;
-  utm_term?: string;
-  gclid?: string;
-  fbclid?: string;
-  landing_page?: string;
-  referrer?: string;
-}
-
-interface LeadData {
-  nombre: string;
-  email: string;
-  telefono: string;
-  ciudad: string;
-  tipoSeguro: string;
-  horario: string;
-  placa: string;
-  mensaje: string;
-  marca_carro?: string;
-  modelo_carro?: string;
-  anno_carro?: string;
-  uso_diario?: string;
-  fuente?: string;
-  // Campos específicos por ramo (salud, hogar, vida, etc.) como pares clave-valor
-  detalles?: Record<string, string>;
-  atribucion?: Atribucion;
-  autorizacion?: boolean;
-  event_id?: string;
-  fbp?: string;
-  fbc?: string;
-  /** Código del lead que llegó por la web (JP1001…). Lo pone la base de datos. */
-  referencia?: string;
-}
-
-/** Línea que identifica el lead como propio de la página web. */
-const lineaReferencia = (ref?: string) =>
-  ref ? `🔖 Ref. <b>${ref}</b> · llegó por la página web` : "🔖 Llegó por la página web";
 
 // ── Saneado ───────────────────────────────────────────────────────────────
 
@@ -151,310 +81,6 @@ function sanitize(raw: Record<string, unknown>): LeadData {
     fbp: str(raw.fbp, 200),
     fbc: str(raw.fbc, 300),
   };
-}
-
-// fetch() solo rechaza ante fallos de red, no ante un 4xx/5xx. Sin esto un
-// token vencido de Telegram/Sheets haría que el lead se perdiera en silencio.
-async function throwIfNotOk(res: Response, servicio: string) {
-  if (res.ok) return;
-  const detalle = await res.text().catch(() => "");
-  throw new Error(`${servicio} respondió ${res.status}: ${detalle.slice(0, 300)}`);
-}
-
-// ── Base de datos ─────────────────────────────────────────────────────────
-
-/** Columnas del lead tal como van a la tabla public.leads. */
-function toRow(data: LeadData, estado: Estado) {
-  // Los datos del carro van dentro de detalles para no abrir una columna por
-  // cada campo de cada ramo.
-  const detalles = { ...data.detalles };
-  if (data.marca_carro) detalles["Marca"] = data.marca_carro;
-  if (data.modelo_carro) detalles["Modelo"] = data.modelo_carro;
-  if (data.anno_carro) detalles["Año"] = data.anno_carro;
-  if (data.uso_diario) detalles["Uso diario"] = data.uso_diario;
-  const at = data.atribucion || {};
-  return {
-    estado,
-    nombre: data.nombre,
-    telefono: data.telefono,
-    email: data.email || null,
-    ciudad: data.ciudad || null,
-    tipo_seguro: data.tipoSeguro,
-    placa: data.placa || null,
-    horario: data.horario || null,
-    mensaje: data.mensaje || null,
-    detalles,
-    fuente: data.fuente || null,
-    utm_source: at.utm_source || null,
-    utm_medium: at.utm_medium || null,
-    utm_campaign: at.utm_campaign || null,
-    utm_content: at.utm_content || null,
-    utm_term: at.utm_term || null,
-    gclid: at.gclid || null,
-    fbclid: at.fbclid || null,
-    landing_page: at.landing_page || null,
-    referrer: at.referrer || null,
-  };
-}
-
-/** Guarda el lead y devuelve su código de referencia (JP1001…), o "" sin BD. */
-async function insertLead(id: string, data: LeadData, estado: Estado): Promise<string> {
-  const db = getSupabase();
-  if (!db) return "";
-  const { data: fila, error } = await db
-    .from("leads")
-    .insert({
-      id,
-      ...toRow(data, estado),
-      autorizacion_datos: data.autorizacion === true,
-      autorizacion_at: data.autorizacion ? new Date().toISOString() : null,
-      event_id: data.event_id || null,
-    })
-    .select("referencia")
-    .single();
-  if (error) throw new Error(`Supabase insert: ${error.message}`);
-  return (fila?.referencia as string) || "";
-}
-
-/**
- * Pasa el lead a "completo". Devuelve false si no existe o ya estaba completo,
- * para que el PATCH no sirva para llenar Telegram de mensajes con ids al azar.
- * Sin BD no hay cómo verificarlo y se acepta (devuelve true).
- */
-async function completeLead(id: string, data: LeadData): Promise<{ existe: boolean; referencia: string }> {
-  const db = getSupabase();
-  if (!db) return { existe: true, referencia: "" };
-  const row = toRow(data, "completo");
-  // La atribución y el consentimiento quedan como se guardaron en el paso 1:
-  // solo se actualiza lo que el paso 2 puede cambiar.
-  const cambios = {
-    estado: row.estado,
-    nombre: row.nombre,
-    email: row.email,
-    ciudad: row.ciudad,
-    tipo_seguro: row.tipo_seguro,
-    placa: row.placa,
-    horario: row.horario,
-    mensaje: row.mensaje,
-    detalles: row.detalles,
-  };
-  const { data: filas, error } = await db
-    .from("leads")
-    .update(cambios)
-    .eq("id", id)
-    .eq("estado", "parcial")
-    .select("id, referencia");
-  if (error) throw new Error(`Supabase update: ${error.message}`);
-  return { existe: (filas?.length ?? 0) > 0, referencia: (filas?.[0]?.referencia as string) || "" };
-}
-
-// ── Notificaciones ────────────────────────────────────────────────────────
-
-/**
- * Correos del equipo real (dominio de Vantrust). Incluye a quien no entra al
- * panel: hay asesores que solo reciben el aviso por correo (p. ej. Pedro y
- * Martha). Para que alguien deje de recibirlo, se borra del equipo.
- */
-async function correosEquipo(): Promise<string[]> {
-  const db = getSupabase();
-  if (!db) return [];
-  const { data, error } = await db
-    .from("asesores")
-    .select("email")
-    .ilike("email", "%@vantrust.com.co");
-  if (error) {
-    console.error("Correos del equipo:", error.message);
-    return [];
-  }
-  return (data ?? []).map((a) => a.email as string).filter(Boolean);
-}
-
-async function sendEmail(data: LeadData, estado: Estado) {
-  const resend = getResend();
-  // Admite varios destinatarios separados por coma, para que más de un asesor
-  // reciba el lead sin tener que tocar el código.
-  const fijos = (process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co")
-    .split(",")
-    .map((e) => e.trim())
-    .filter(Boolean);
-  // Todo el equipo recibe el aviso por correo, atienda o no los leads (en la
-  // rotación solo están quienes los atienden).
-  const destinatarios = [...new Set([...fijos, ...(await correosEquipo())].map((e) => e.toLowerCase()))];
-
-  if (!resend) {
-    console.warn("Email not configured (missing RESEND_API_KEY), skipping");
-    return;
-  }
-
-  const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || data.tipoSeguro;
-  const horarioLabel =
-    HORARIO_LABELS[data.horario] || data.horario || "No especificado";
-  const fecha = new Date().toLocaleString("es-CO", {
-    timeZone: "America/Bogota",
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-  const etiqueta = estado === "parcial" ? "Nuevo lead (parcial)" : "Lead completo";
-
-  await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
-    to: destinatarios,
-    replyTo: data.email || undefined,
-    subject: `${data.referencia ? `[${data.referencia}] ` : "[Web] "}${etiqueta} - ${tipoLabel} | ${data.nombre.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
-    html: leadEmailHtml(data, tipoLabel, horarioLabel, fecha),
-  });
-}
-
-async function sendConfirmationToCustomer(data: LeadData) {
-  const resend = getResend();
-  if (!resend || !data.email) return;
-
-  const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || "seguro";
-
-  const asesor = getAsesor();
-  await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "Vantrust <onboarding@resend.dev>",
-    to: data.email,
-    subject: asesor
-      ? `${asesor.nombre.split(" ")[0]} de Vantrust recibió tu solicitud`
-      : "¡Gracias por confiar en Vantrust! Recibimos tu solicitud",
-    html: confirmationEmailHtml(data.nombre, tipoLabel, asesor),
-  });
-}
-
-async function saveToGoogleSheets(data: LeadData) {
-  const sheetId = process.env.GOOGLE_SHEET_ID;
-  const apiKey = process.env.GOOGLE_SHEETS_API_KEY;
-
-  if (!sheetId || !apiKey) {
-    console.warn("Google Sheets not configured, skipping");
-    return;
-  }
-
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/Leads!A:O:append?valueInputOption=USER_ENTERED&key=${apiKey}`;
-
-  const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || data.tipoSeguro;
-  const horarioLabel = HORARIO_LABELS[data.horario] || data.horario || "";
-  const fecha = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" });
-  const detallesStr = data.detalles
-    ? Object.entries(data.detalles)
-        .filter(([, v]) => v && String(v).trim())
-        .map(([k, v]) => `${k}: ${v}`)
-        .join(" | ")
-    : "";
-
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      values: [[fecha, data.nombre, data.email, data.telefono, data.ciudad, tipoLabel, data.placa, horarioLabel, data.mensaje, data.marca_carro || "", data.modelo_carro || "", data.anno_carro || "", data.uso_diario || "", data.fuente || "", detallesStr]],
-    }),
-  });
-  await throwIfNotOk(res, "Google Sheets");
-}
-
-async function sendWhatsAppNotification(data: LeadData) {
-  const phoneId = process.env.WHATSAPP_PHONE_ID;
-  const token = process.env.WHATSAPP_TOKEN;
-  const commercialPhone = process.env.WHATSAPP_COMMERCIAL_PHONE;
-
-  if (!phoneId || !token || !commercialPhone) {
-    console.warn("WhatsApp not configured, skipping");
-    return;
-  }
-
-  const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || data.tipoSeguro;
-  const horarioLabel = HORARIO_LABELS[data.horario] || "No especificado";
-  const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro].filter(Boolean).join(" ");
-  const message = `*Nuevo Lead Vantrust*${data.referencia ? ` · Ref. ${data.referencia}` : ""} (página web)\n\n*${data.nombre}*\nEmail: ${data.email || "N/A"}\nTel: ${data.telefono}\nCiudad: ${data.ciudad || "N/A"}\nSeguro: ${tipoLabel}${data.placa ? `\nPlaca: ${data.placa}` : ""}${vehiculo ? `\nVehículo: ${vehiculo}` : ""}${data.uso_diario ? `\nUso: ${data.uso_diario}` : ""}\nHorario: ${horarioLabel}\n${data.mensaje ? `Mensaje: ${data.mensaje}` : ""}${data.fuente ? `\nFuente: ${data.fuente}` : ""}`;
-
-  const res = await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      messaging_product: "whatsapp",
-      to: commercialPhone,
-      type: "text",
-      text: { body: message },
-    }),
-  });
-  await throwIfNotOk(res, "WhatsApp");
-}
-
-/** Líneas de campaña para Telegram; vacío si el lead llegó sin UTM. */
-function atribucionLines(at: Atribucion = {}): string[] {
-  const canal = [at.utm_source, at.utm_medium].filter(Boolean).join(" / ");
-  const lines = [
-    canal ? `📣 Canal: ${escapeHtml(canal)}` : "",
-    at.utm_campaign ? `🎯 Campaña: ${escapeHtml(at.utm_campaign)}` : "",
-    at.utm_content ? `🧩 Anuncio: ${escapeHtml(at.utm_content)}` : "",
-    at.utm_term ? `🔎 Término: ${escapeHtml(at.utm_term)}` : "",
-    at.gclid ? "🟦 Clic de Google Ads (gclid)" : "",
-    at.fbclid ? "🟪 Clic de Meta Ads (fbclid)" : "",
-    at.landing_page ? `🛬 Entró por: ${escapeHtml(at.landing_page)}` : "",
-  ].filter(Boolean);
-  return lines.length ? lines : ["📣 Sin campaña (orgánico o directo)"];
-}
-
-async function sendTelegramNotification(data: LeadData, estado: Estado) {
-  const tipoLabel = INSURANCE_LABELS[data.tipoSeguro] || data.tipoSeguro;
-  const horarioLabel = HORARIO_LABELS[data.horario] || data.horario || "No especificado";
-  const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro]
-    .filter(Boolean)
-    .join(" ");
-
-  const detalleLines = data.detalles
-    ? Object.entries(data.detalles)
-        .filter(([, v]) => v && String(v).trim())
-        .map(([k, v]) => `• ${escapeHtml(k)}: ${escapeHtml(String(v))}`)
-        .join("\n")
-    : "";
-
-  const prioridad = RAMOS_PYME.has(data.tipoSeguro) ? "🔥 " : "";
-  const header =
-    estado === "parcial"
-      ? `🟡 ${prioridad}<b>Lead parcial</b> · solo dejó contacto, llámalo ya`
-      : `🟢 ${prioridad}<b>Lead completo</b>`;
-
-  const lines = [
-    // El filter() va solo sobre las líneas opcionales: aplicarlo al arreglo
-    // completo se comía los separadores en blanco, que también son falsy.
-    header,
-    lineaReferencia(data.referencia),
-    "",
-    ...[
-      `👤 <b>${escapeHtml(data.nombre)}</b>`,
-      `📱 ${escapeHtml(data.telefono)} · <a href="https://wa.me/57${escapeHtml(data.telefono)}">WhatsApp</a>`,
-      data.email ? `📧 ${escapeHtml(data.email)}` : "",
-      data.ciudad ? `📍 ${escapeHtml(data.ciudad)}` : "",
-      `🛡️ ${escapeHtml(tipoLabel)}`,
-      data.placa ? `🚗 Placa: ${escapeHtml(data.placa)}` : "",
-      vehiculo ? `🚙 Vehículo: ${escapeHtml(vehiculo)}` : "",
-      data.uso_diario ? `📊 Uso: ${escapeHtml(data.uso_diario)}` : "",
-    ].filter(Boolean),
-    ...(detalleLines ? ["", detalleLines] : []),
-    "",
-    ...[
-      data.horario ? `🕒 Horario: ${escapeHtml(horarioLabel)}` : "",
-      data.mensaje ? `💬 ${escapeHtml(data.mensaje)}` : "",
-      data.fuente ? `🔗 Formulario: ${escapeHtml(data.fuente)}` : "",
-    ].filter(Boolean),
-    "",
-    ...atribucionLines(data.atribucion),
-  ];
-
-  await enviarTelegram(lines.join("\n"));
-}
-
-/** Corre las tareas, registra las que fallen y nunca lanza. */
-async function settle(tareas: [string, Promise<unknown>][]) {
-  const results = await Promise.allSettled(tareas.map(([, p]) => p));
-  results.forEach((r, i) => {
-    if (r.status === "rejected") console.error(`${tareas[i][0]} failed:`, r.reason);
-  });
 }
 
 // ── Handlers ──────────────────────────────────────────────────────────────
@@ -544,13 +170,15 @@ export async function POST(req: NextRequest) {
     const userAgent = req.headers.get("user-agent") || undefined;
     const url = req.headers.get("referer") || undefined;
 
-    // Avisos después de responder: la persona ve "listo" sin esperar a
-    // Telegram, Resend, Google ni Meta.
-    after(() =>
-      settle([
-        [
-          "Meta CAPI",
-          sendCapiLead({
+    // Los avisos quedan en la cola antes de responder y salen después: la
+    // persona ve "listo" sin esperar a Telegram, Resend, Google ni Meta, y si
+    // alguno falla se reintenta. Sin lead guardado no hay a quién asignar.
+    const guardado = Boolean(data.referencia);
+    const avisos: Aviso[] = [
+      {
+        tipo: "meta_capi",
+        datos: {
+          lead: {
             eventId: data.event_id || "",
             telefono: data.telefono,
             email: data.email,
@@ -563,17 +191,18 @@ export async function POST(req: NextRequest) {
             ip,
             userAgent,
             url,
-          }),
-        ],
-        ["Email", sendEmail(data, estado)],
-        ["Google Sheets", saveToGoogleSheets(data)],
-        ["WhatsApp", sendWhatsAppNotification(data)],
-        ["Telegram", sendTelegramNotification(data, estado)],
-        ["Confirmación cliente", sendConfirmationToCustomer(data)],
-        // Panel: reparte el lead por turnos y avisa al asesor.
-        ["Asignación", asignarYAvisar(id)],
-      ])
-    );
+          },
+        },
+      },
+      { tipo: "lead_correo", datos: { data, estado } },
+      { tipo: "lead_sheets", datos: { data } },
+      { tipo: "lead_whatsapp_comercial", datos: { data } },
+      { tipo: "lead_telegram", datos: { data, estado } },
+      { tipo: "lead_confirmacion", datos: { data } },
+      // Panel: reparte el lead y avisa al asesor.
+      ...(guardado ? [{ tipo: "asignar", datos: {} } as Aviso] : []),
+    ];
+    await avisar(avisos.map((av) => ({ ...av, leadId: guardado ? id : null }) as Aviso));
 
     return NextResponse.json({ success: true, id, referencia: data.referencia || "" });
   } catch (error) {
@@ -618,16 +247,13 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Lead no encontrado" }, { status: 404 });
     }
 
-    after(() =>
-      settle([
-        ["Email", sendEmail(data, "completo")],
-        ["Telegram", sendTelegramNotification(data, "completo")],
-        // Si el correo llegó recién en el paso 2, la confirmación sale ahora.
-        ...(raw.emailNuevo === true
-          ? [["Confirmación cliente", sendConfirmationToCustomer(data)] as [string, Promise<unknown>]]
-          : []),
-      ])
-    );
+    const leadId = data.referencia ? id : null;
+    await avisar([
+      { tipo: "lead_correo", leadId, datos: { data, estado: "completo" } },
+      { tipo: "lead_telegram", leadId, datos: { data, estado: "completo" } },
+      // Si el correo llegó recién en el paso 2, la confirmación sale ahora.
+      ...(raw.emailNuevo === true ? [{ tipo: "lead_confirmacion", leadId, datos: { data } } as Aviso] : []),
+    ]);
 
     return NextResponse.json({ success: true, id, referencia: data.referencia || "" });
   } catch (error) {

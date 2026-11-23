@@ -1,4 +1,5 @@
 import { exigirMiembro } from "@/lib/panel/sesion";
+import { reintentarPendientes } from "@/lib/avisos/cola";
 import { eventosDe, leadsDeCola, leerFiltros } from "@/lib/panel/leads";
 import BarraPanel from "@/components/panel/BarraPanel";
 import ColaCliente from "@/components/panel/ColaCliente";
@@ -16,6 +17,7 @@ export default async function PanelInicio({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const miembro = await exigirMiembro();
+  reintentarPendientes();
   const sp = await searchParams;
 
   if (miembro.rol === "admin") {

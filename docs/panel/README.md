@@ -152,3 +152,23 @@ $$);
 ### Webhook de WATI (al instante)
 
 En WATI → Webhooks, URL `https://vantrust.com.co/api/wati/webhook?clave=<WATI_WEBHOOK_SECRET>` con los eventos `message`, `newContactMessageReceived` y `sessionMessageSent_v2`. WATI no firma sus avisos: la clave en la URL es la protección, y el aviso solo dispara la sincronización (los datos se leen de la API de WATI, no del aviso).
+
+## Cola de avisos (reintentos)
+
+Todo aviso que sale de un lead (Telegram al grupo, correo al equipo, confirmación al cliente, Meta, Google Sheets, asignación y aviso al asesor) se guarda primero en la tabla `avisos_pendientes` y sale después de responder. Si un servicio falla, el aviso se reintenta a los 2, 4, 8, 16, 32 y 60 minutos. Al sexto fallo llega una alerta por Telegram al admin. Cuando un aviso sale bien, sus datos personales se borran de la cola, y los avisos hechos se eliminan a los 30 días.
+
+La cola se revisa sola cada vez que alguien abre el panel. Para que también se revise de noche, prográmala cada minuto igual que las anteriores:
+
+```sql
+select cron.schedule('vantrust-avisos', '* * * * *', $$
+  select net.http_get(
+    url := 'https://vantrust.com.co/api/cron/avisos',
+    headers := jsonb_build_object(
+      'Authorization',
+      'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'vantrust_cron_secret')
+    )
+  );
+$$);
+```
+
+Para ver avisos atascados: `select tipo, intentos, ultimo_error, proximo_at from avisos_pendientes where hecho_at is null order by created_at;`
