@@ -67,7 +67,7 @@ async function sendEmail(data: LeadData) {
   // Admite varios destinatarios separados por coma, para que más de un asesor
   // reciba el lead sin tener que tocar el código.
   const destinatarios = (
-    process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co"
+    process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co,dproyectos@vantrust.com.co"
   )
     .split(",")
     .map((e) => e.trim())
