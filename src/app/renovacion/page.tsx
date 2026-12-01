@@ -36,7 +36,7 @@ export default function RenovacionPage() {
     <>
       <Navbar />
 
-      <main className="relative bg-primary bg-grid overflow-hidden pt-28 sm:pt-32 pb-20">
+      <main className="relative bg-primary bg-grid overflow-clip pt-28 sm:pt-32 pb-20">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-light/70 to-[#001a33]" />
         <div className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-[130%] h-[80%] bg-[radial-gradient(ellipse_at_top,rgba(191,161,92,0.16),transparent_60%)]" />
         <ShieldMotif className="absolute -right-24 -top-10 w-[420px] h-[500px] opacity-[0.05] hidden md:block" />

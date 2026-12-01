@@ -19,11 +19,19 @@ export interface NuevaRenovacion {
   eventId: string;
 }
 
-export async function guardarRenovacion(r: NuevaRenovacion): Promise<{ referencia: string; leadUrgenteId: string | null }> {
+/**
+ * `error` viene lleno si la renovación (o su lead urgente) no quedó en la base:
+ * la ruta igual avisa por Telegram con los datos y alerta al admin, como hace
+ * /api/leads, para que nunca se pierda en silencio.
+ */
+export async function guardarRenovacion(
+  r: NuevaRenovacion
+): Promise<{ referencia: string; leadUrgenteId: string | null; error: string | null }> {
   const { nombre, telefono, ramo, aseguradora, placa, fecha, dias, urgente, atribucion, eventId } = r;
   const db = getSupabase();
   let referencia = "";
   let leadUrgenteId: string | null = null;
+  let falla: string | null = null;
   if (db) {
     const { data: fila, error } = await db.from("renovaciones").insert({
       nombre,
@@ -39,7 +47,10 @@ export async function guardarRenovacion(r: NuevaRenovacion): Promise<{ referenci
       autorizacion_at: new Date().toISOString(),
       event_id: eventId || null,
     }).select("referencia").single();
-    if (error) console.error("Supabase renovaciones failed:", error.message);
+    if (error) {
+      console.error("Supabase renovaciones failed:", error.message);
+      falla = `renovación: ${error.message}`;
+    }
     referencia = (fila?.referencia as string) || "";
 
     // Urgente: al panel de una vez, asignado por turnos como cualquier lead.
@@ -66,10 +77,12 @@ export async function guardarRenovacion(r: NuevaRenovacion): Promise<{ referenci
         })
         .select("id")
         .single();
-      if (e || !lead) console.error("Lead de renovación urgente:", e?.message);
-      else leadUrgenteId = lead.id as string;
+      if (e || !lead) {
+        console.error("Lead de renovación urgente:", e?.message);
+        falla = `lead urgente: ${e?.message ?? "sin fila"}`;
+      } else leadUrgenteId = lead.id as string;
     }
   }
 
-  return { referencia, leadUrgenteId };
+  return { referencia, leadUrgenteId, error: falla };
 }

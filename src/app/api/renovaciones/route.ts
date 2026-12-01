@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { alertarAdmin } from "@/lib/alertas";
 import { escapeHtml } from "@/lib/email-templates";
 import { avisar, type Aviso } from "@/lib/avisos/cola";
 import { guardarRenovacion } from "@/lib/leads/renovacion";
@@ -19,6 +20,14 @@ import {
 const MISMO_CELULAR_MS = 10 * 60 * 1000;
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** YYYY-MM-DD que existe en el calendario (Date.parse acepta "2027-02-30"). */
+function fechaReal(f: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f);
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
 
 const ATRIB = [
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
@@ -57,7 +66,7 @@ export async function POST(req: NextRequest) {
   if (ramo === "vehiculo" && !placaValida(placa)) {
     return NextResponse.json({ error: "Escribe la placa del vehículo (ej: ABC123)" }, { status: 400 });
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(fecha))) {
+  if (!fechaReal(fecha)) {
     return NextResponse.json({ error: "Fecha de vencimiento inválida" }, { status: 400 });
   }
   const dias = diasHasta(fecha);
@@ -88,9 +97,20 @@ export async function POST(req: NextRequest) {
   const urgente = dias <= DIAS_AVISO;
   const eventId = str(raw.event_id, 100);
 
-  const { referencia, leadUrgenteId } = await guardarRenovacion({
+  const { referencia, leadUrgenteId, error: fallaBd } = await guardarRenovacion({
     nombre, telefono, ramo, aseguradora, placa, fecha, dias, urgente, atribucion, eventId,
   });
+  if (fallaBd) {
+    // Los datos del cliente salen igual en el aviso de Telegram de abajo; la
+    // alerta no los repite (mismo criterio que /api/leads).
+    const hora = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "short", timeStyle: "short" });
+    after(() =>
+      alertarAdmin(
+        "Una renovación de la web NO se guardó en el panel",
+        `${fallaBd} · ${hora} · ${ramo}${urgente ? " · urgente" : ""}. Los datos del cliente salieron en el aviso del grupo de esa hora.`
+      )
+    );
+  }
 
   const fechaLabel = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-CO", {
     dateStyle: "long",

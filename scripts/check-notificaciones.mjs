@@ -246,7 +246,7 @@ if (!reKey) {
   }
 }
 info(`Remitente: ${reFrom || "(sin definir, usará onboarding@resend.dev)"}`);
-info(`Leads llegan a: ${comercial || "(sin definir, usará coordinador@vantrust.com.co)"}`);
+info(`Leads llegan a: ${comercial || "(sin definir, usará coordinador@vantrust.com.co y dproyectos@vantrust.com.co)"}`);
 
 // ── Google Sheets ─────────────────────────────────────────────────────────
 console.log("\n── Google Sheets (opcional) ──");

@@ -120,7 +120,7 @@ export async function sendEmail(data: LeadData, estado: Estado, clave?: string) 
   const resend = getResend();
   // Admite varios destinatarios separados por coma, para que más de un asesor
   // reciba el lead sin tener que tocar el código.
-  const fijos = (process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co")
+  const fijos = (process.env.COMMERCIAL_EMAIL || "coordinador@vantrust.com.co,dproyectos@vantrust.com.co")
     .split(",")
     .map((e) => e.trim())
     .filter(Boolean);
@@ -148,7 +148,7 @@ export async function sendEmail(data: LeadData, estado: Estado, clave?: string) 
     to: destinatarios,
     replyTo: data.email || undefined,
     subject: `${data.referencia ? `[${data.referencia}] ` : "[Web] "}${etiqueta} - ${tipoLabel} | ${data.nombre.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
-    html: leadEmailHtml(data, tipoLabel, horarioLabel, fecha),
+    html: leadEmailHtml(data, tipoLabel, horarioLabel, fecha, estado),
   }, clave);
 }
 

@@ -3,7 +3,7 @@ import { normalizarCelular, celularValido, placaValida } from "@/lib/validacion"
 import { EMAIL_VALIDO, dentroDelLimite, ipDe } from "@/lib/limite";
 import { alertarAdmin } from "@/lib/alertas";
 import { avisar, type Aviso } from "@/lib/avisos/cola";
-import type { Atribucion, Estado, LeadData } from "@/lib/avisos/lead-web";
+import { INSURANCE_LABELS, type Atribucion, type Estado, type LeadData } from "@/lib/avisos/lead-web";
 import { completeLead, insertLead } from "@/lib/leads/guardar";
 
 // Capa de entrada: valida y sanea. Guardar vive en src/lib/leads/guardar.ts y
@@ -50,12 +50,19 @@ function sanitize(raw: Record<string, unknown>): LeadData {
     landing_page: str(a.landing_page, 200),
     referrer: str(a.referrer, 300),
   };
+  // Ramo fuera de la lista: no se rechaza (un enlace con un slug nuevo no
+  // debe perder el lead), entra como "otro" y el asesor ve lo que llegó.
+  let tipoSeguro = str(raw.tipoSeguro, 40);
+  if (tipoSeguro && !Object.hasOwn(INSURANCE_LABELS, tipoSeguro)) {
+    detalles["Ramo indicado"] = tipoSeguro;
+    tipoSeguro = "otro";
+  }
   return {
     nombre: str(raw.nombre, 120),
     email: str(raw.email, 200),
     telefono: normalizarCelular(str(raw.telefono, 30)),
     ciudad: str(raw.ciudad, 80),
-    tipoSeguro: str(raw.tipoSeguro, 40),
+    tipoSeguro,
     horario: str(raw.horario, 40),
     placa: str(raw.placa, 10).toUpperCase().replace(/[^A-Z0-9]/g, ""),
     mensaje: str(raw.mensaje, 1000),
