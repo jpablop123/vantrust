@@ -121,6 +121,7 @@ export default function GraciasContent() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
                 href={waLink({
+                  yaLleno: true,
                   lead: {
                     nombre: info?.nombre,
                     tipoSeguro: info?.tipoSeguro,

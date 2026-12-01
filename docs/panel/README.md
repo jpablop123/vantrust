@@ -53,7 +53,7 @@ El script muestra una contraseña temporal una sola vez. Después se cambia en `
 - Un lead está "atendido" cuando el asesor asignado abrió WhatsApp, llamó o registró un contacto desde el panel.
 - A los **5 minutos** sin atender, Telegram a los admin con chat configurado (si ninguno tiene, al grupo del equipo).
 - A la **hora**, se reasigna al siguiente asesor por turno y se avisa al nuevo asesor y al admin. El reloj vuelve a empezar. Como máximo se reasigna 2 veces; después queda en manos del admin.
-- El reloj solo corre en horario laboral: lunes a viernes de 8:00 a 19:00, hora de Colombia (`HORARIO` en `src/lib/panel/sin-atender.ts`).
+- El reloj solo corre en horario laboral: lunes a viernes de 8:00 a 17:00, hora de Colombia (`HORARIO` en `src/lib/panel/sin-atender.ts`).
 - Lo ejecuta `GET /api/cron/leads-sin-atender` cada minuto, con el encabezado `Authorization: Bearer <CRON_SECRET>`.
 
 ### Programarlo cada minuto (Supabase pg_cron)

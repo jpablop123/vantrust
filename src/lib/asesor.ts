@@ -5,7 +5,7 @@ import "server-only";
 //   ASESOR_NOMBRE   "Laura Gómez"          (sin esto, el correo sale genérico)
 //   ASESOR_CARGO    "Asesora de seguros"   (opcional)
 //   ASESOR_FOTO     "/asesor.jpg" o URL     (opcional; ruta en /public o URL absoluta)
-//   ASESOR_WHATSAPP "573001234567"          (opcional; si no, el número del sitio)
+//   ASESOR_WHATSAPP "573001234567"          (opcional; si no, el de Patricia)
 //
 // Nada inventado: si falta el nombre, no se muestra ninguna persona.
 

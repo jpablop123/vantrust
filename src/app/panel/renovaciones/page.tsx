@@ -1,7 +1,7 @@
 import { CalendarClock, CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import { exigirMiembro } from "@/lib/panel/sesion";
 import { entraAlPanel, renovacionesPanel, type RenovacionPanel } from "@/lib/panel/renovaciones-panel";
-import { RAMO_RENOVACION_LABEL } from "@/lib/renovaciones";
+import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import BarraPanel from "@/components/panel/BarraPanel";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
@@ -88,7 +88,7 @@ export default async function RenovacionesPage() {
                       <p className="text-sm text-muted">{r.telefono} · registrada el {fecha(r.created_at)}</p>
                     </div>
                     <div className="text-sm min-w-0">
-                      <p className="font-semibold text-primary">{RAMO_RENOVACION_LABEL[r.ramo] ?? r.ramo}</p>
+                      <p className="font-semibold text-primary">{etiquetaRamo(r.ramo)}</p>
                       <p className="text-muted truncate">
                         {[r.aseguradora_actual, r.placa].filter(Boolean).join(" · ") || "Sin aseguradora indicada"}
                       </p>

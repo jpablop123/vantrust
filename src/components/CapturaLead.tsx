@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { crearLead, leadSesion } from "@/lib/leads-client";
+import { conNumeroWa } from "@/lib/site";
 import { CELULAR_ERROR, celularValido, normalizarCelular } from "@/lib/validacion";
 import { PYME_A_SLUG } from "@/data/seo/pymes";
 import { GRACIAS_KEY } from "@/app/gracias/GraciasContent";
@@ -16,7 +17,8 @@ import { GRACIAS_KEY } from "@/app/gracias/GraciasContent";
  * autorización de datos, crea el lead (Supabase, Telegram, correo y el evento
  * Lead en Meta/GA4 vía crearLead) y luego abre WhatsApp o la llamada.
  *
- * - Quien ya dejó sus datos en la pestaña (ver leadSesion) pasa directo.
+ * - Quien ya dejó sus datos en la pestaña (ver leadSesion) pasa directo, y si
+ *   abre WhatsApp va al de Patricia. Quien apenas llena la ventana va al de WATI.
  * - El ramo sale de `data-lead-ramo` en el enlace o, si no, de la URL.
  * - `data-lead-accion="solicitar-llamada"`: no marca el número; lleva a
  *   /gracias porque es el asesor quien llama.
@@ -98,7 +100,11 @@ export default function CapturaLead() {
       if (!tipo) return;
       // En el panel los contactos son del equipo hacia el cliente: sin ventana.
       if (window.location.pathname.startsWith("/panel")) return;
-      if (leadSesion() && tipo !== "solicitar-llamada") return; // ya tenemos sus datos
+      if (leadSesion() && tipo !== "solicitar-llamada") {
+        // Ya tenemos sus datos: el enlace sigue su curso, con el número de Patricia.
+        if (tipo === "whatsapp") a.setAttribute("href", conNumeroWa(href, true));
+        return;
+      }
       e.preventDefault();
       setDestino({
         href,
@@ -171,7 +177,7 @@ export default function CapturaLead() {
       return;
     }
     if (destino.tipo === "whatsapp") {
-      const url = conNombre(destino.href, nombreLimpio);
+      const url = conNombre(conNumeroWa(destino.href, false), nombreLimpio);
       if (ventana) ventana.location.href = url;
       else window.location.href = url;
     } else if (destino.tipo === "llamada") {

@@ -216,9 +216,9 @@ export default function PrivacyContent() {
             </li>
             <li>
               Los contactos comerciales se realizarán exclusivamente en{" "}
-              <strong>horarios hábiles</strong>: de lunes a viernes de 8:00 a.m. a 7:00 p.m. y sábados
-              de 8:00 a.m. a 3:00 p.m. (hora colombiana, GMT-5). No se realizarán contactos en domingos
-              ni festivos, salvo solicitud expresa del titular.
+              <strong>horarios hábiles</strong>: de lunes a viernes de 8:00 a.m. a 5:00 p.m.
+              (hora colombiana, GMT-5). No se realizarán contactos en sábados, domingos ni festivos,
+              salvo solicitud expresa del titular.
             </li>
             <li>
               El usuario podrá revocar la autorización de contacto por cualquier canal específico en

@@ -3,15 +3,13 @@
 // Reglas de correo, distintas a las de la web: maquetación con <table>, estilos
 // en línea (Gmail borra las hojas de estilo), ancho máximo 600px y nada de
 // flex/grid. Las imágenes necesitan URL absoluta y muchos clientes las bloquean
-// por defecto, así que el logo siempre lleva un alt legible como respaldo.
+// por defecto, por eso la cabecera no usa imágenes.
 
 import { SITE, waLink } from "@/lib/site";
 import type { Asesor } from "@/lib/asesor";
 
-// El logo se sirve desde el sitio. Mientras el dominio no apunte a Vercel,
-// vantrust.com.co todavía muestra la página de GoDaddy y la imagen daría 404.
-const BASE = process.env.SITE_URL || "https://vantrust.vercel.app";
-const LOGO = `${BASE}/vantrust-logo-white.png`;
+// Sin logo en imagen: muchos clientes de correo la bloqueaban y no se veía.
+// La cabecera lleva el nombre en texto.
 
 const NAVY = "#0A1628";
 const NAVY_SOFT = "#162240";
@@ -39,8 +37,7 @@ function header(badge?: string, centrado = false): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="${centrado ? "center" : "left"}" style="vertical-align: middle;">
-            <img src="${LOGO}" width="150" alt="Vantrust"
-                 style="display: block; width: 150px; max-width: 150px; height: auto; border: 0; ${centrado ? "margin: 0 auto;" : ""}" />
+            <p style="margin: 0; font-family: ${FONT}; color: #ffffff; font-size: 24px; font-weight: 700; letter-spacing: .08em;">VANTRUST</p>
             ${
               centrado
                 ? `<p style="margin: 10px 0 0; font-family: ${FONT}; color: rgba(255,255,255,.65); font-size: 13px;">${SITE.tagline}</p>`
@@ -73,18 +70,7 @@ function footer(extra?: string): string {
   </tr>`;
 }
 
-/** Fila etiqueta/valor de las tablas de datos. */
-function row(label: string, value: string, destacado = false): string {
-  return `
-  <tr>
-    <td style="padding: 11px 16px 11px 0; border-top: 1px solid ${LINE}; font-family: ${FONT}; color: ${MUTED}; font-size: 13px; vertical-align: top; width: 155px;">${escapeHtml(label)}</td>
-    <td style="padding: 11px 0; border-top: 1px solid ${LINE}; font-family: ${FONT}; color: ${destacado ? GOLD : INK}; font-size: 14px; font-weight: ${destacado ? "700" : "400"};">${value}</td>
-  </tr>`;
-}
 
-function sectionTitle(t: string): string {
-  return `<p style="margin: 26px 0 2px; font-family: ${FONT}; color: ${MUTED}; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;">${t}</p>`;
-}
 
 function boton(href: string, texto: string, fondo: string, color: string): string {
   return `<a href="${href}" style="display: inline-block; background: ${fondo}; color: ${color}; font-family: ${FONT}; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 8px;">${texto}</a>`;
@@ -117,99 +103,215 @@ export interface LeadEmailData {
   uso_diario?: string;
   fuente?: string;
   detalles?: Record<string, string>;
+  referencia?: string;
+  atribucion?: { utm_source?: string; utm_medium?: string; utm_campaign?: string };
 }
 
-/** Correo que recibe el asesor con el lead completo. */
+const LABEL = `font-family: ${FONT}; font-size: 10px; color: #8a94a6; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;`;
+
+/** 3001234567 → 300 123 4567 */
+function telLegible(t: string): string {
+  const d = t.replace(/\D/g, "");
+  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : t;
+}
+
+/** Fila de la lista final: etiqueta a la izquierda, valor a la derecha. */
+function dato(label: string, value: string, ultima = false): string {
+  const borde = ultima ? "" : "border-bottom: 1px solid #f1f5f9;";
+  return `
+  <tr>
+    <td style="padding: 10px 0; ${borde} width: 120px; vertical-align: top;">
+      <span style="font-family: ${FONT}; font-size: 10.5px; color: #8a94a6; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;">${escapeHtml(label)}</span>
+    </td>
+    <td style="padding: 10px 0; ${borde} text-align: right; font-family: ${FONT}; font-size: 13px; color: #0f172a; font-weight: 600; word-break: break-word;">${value}</td>
+  </tr>`;
+}
+
+/** Botón ancho de la fila de contacto (celda de tabla, no flex: Outlook). */
+function botonAncho(href: string, texto: string, fondo: string, sombra: string): string {
+  return `<a href="${href}" style="display: block; padding: 16px 12px; background: ${fondo}; color: #ffffff; text-align: center; border-radius: 14px; font-family: ${FONT}; font-weight: 800; font-size: 15px; text-decoration: none; box-shadow: 0 4px 12px -2px ${sombra};">${texto}</a>`;
+}
+
+/**
+ * Correo que recibe el equipo con cada lead. Mismo esquema que el de Globus:
+ * cabecera oscura, nombre grande, teléfono gigante y botones de contacto
+ * arriba; los detalles quedan abajo. Sin imágenes: muchos clientes las bloquean.
+ */
 export function leadEmailHtml(
   data: LeadEmailData,
   tipoLabel: string,
   horarioLabel: string,
-  fecha: string
+  fecha: string,
+  estado: "parcial" | "completo" = "completo"
 ): string {
-  const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro]
-    .filter(Boolean)
-    .join(" ");
-
-  const detalleRows = Object.entries(data.detalles || {})
-    .filter(([, v]) => v && String(v).trim())
-    .map(([k, v]) => row(k, escapeHtml(String(v))))
-    .join("");
-
+  const parcial = estado === "parcial";
+  const vehiculo = [data.marca_carro, data.modelo_carro, data.anno_carro].filter(Boolean).join(" · ");
+  const digitos = data.telefono.replace(/\D/g, "");
   const tel = escapeHtml(data.telefono);
-  const waMsg = `Hola ${data.nombre.split(" ")[0] || ""}, te escribo de Vantrust por tu solicitud de ${tipoLabel}`;
+  const primerNombre = data.nombre.trim().split(" ")[0] || "";
+  const waMsg = `Hola ${primerNombre}, te escribo de Vantrust por tu solicitud de ${tipoLabel}`;
+  const waHref = `https://wa.me/57${digitos}?text=${encodeURIComponent(waMsg)}`;
+  const ref = data.referencia ? escapeHtml(data.referencia) : "";
+  const horarioDefinido = horarioLabel && horarioLabel !== "No especificado";
 
-  return wrapper(`
-    ${header(tipoLabel)}
+  const a = data.atribucion || {};
+  const origen = [a.utm_source && a.utm_medium ? `${a.utm_source} / ${a.utm_medium}` : a.utm_source, a.utm_campaign]
+    .filter(Boolean)
+    .join(" · ");
 
+  // Fichas: placa y vehículo (carro) lado a lado.
+  const fichas =
+    data.placa || vehiculo
+      ? `
     <tr>
-      <td style="padding: 28px 28px 0;">
-        <h1 style="margin: 0; font-family: ${FONT}; color: ${INK}; font-size: 23px; font-weight: 700; line-height: 1.25;">${escapeHtml(data.nombre)}</h1>
-        <p style="margin: 5px 0 0; font-family: ${FONT}; color: ${MUTED}; font-size: 13px;">
-          ${data.ciudad ? escapeHtml(data.ciudad) + " · " : ""}${escapeHtml(fecha)}
-        </p>
-      </td>
-    </tr>
-
-    <tr>
-      <td style="padding: 18px 28px 0;">
-        ${boton(`tel:${tel}`, "Llamar ahora", NAVY, "#ffffff")}
-        &nbsp;
-        ${boton(`https://wa.me/57${data.telefono.replace(/\D/g, "")}?text=${encodeURIComponent(waMsg)}`, "WhatsApp", "#16a34a", "#ffffff")}
-      </td>
-    </tr>
-
-    <tr>
-      <td style="padding: 0 28px;">
-        ${sectionTitle("Contacto")}
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-          ${row("Teléfono", `<a href="tel:${tel}" style="color: ${INK}; text-decoration: none; font-weight: 600;">${tel}</a>`)}
-          ${row(
-            "Correo",
-            data.email
-              ? `<a href="mailto:${escapeHtml(data.email)}" style="color: ${INK};">${escapeHtml(data.email)}</a>`
-              : `<span style="color: ${MUTED};">No especificado</span>`
-          )}
-          ${row("Ciudad", escapeHtml(data.ciudad) || `<span style="color: ${MUTED};">No especificada</span>`)}
-          ${row("Tipo de seguro", escapeHtml(tipoLabel), true)}
-        </table>
-
-        ${
-          detalleRows || vehiculo || data.placa || data.uso_diario
-            ? `${sectionTitle("Detalles de la solicitud")}
-               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                 ${data.placa ? row("Placa", `<span style="font-family: monospace; letter-spacing: 2px; font-weight: 600;">${escapeHtml(data.placa)}</span>`) : ""}
-                 ${vehiculo ? row("Vehículo", `<strong>${escapeHtml(vehiculo)}</strong>`) : ""}
-                 ${data.uso_diario ? row("Uso diario", escapeHtml(data.uso_diario)) : ""}
-                 ${detalleRows}
-               </table>`
-            : ""
-        }
-
-        ${
-          data.mensaje
-            ? `${sectionTitle("Mensaje del cliente")}
-               <p style="margin: 8px 0 0; padding: 14px 16px; background: #f7f8fa; border-left: 3px solid ${GOLD}; border-radius: 0 8px 8px 0; font-family: ${FONT}; color: ${INK}; font-size: 14px; line-height: 1.6;">${escapeHtml(data.mensaje)}</p>`
-            : ""
-        }
-      </td>
-    </tr>
-
-    <tr>
-      <td style="padding: 24px 28px 28px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-               style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;">
+      <td style="padding: 16px 28px 4px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; border-spacing: 8px 0;">
           <tr>
-            <td style="padding: 14px 16px;">
-              <p style="margin: 0; font-family: ${FONT}; color: #166534; font-size: 13px; font-weight: 700;">Contactar en el horario preferido</p>
-              <p style="margin: 3px 0 0; font-family: ${FONT}; color: #15803d; font-size: 13px;">${escapeHtml(horarioLabel)}</p>
-            </td>
+            ${
+              data.placa
+                ? `<td style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; text-align: center; width: 50%;">
+                     <p style="margin: 0 0 4px; ${LABEL} letter-spacing: 1px;">Placa</p>
+                     <p style="margin: 0; font-family: ${FONT}; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: 2px;">${escapeHtml(data.placa)}</p>
+                   </td>`
+                : ""
+            }
+            ${
+              vehiculo
+                ? `<td style="background: #fbf6e8; border: 1px solid #e2cd8c; border-radius: 12px; padding: 14px; text-align: center;">
+                     <p style="margin: 0 0 4px; ${LABEL} color: #6b5414; letter-spacing: 1px;">Vehículo</p>
+                     <p style="margin: 0; font-family: ${FONT}; font-size: 17px; font-weight: 800; color: ${NAVY}; line-height: 1.25;">${escapeHtml(vehiculo)}</p>
+                   </td>`
+                : ""
+            }
           </tr>
         </table>
       </td>
-    </tr>
+    </tr>`
+      : "";
 
-    ${footer(data.fuente ? `Origen: ${escapeHtml(data.fuente)}` : undefined)}
-  `);
+  const filas: [string, string][] = [];
+  filas.push([
+    "Email",
+    data.email
+      ? `<a href="mailto:${escapeHtml(data.email)}" style="color: #0f172a; text-decoration: none; font-weight: 500;">${escapeHtml(data.email)}</a>`
+      : `<span style="color: ${MUTED}; font-weight: 500;">No lo dejó</span>`,
+  ]);
+  if (data.ciudad) filas.push(["Ciudad", escapeHtml(data.ciudad)]);
+  if (data.uso_diario) filas.push(["Uso diario", escapeHtml(data.uso_diario)]);
+  for (const [k, v] of Object.entries(data.detalles || {})) {
+    if (v && String(v).trim()) filas.push([k, escapeHtml(String(v))]);
+  }
+  if (horarioDefinido) filas.push(["Horario", escapeHtml(horarioLabel)]);
+  if (data.fuente) filas.push(["Formulario", escapeHtml(data.fuente)]);
+  if (origen) filas.push(["Origen", escapeHtml(origen)]);
+  const listaFilas = filas.map(([l, v], i) => dato(l, v, i === filas.length - 1)).join("");
+
+  const aviso = parcial
+    ? `<strong style="color: ${NAVY};">Solo llenó el paso 1.</strong> Ya se puede llamar. Si termina el formulario llega otro correo con el detalle.`
+    : `<strong style="color: #4a3a0c;">Contáctalo en la próxima hora.</strong>${horarioDefinido ? ` Prefiere que lo llamen: ${escapeHtml(horarioLabel)}.` : ""}`;
+  const avisoFondo = parcial ? "background: #f1f4f9; border: 1px solid #dbe2ee; color: #334766;" : "background: #fbf6e8; border: 1px solid #ecdcaa; color: #6b5414;";
+
+  return `
+<div style="background: #f5f7fb; padding: 32px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+             style="width: 600px; max-width: 100%; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px -8px rgba(15,23,42,0.14);">
+
+        <tr>
+          <td style="background: ${NAVY}; background-image: linear-gradient(135deg, ${NAVY} 0%, ${NAVY_SOFT} 100%); padding: 24px 28px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="vertical-align: middle;">
+                  <p style="margin: 0; font-family: ${FONT}; color: #ffffff; font-size: 20px; font-weight: 800; letter-spacing: .14em;">VANTRUST</p>
+                  <p style="margin: 6px 0 0; ${LABEL} color: #a3b1c6; letter-spacing: 2px;">Nuevo lead · ${escapeHtml(fecha)}</p>
+                </td>
+                <td align="right" style="vertical-align: middle;">
+                  ${
+                    parcial
+                      ? `<span style="display: inline-block; padding: 7px 14px; background: rgba(255,255,255,0.12); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; font-family: ${FONT}; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap;">Parcial · paso 1</span>`
+                      : `<span style="display: inline-block; padding: 7px 14px; background: ${GOLD}; color: ${NAVY}; border-radius: 999px; font-family: ${FONT}; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap;">Lead completo</span>`
+                  }
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="background: ${GOLD}; background-image: linear-gradient(135deg, ${GOLD} 0%, #dcc27a 100%); padding: 12px 28px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="font-family: ${FONT}; color: ${NAVY}; font-size: 15px; font-weight: 800;">${escapeHtml(tipoLabel)}</td>
+                <td align="right" style="font-family: ${FONT}; color: ${NAVY}; font-size: 12px; font-weight: 700;">${ref ? `Ref. ${ref}` : "Página web"}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding: 28px 28px 8px; text-align: center;">
+            <p style="margin: 0 0 6px; ${LABEL}">Cliente</p>
+            <h1 style="margin: 0; font-family: ${FONT}; font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -.5px; line-height: 1.15;">${escapeHtml(data.nombre)}</h1>
+            <p style="margin: 6px 0 0; font-family: ${FONT}; font-size: 13px; color: #64748b; font-weight: 500;">${data.ciudad ? `${escapeHtml(data.ciudad)} · ` : ""}llegó por la página web</p>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding: 14px 28px 0;">
+            <p style="margin: 0; ${avisoFondo} border-radius: 12px; padding: 11px 14px; font-family: ${FONT}; font-size: 12.5px; font-weight: 600; line-height: 1.4;">${aviso}</p>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding: 24px 28px 4px; text-align: center;">
+            <p style="margin: 0 0 6px; ${LABEL}">WhatsApp</p>
+            <a href="tel:${tel}" style="text-decoration: none; font-family: ${FONT}; font-size: 32px; font-weight: 800; color: #0f172a; letter-spacing: .5px;">${escapeHtml(telLegible(data.telefono))}</a>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding: 16px 28px 8px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="width: 62%; padding-right: 4px;">${botonAncho(waHref, "Escribir por WhatsApp", "#25D366", "rgba(37,211,102,0.4)")}</td>
+                <td style="width: 38%; padding-left: 4px;">${botonAncho(`tel:${tel}`, "Llamar", NAVY, "rgba(10,22,40,0.4)")}</td>
+              </tr>
+            </table>
+            <p style="margin: 8px 0 0; text-align: center; font-family: ${FONT}; font-size: 11px; color: #8a94a6;">El mensaje de WhatsApp ya va escrito con su nombre y el seguro.</p>
+          </td>
+        </tr>
+
+        ${fichas}
+
+        ${
+          data.mensaje
+            ? `<tr>
+          <td style="padding: 14px 28px 0;">
+            <div style="background: #f1f4f9; border: 1px solid #dbe2ee; border-radius: 12px; padding: 14px;">
+              <p style="margin: 0 0 6px; ${LABEL} color: #334766; letter-spacing: 1px;">Mensaje del cliente</p>
+              <p style="margin: 0; font-family: ${FONT}; font-size: 13.5px; color: ${INK}; font-weight: 500; line-height: 1.5;">${escapeHtml(data.mensaje)}</p>
+            </div>
+          </td>
+        </tr>`
+            : ""
+        }
+
+        <tr>
+          <td style="padding: 16px 28px 28px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${listaFilas}</table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="background: #f8fafc; border-top: 1px solid #eef1f6; padding: 16px 28px; text-align: center; font-family: ${FONT}; font-size: 11px; color: #64748b; line-height: 1.5;">
+            ${data.email ? "Responder a este correo le escribe directo al cliente.<br />" : ""}Vantrust · Aviso automático de la página web
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</div>`;
 }
 
 /** Correo de confirmación que recibe el cliente. */
@@ -224,7 +326,7 @@ export function confirmationEmailHtml(
     : "Hola, acabo de enviar una solicitud de cotización en la web";
   const waHref = asesor?.whatsapp
     ? `https://wa.me/${asesor.whatsapp}?text=${encodeURIComponent(waMensaje)}`
-    : waLink({ mensaje: waMensaje });
+    : waLink({ mensaje: waMensaje, yaLleno: true });
 
   // Tarjeta del asesor asignado: una persona real con nombre y foto genera
   // más confianza que "un asesor". Solo aparece si está configurado.

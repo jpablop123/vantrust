@@ -111,6 +111,7 @@ export default function RenovacionForm() {
         </p>
         <a
           href={waLink({
+            yaLleno: true,
             mensaje: `Hola, soy ${firstName}. Me registré para la renovación de mi seguro de ${(
               RAMO_RENOVACION_LABEL[ramo] || ""
             ).toLowerCase()} y quiero comparar desde ya.`,

@@ -17,6 +17,9 @@ export const SITE = {
   // al número de arriba.
   whatsapp: "573107894055", // formato wa.me (sin +, sin espacios)
   whatsappDisplay: "+57 310 789 4055",
+  // WhatsApp de Patricia: para quien YA llenó un formulario (su lead ya está en
+  // el panel). Esos chats no pasan por WATI, así que no se copian al panel.
+  whatsappPatricia: "573106083637",
   // Único correo de contacto del sitio (pie, política de datos, términos).
   email: "coordinador@vantrust.com.co",
 
@@ -73,6 +76,14 @@ const WHATSAPP_NUMBER = (
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || SITE.whatsapp
 ).replace(/\D/g, "");
 
+/**
+ * Cambia el número de un enlace wa.me y conserva el mensaje.
+ * Antes o durante el formulario: WATI. Ya lo llenó: Patricia.
+ */
+export function conNumeroWa(href: string, yaLleno: boolean): string {
+  return href.replace(/^https:\/\/wa\.me\/\d+/, `https://wa.me/${yaLleno ? SITE.whatsappPatricia : WHATSAPP_NUMBER}`);
+}
+
 export const WA_DEFAULT = "Hola, quiero cotizar un seguro con Vantrust";
 
 export interface WaLead {
@@ -113,16 +124,18 @@ function conFirma(texto: string, referencia?: string): string {
  * Enlace de WhatsApp con mensaje prellenado. Prioridad del texto:
  * `mensaje` explícito > resumen del `lead` > mensaje del `ramo` > genérico.
  * `ramo` acepta el slug del producto o la clave del formulario ("vehiculo").
+ * `yaLleno`: la persona ya llenó el formulario → WhatsApp de Patricia.
  */
 export function waLink(
-  opts: { ramo?: string; mensaje?: string; lead?: WaLead } = {}
+  opts: { ramo?: string; mensaje?: string; lead?: WaLead; yaLleno?: boolean } = {}
 ): string {
   const text =
     opts.mensaje ||
     (opts.lead ? mensajeDeLead(opts.lead) : "") ||
     (opts.ramo ? waMensajeDe(opts.ramo) : "") ||
     WA_DEFAULT;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(conFirma(text, opts.lead?.referencia))}`;
+  const numero = opts.yaLleno ? SITE.whatsappPatricia : WHATSAPP_NUMBER;
+  return `https://wa.me/${numero}?text=${encodeURIComponent(conFirma(text, opts.lead?.referencia))}`;
 }
 
 // Enlace mailto con asunto opcional.
