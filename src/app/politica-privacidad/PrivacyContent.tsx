@@ -2,6 +2,11 @@
 
 import Accordion from "@/components/Accordion";
 import { SITE } from "@/lib/site";
+import { META_PIXEL_ID } from "@/lib/tracking";
+
+// Los textos de Meta solo aparecen si el Pixel está configurado: la política no
+// debe anunciar un tratamiento que el sitio no hace.
+const META_ACTIVO = !!META_PIXEL_ID;
 
 export default function PrivacyContent() {
   const sections = [
@@ -109,9 +114,29 @@ export default function PrivacyContent() {
             <li>Ciudad de residencia</li>
             <li>Placa del vehículo (cuando el seguro solicitado es vehicular)</li>
             <li>Tipo de seguro de interés (vehículo, salud, vivienda u otro)</li>
+            <li>
+              Datos propios del seguro que cotizas, según el formulario: número de documento, fecha
+              de nacimiento o edad, sexo, profesión, dirección, afiliación a EPS o medicina prepagada,
+              valores asegurados, datos del viaje o de la mascota, y datos de las personas que quieras
+              incluir (por ejemplo, beneficiarios o viajeros)
+            </li>
+            <li>
+              Datos de la empresa, cuando el seguro es empresarial: razón social, NIT, actividad,
+              número de empleados y datos del contrato o de los bienes por asegurar
+            </li>
+            <li>
+              Si pides aviso de renovación: ramo, aseguradora actual y fecha de vencimiento de tu póliza
+            </li>
             <li>Horario preferido de contacto</li>
             <li>Mensaje adicional (opcional)</li>
           </ul>
+          <p>
+            Si incluyes datos de otras personas, declaras que cuentas con su autorización. Los datos de
+            niños, niñas y adolescentes solo deben ser entregados por su representante legal y se usan
+            únicamente para cotizar o gestionar el seguro, respetando su interés superior y sus derechos
+            fundamentales. No estás obligado a entregar datos sensibles (como los de salud): suministrarlos
+            es facultativo, y Vantrust te pedirá autorización expresa si llegaran a ser necesarios.
+          </p>
 
           <h4 className="font-semibold text-primary mt-4">3.2. Datos para formalización del seguro</h4>
           <p>
@@ -130,18 +155,30 @@ export default function PrivacyContent() {
           <h4 className="font-semibold text-primary mt-4">3.3. Datos de navegación</h4>
           <ul className="list-disc pl-5 space-y-1">
             <li>Dirección IP</li>
-            <li>Tipo de navegador y dispositivo</li>
-            <li>Páginas visitadas y tiempo de permanencia</li>
-            <li>Cookies técnicas, de rendimiento y de medición publicitaria (ver sección 11)</li>
-            <li>Parámetros de la campaña por la que llegaste (utm, gclid, fbclid)</li>
+            <li>Tipo de navegador y dispositivo, idioma y ubicación aproximada (ciudad o región)</li>
+            <li>
+              Páginas visitadas, tiempo de permanencia e interacciones con el sitio: inicio de una
+              cotización, envío de un formulario (con el tipo de seguro consultado) y clics en WhatsApp o
+              llamada
+            </li>
+            <li>Identificadores de cookies y tecnologías similares (ver sección 11)</li>
+            <li>
+              Página de origen, página de entrada y parámetros de la campaña por la que llegaste (utm,
+              gclid, fbclid)
+            </li>
           </ul>
-          <h4 className="font-semibold text-primary mt-4">3.1. Si nos escribes por WhatsApp</h4>
+          <h4 className="font-semibold text-primary mt-4">3.4. Si nos escribes por WhatsApp</h4>
           <p>
             Cuando escribes al WhatsApp de Vantrust ({SITE.whatsappDisplay}), recibimos tu nombre de
             perfil, tu número de celular y los mensajes que nos envías. Guardamos una copia de la
             conversación en nuestro sistema interno para atender tu solicitud, asignarla a un asesor y
             hacerle seguimiento. En el primer mensaje te pedimos tu autorización para tratar tus datos
             según esta política; si no la das, solo usamos tus datos para responder lo que preguntaste.
+          </p>
+          <p>
+            Después de enviar un formulario, el sitio también puede ofrecerte el WhatsApp de una asesora
+            ({SITE.phoneDisplay}). Esas conversaciones se atienden desde ese teléfono y no se copian de
+            forma automática en nuestro sistema interno.
           </p>
         </div>
       ),
@@ -159,6 +196,8 @@ export default function PrivacyContent() {
             <li>Comparar y presentar opciones de pólizas de seguros ofrecidas por las aseguradoras aliadas (Bolívar, Sura, AXA, Allianz, entre otras).</li>
             <li>Tramitar la formalización, emisión y administración de pólizas de seguros ante las compañías aseguradoras.</li>
             <li>Verificar la identidad del titular y realizar consultas en listas restrictivas, vinculantes y bases de datos para el cumplimiento de las obligaciones derivadas del Sistema de Autocontrol y Gestión del Riesgo de Lavado de Activos, Financiación del Terrorismo y Financiamiento de la Proliferación de Armas de Destrucción Masiva (SAGRILAFT), conforme a la Circular Externa 029 de la Superintendencia Financiera de Colombia.</li>
+            <li>Avisar el vencimiento de la póliza y cotizar su renovación, a quien lo haya solicitado o autorizado.</li>
+            <li>Asignar cada solicitud a un asesor, hacerle seguimiento y conservar el historial de atención.</li>
             <li>Dar cumplimiento a obligaciones legales, regulatorias y contractuales.</li>
           </ul>
 
@@ -166,6 +205,7 @@ export default function PrivacyContent() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Enviar comunicaciones comerciales, promociones y novedades sobre productos de seguros que puedan ser de interés del titular.</li>
             <li>Realizar encuestas de satisfacción y estudios de mercado.</li>
+            <li>Elaborar estadísticas de uso del sitio y medir el resultado de las campañas publicitarias, como se explica en la sección 11.</li>
             <li>Compartir datos con aseguradoras aliadas para la elaboración de cotizaciones personalizadas.</li>
           </ul>
         </div>
@@ -178,9 +218,11 @@ export default function PrivacyContent() {
           <p>El tratamiento de datos personales por parte de Vantrust se fundamenta en:</p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>Autorización previa, expresa e informada del titular:</strong> Al enviar el
-              formulario de cotización, el usuario otorga su autorización para el tratamiento de sus
-              datos conforme a esta política, en los términos del artículo 9 de la Ley 1581 de 2012.
+              <strong>Autorización previa, expresa e informada del titular:</strong> Al marcar la casilla
+              de autorización y enviar el formulario, o al responder afirmativamente la solicitud de
+              autorización por WhatsApp, el usuario autoriza el tratamiento de sus datos conforme a esta
+              política, en los términos del artículo 9 de la Ley 1581 de 2012. Vantrust conserva prueba
+              de la autorización con su fecha y hora.
             </li>
             <li>
               <strong>Ejecución de un contrato o medidas precontractuales:</strong> El tratamiento es
@@ -210,7 +252,7 @@ export default function PrivacyContent() {
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              Al enviar el formulario de cotización, el usuario <strong>autoriza expresamente</strong>{" "}
+              Al marcar la casilla de autorización y enviar el formulario, el usuario <strong>autoriza expresamente</strong>{" "}
               a Vantrust para contactarlo a través de los siguientes canales: correo electrónico,
               WhatsApp y llamada telefónica al número celular proporcionado.
             </li>
@@ -297,10 +339,29 @@ export default function PrivacyContent() {
           <p>
             La solicitud deberá incluir: (i) nombre completo del titular, (ii) número de cédula,
             (iii) descripción de la solicitud, (iv) dirección de correo electrónico o teléfono para
-            recibir respuesta. Vantrust responderá en un plazo máximo de <strong>quince (15) días
-            hábiles</strong> contados a partir de la recepción de la solicitud completa, prorrogable
-            por ocho (8) días hábiles adicionales cuando las circunstancias lo justifiquen, informando
-            al titular dentro de los primeros quince días.
+            recibir respuesta. Si actúa un representante o apoderado, debe acreditar esa calidad.
+          </p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>
+              <strong>Consultas</strong> (conocer qué datos tenemos y cómo los usamos, artículo 14 de
+              la Ley 1581 de 2012): se responden en máximo <strong>diez (10) días hábiles</strong>{" "}
+              desde su recibo. Si no es posible, se informa el motivo y la nueva fecha, que no superará
+              cinco (5) días hábiles adicionales.
+            </li>
+            <li>
+              <strong>Reclamos</strong> (corrección, actualización, supresión, revocatoria o
+              incumplimiento, artículo 15 de la Ley 1581 de 2012): se responden en máximo{" "}
+              <strong>quince (15) días hábiles</strong> desde el día siguiente a su recibo. Si no es
+              posible, se informa el motivo y la nueva fecha, que no superará ocho (8) días hábiles
+              adicionales. Si el reclamo está incompleto, se pedirá completarlo dentro de los cinco (5)
+              días siguientes; si pasan dos (2) meses sin que se complete, se entenderá desistido. Mientras
+              se tramita, el dato se marcará como «reclamo en trámite».
+            </li>
+          </ul>
+          <p>
+            La revocatoria y la supresión no proceden cuando exista un deber legal o contractual de
+            conservar los datos (por ejemplo, durante la vigencia de una póliza o por obligaciones
+            SAGRILAFT).
           </p>
         </div>
       ),
@@ -335,8 +396,12 @@ export default function PrivacyContent() {
                 <td className="px-4 py-2">Hasta 2 años desde la última interacción, o hasta que el titular solicite su eliminación</td>
               </tr>
               <tr className="border-t border-gray-100">
-                <td className="px-4 py-2">Datos de navegación y cookies</td>
-                <td className="px-4 py-2">Máximo 13 meses</td>
+                <td className="px-4 py-2">Datos de navegación en Google Analytics</td>
+                <td className="px-4 py-2">Hasta 14 meses los datos de usuario y de eventos; los informes agregados, que no identifican a la persona, pueden conservarse más tiempo</td>
+              </tr>
+              <tr className="border-t border-gray-100">
+                <td className="px-4 py-2">Cookies y datos guardados en el navegador</td>
+                <td className="px-4 py-2">Los indicados en la sección 11, o hasta que el usuario los borre</td>
               </tr>
             </tbody>
           </table>
@@ -381,13 +446,8 @@ export default function PrivacyContent() {
                 <td className="px-4 py-2">Estados Unidos</td>
               </tr>
               <tr className="border-t border-gray-100">
-                <td className="px-4 py-2">Google LLC (Google Sheets)</td>
-                <td className="px-4 py-2">Almacenamiento temporal de leads para gestión comercial interna</td>
-                <td className="px-4 py-2">Estados Unidos</td>
-              </tr>
-              <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Vercel, Inc.</td>
-                <td className="px-4 py-2">Alojamiento y despliegue del sitio web</td>
+                <td className="px-4 py-2">Alojamiento del sitio web y métricas agregadas de visitas</td>
                 <td className="px-4 py-2">Estados Unidos</td>
               </tr>
               <tr className="border-t border-gray-100">
@@ -402,18 +462,25 @@ export default function PrivacyContent() {
               </tr>
               <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Supabase, Inc.</td>
-                <td className="px-4 py-2">Base de datos donde se almacenan las solicitudes de cotización</td>
+                <td className="px-4 py-2">Base de datos del sistema interno: solicitudes, renovaciones, seguimiento y copia de las conversaciones de WhatsApp</td>
                 <td className="px-4 py-2">Estados Unidos</td>
               </tr>
               <tr className="border-t border-gray-100">
-                <td className="px-4 py-2">Meta Platforms, Inc. (Pixel y Conversions API)</td>
-                <td className="px-4 py-2">Medición de campañas publicitarias (datos de contacto cifrados con hash)</td>
+                <td className="px-4 py-2">GitHub, Inc.</td>
+                <td className="px-4 py-2">Copias de seguridad cifradas del sistema interno</td>
                 <td className="px-4 py-2">Estados Unidos</td>
               </tr>
+              {META_ACTIVO && (
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-2">Meta Platforms, Inc. (Pixel y Conversions API)</td>
+                  <td className="px-4 py-2">Medición de campañas publicitarias (ver sección 11)</td>
+                  <td className="px-4 py-2">Estados Unidos</td>
+                </tr>
+              )}
               <tr className="border-t border-gray-100">
-                <td className="px-4 py-2">Google LLC (Google Analytics)</td>
-                <td className="px-4 py-2">Estadísticas de uso del sitio web</td>
-                <td className="px-4 py-2">Estados Unidos</td>
+                <td className="px-4 py-2">Google LLC (Google Analytics y Google Ads)</td>
+                <td className="px-4 py-2">Estadísticas de uso del sitio web y medición de campañas publicitarias</td>
+                <td className="px-4 py-2">Estados Unidos y otros países donde opera Google</td>
               </tr>
               <tr className="border-t border-gray-100">
                 <td className="px-4 py-2">Telegram Messenger Inc.</td>
@@ -439,9 +506,9 @@ export default function PrivacyContent() {
         <div className="space-y-3">
           <p>
             En desarrollo de las finalidades descritas, los datos personales del titular podrán ser
-            transferidos a servidores ubicados en <strong>Estados Unidos de América</strong>, donde
-            operan los proveedores de tecnología mencionados en la sección anterior (Resend, Google,
-            Vercel, Meta).
+            transferidos o transmitidos a servidores ubicados en <strong>Estados Unidos de América</strong>{" "}
+            y en otros países donde operan los proveedores de tecnología mencionados en la sección
+            anterior (Resend, Google, Vercel, Meta, WATI, Supabase, GitHub y Telegram).
           </p>
           <p>
             Estas transferencias se realizan con fundamento en el{" "}
@@ -449,7 +516,7 @@ export default function PrivacyContent() {
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              El titular ha otorgado su autorización expresa al enviar el formulario de cotización.
+              El titular ha otorgado su autorización en los términos de la sección 5.
             </li>
             <li>
               Los proveedores cuentan con políticas de protección de datos que garantizan niveles
@@ -457,57 +524,131 @@ export default function PrivacyContent() {
               ISO 27001 y/o equivalentes).
             </li>
             <li>
-              Se han suscrito acuerdos de tratamiento de datos con cada proveedor que establecen
-              obligaciones de confidencialidad, seguridad y uso limitado de la información.
+              El tratamiento que hace cada proveedor se rige por sus condiciones de servicio y de
+              tratamiento de datos.
             </li>
           </ul>
         </div>
       ),
     },
     {
-      title: "11. Uso de Cookies",
+      title: "11. Cookies, Medición y Publicidad",
       content: (
         <div className="space-y-3">
+          {/* TODO(revisión legal): debe validarlo el área legal antes de pautar. */}
           <p>
-            El sitio web de Vantrust utiliza cookies técnicas esenciales para el correcto
-            funcionamiento del sitio. Estas cookies son necesarias para:
+            El sitio web usa cookies y almacenamiento del navegador para funcionar, para elaborar
+            estadísticas y para saber qué campañas y canales generan solicitudes.
           </p>
-          {/* TODO(revisión legal): texto actualizado al activar Meta Pixel, GA4 y
-              Conversions API. Debe validarlo el área legal antes de pautar. */}
+
+          <h4 className="font-semibold text-primary mt-4">11.1. Qué usamos</h4>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+              <thead>
+                <tr className="bg-surface">
+                  <th className="text-left px-4 py-2 font-semibold text-primary">Tecnología</th>
+                  <th className="text-left px-4 py-2 font-semibold text-primary">Para qué</th>
+                  <th className="text-left px-4 py-2 font-semibold text-primary">Duración</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-2">Google Analytics 4 (cookies _ga y _ga_*)</td>
+                  <td className="px-4 py-2">Distinguir visitantes y sesiones, y elaborar estadísticas de uso</td>
+                  <td className="px-4 py-2">Hasta 2 años</td>
+                </tr>
+                {META_ACTIVO && (
+                  <tr className="border-t border-gray-100">
+                    <td className="px-4 py-2">Meta Pixel (cookies _fbp y _fbc)</td>
+                    <td className="px-4 py-2">Medir visitas y solicitudes originadas en Facebook e Instagram</td>
+                    <td className="px-4 py-2">Hasta 90 días</td>
+                  </tr>
+                )}
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-2">Vercel Web Analytics</td>
+                  <td className="px-4 py-2">Métricas agregadas de visitas, sin cookies</td>
+                  <td className="px-4 py-2">No guarda datos en tu navegador</td>
+                </tr>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-2">Almacenamiento local (vt-atribucion y vt-primer-toque)</td>
+                  <td className="px-4 py-2">Recordar la campaña o el canal de tu primera visita y la página por la que entraste, para asociarlos a tu solicitud</td>
+                  <td className="px-4 py-2">Hasta que borres los datos del sitio</td>
+                </tr>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-2">Almacenamiento de sesión</td>
+                  <td className="px-4 py-2">Recordar, mientras navegas, los datos de la solicitud que acabas de enviar</td>
+                  <td className="px-4 py-2">Hasta que cierres la pestaña</td>
+                </tr>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-2">Cookies de sesión del sistema interno</td>
+                  <td className="px-4 py-2">Acceso del personal de Vantrust; no se usan con los visitantes</td>
+                  <td className="px-4 py-2">Según la sesión del usuario interno</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 className="font-semibold text-primary mt-4">11.2. Google Analytics y Google Ads</h4>
+          <p>
+            Google Analytics recibe las páginas que visitas y las interacciones descritas en la sección
+            3.3. Vantrust no incluye en los eventos que le envía tu nombre, teléfono, correo, placa ni
+            número de documento. Si llegas por un anuncio de Google, los datos de medición, incluido el
+            identificador del clic (gclid), pueden usarse en Google Ads para saber qué anuncio originó la
+            solicitud. Puedes consultar{" "}
+            <a
+              href="https://policies.google.com/technologies/partner-sites?hl=es"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent hover:underline font-medium"
+            >
+              cómo usa Google los datos de los sitios que utilizan sus servicios
+            </a>
+            .
+          </p>
+
+          {META_ACTIVO && (
+            <>
+              <h4 className="font-semibold text-primary mt-4">11.3. Meta Pixel y Conversions API</h4>
+              <p>
+                Miden las visitas y las solicitudes originadas en anuncios de Facebook e Instagram.
+                Cuando envías un formulario, tu teléfono, correo, nombre y ciudad se comparten con Meta
+                Platforms, Inc. transformados con hash SHA-256, junto con tu dirección IP, los datos de
+                tu navegador, los identificadores de Meta y el tipo de seguro consultado, para atribuir
+                la solicitud a la campaña correspondiente.
+              </p>
+            </>
+          )}
+
+          <h4 className="font-semibold text-primary mt-4">Cómo oponerte o desactivarlas</h4>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Mantener la sesión del usuario activa durante la navegación.</li>
-            <li>Garantizar el correcto funcionamiento de los formularios.</li>
-            <li>Recopilar datos anonimizados de rendimiento del sitio web.</li>
+            <li>Borra o bloquea las cookies y los datos del sitio en la configuración de tu navegador.</li>
+            <li>
+              Instala el{" "}
+              <a
+                href="https://tools.google.com/dlpage/gaoptout?hl=es"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline font-medium"
+              >
+                complemento de inhabilitación de Google Analytics
+              </a>
+              .
+            </li>
+            <li>
+              Ajusta los anuncios que ves en{" "}
+              <a
+                href="https://myadcenter.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline font-medium"
+              >
+                Mi Centro de Anuncios de Google
+              </a>
+              .
+            </li>
+            <li>Escríbenos a <strong>{SITE.email}</strong> para ejercer los derechos de la sección 7.</li>
           </ul>
-          <p>
-            Además, utilizamos cookies y tecnologías de medición de terceros para saber qué
-            campañas publicitarias y canales nos traen solicitudes, y para mostrar anuncios
-            relevantes:
-          </p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              <strong>Meta Pixel y Conversions API</strong> (Meta Platforms, Inc.): miden las
-              visitas y las solicitudes de cotización originadas en anuncios de Facebook e
-              Instagram. Cuando envías un formulario, tu teléfono, correo, nombre y ciudad se
-              comparten con Meta cifrados de forma irreversible (hash SHA-256), solo para atribuir
-              la solicitud a la campaña correspondiente.
-            </li>
-            <li>
-              <strong>Google Analytics 4</strong> (Google LLC): estadísticas de uso del sitio.
-            </li>
-            <li>
-              <strong>Vercel Web Analytics</strong> (Vercel, Inc.): métricas agregadas de visitas,
-              sin cookies.
-            </li>
-            <li>
-              Guardamos en tu navegador los parámetros de la campaña por la que llegaste (por
-              ejemplo utm_source o gclid) para asociarlos a tu solicitud.
-            </li>
-          </ul>
-          <p>
-            El usuario puede desactivar o borrar las cookies a través de la configuración de su
-            navegador; sin embargo, esto podría afectar la funcionalidad del sitio web.
-          </p>
+          <p>Puedes cotizar y usar el sitio aunque bloquees las cookies de medición.</p>
         </div>
       ),
     },
@@ -571,6 +712,11 @@ export default function PrivacyContent() {
             de tratamiento de datos personales.
           </p>
           <p>
+            Las bases de datos de Vantrust (solicitudes de cotización, clientes, renovaciones y
+            conversaciones de WhatsApp) estarán vigentes mientras Vantrust desarrolle su actividad de
+            intermediación de seguros. Cada dato se conserva durante los plazos de la sección 8.
+          </p>
+          <p>
             Vantrust se reserva el derecho de modificar esta política en cualquier momento. Las
             modificaciones sustanciales serán comunicadas a los titulares a través de:
           </p>
@@ -583,18 +729,21 @@ export default function PrivacyContent() {
             aceptación de la política actualizada.
           </p>
           <p className="mt-4 font-semibold text-primary">
-            Fecha de última actualización: Noviembre 2026
+            Fecha de última actualización: Diciembre 2026
           </p>
         </div>
       ),
     },
     {
-      title: "15. Contacto del Oficial de Protección de Datos",
+      title: "15. Área Responsable de la Atención de Peticiones, Consultas y Reclamos",
       content: (
         <div className="space-y-3">
+          {/* TODO(revisión legal): confirmar el cargo o persona designada y la inscripción de las
+              bases en el RNBD de la SIC, si aplica. */}
           <p>
-            Para cualquier consulta, solicitud o reclamo relacionado con el tratamiento de datos
-            personales, el titular podrá contactar al responsable del tratamiento a través de:
+            La <strong>Coordinación de Vantrust</strong> es el área responsable de atender las
+            peticiones, consultas y reclamos sobre el tratamiento de datos personales. El titular
+            podrá contactarla a través de:
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Correo electrónico:</strong> {SITE.email}</li>

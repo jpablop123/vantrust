@@ -19,7 +19,7 @@ export default function PoliticaPrivacidad() {
       <LegalLayout
         title="Política de Privacidad"
         subtitle="Tratamiento de datos personales conforme a la Ley 1581 de 2012"
-        lastUpdated="Noviembre 2026"
+        lastUpdated="Diciembre 2026"
       >
         <PrivacyContent />
       </LegalLayout>
