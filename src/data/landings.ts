@@ -31,6 +31,34 @@ export interface Beneficio {
 
 export const LANDINGS: Landing[] = [
   {
+    slug: "seguro-carro",
+    metaTitle: "Seguro de carro con asesor en toda Colombia | Vantrust",
+    metaDescription:
+      "Cotiza el seguro todo riesgo de tu carro desde cualquier ciudad de Colombia. Un asesor te escribe por WhatsApp con opciones de varias aseguradoras y te acompaña si chocas.",
+    etiqueta: "Seguro de carro · Toda Colombia",
+    titulo: "Asegura tu carro con alguien",
+    tituloDestacado: "que te contesta",
+    subtitulo:
+      "Escribe tu placa y tu WhatsApp. Un asesor de Vantrust te escribe con opciones de varias aseguradoras, estés en la ciudad que estés y sin call center.",
+    beneficios: [
+      {
+        titulo: "Asesor humano por WhatsApp",
+        texto: "Una persona con nombre te atiende, no un bot ni un formulario eterno.",
+      },
+      {
+        titulo: "Comparamos varias aseguradoras",
+        texto: "Te mostramos coberturas y precios lado a lado para que decidas.",
+      },
+      {
+        titulo: "Te acompañamos si chocas",
+        texto: "Te guiamos en la reclamación con la aseguradora de principio a fin.",
+      },
+    ],
+    form: "auto",
+    formTitulo: "Cotiza tu carro",
+    waRamo: "automoviles",
+  },
+  {
     slug: "seguro-carro-barranquilla",
     metaTitle: "Seguro de carro en Barranquilla con asesor | Vantrust",
     metaDescription:
