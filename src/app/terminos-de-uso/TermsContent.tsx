@@ -66,10 +66,10 @@ export default function TermsContent() {
               decisión de la aseguradora respecto a la póliza contratada.
             </li>
             <li>
-              El costo de las pólizas de seguros es{" "}
-              <strong>exactamente el mismo</strong> que si el usuario las adquiriera directamente con
-              la aseguradora. Vantrust recibe su remuneración a través de comisiones pagadas por las
-              aseguradoras, sin que esto represente un sobrecosto para el usuario.
+              Vantrust no cobra al usuario por su asesoría: su remuneración son las comisiones que
+              pagan las aseguradoras, así que <strong>contratar con Vantrust no le agrega un
+              sobrecosto</strong> a la póliza. El precio, las coberturas y las condiciones de cada
+              póliza los fija la aseguradora que la emite.
             </li>
           </ul>
         </div>
@@ -366,7 +366,7 @@ export default function TermsContent() {
             relacionada con el mismo objeto.
           </p>
           <p className="mt-4 font-semibold text-primary">
-            Fecha de última actualización: Noviembre 2026
+            Fecha de última actualización: Diciembre 2026
           </p>
         </div>
       ),
