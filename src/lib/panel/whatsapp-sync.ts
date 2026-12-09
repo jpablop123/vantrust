@@ -17,6 +17,14 @@ import { alertarAdmin } from "@/lib/alertas";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+// Números del equipo o de pruebas (WHATSAPP_IGNORAR="3001234567,3109876543"):
+// sus mensajes se archivan igual, pero nunca se vuelven lead ni avisan al grupo.
+function numeroIgnorado(norm: string): boolean {
+  return (process.env.WHATSAPP_IGNORAR || "")
+    .split(",")
+    .some((t) => telefonoNorm(t.trim()) === norm);
+}
+
 // Ley 1581: a quien escribe por primera vez se le pide autorización de datos.
 // Solo con WHATSAPP_PEDIR_AUTORIZACION=1 (en el ambiente publicado): así una
 // copia local del sistema nunca le escribe a un cliente real.
@@ -159,7 +167,7 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
 
   // Lead del cliente: el más reciente con ese teléfono; si no hay, se crea.
   let leadId: string | null = null;
-  if (norm.length === 10) {
+  if (norm.length === 10 && !numeroIgnorado(norm)) {
     const { data: lead } = await db
       .from("leads")
       .select("id, primer_contacto_at, etapa, referencia, autorizacion_datos")
