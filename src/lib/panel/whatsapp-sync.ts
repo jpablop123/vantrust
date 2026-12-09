@@ -19,6 +19,13 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 // Números del equipo o de pruebas (WHATSAPP_IGNORAR="3001234567,3109876543"):
 // sus mensajes se archivan igual, pero nunca se vuelven lead ni avisan al grupo.
+// Desde cuándo un chat puede volverse lead (WHATSAPP_LEADS_DESDE, fecha ISO).
+// Conversaciones viejas sin mensajes nuevos del cliente no crean leads: el
+// panel arrancó de cero el 9-dic-2026. Sin la variable, no hay límite.
+function leadsDesde(): number {
+  return Date.parse(process.env.WHATSAPP_LEADS_DESDE || "") || 0;
+}
+
 function numeroIgnorado(norm: string): boolean {
   return (process.env.WHATSAPP_IGNORAR || "")
     .split(",")
@@ -176,6 +183,9 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
       .limit(1)
       .maybeSingle();
     const primeroDelCliente = mensajes.find((m) => !m.enviado && m.texto);
+    // Para crear un lead nuevo solo cuenta lo que el cliente escribió desde el arranque.
+    const desde = leadsDesde();
+    const primeroNuevo = mensajes.find((m) => !m.enviado && m.texto && Date.parse(m.fecha) >= desde);
     if (lead) {
       leadId = lead.id as string;
       // ¿Respondió SÍ después de que se le pidió la autorización?
@@ -223,10 +233,10 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
           r.contactados++;
         }
       }
-    } else if (primeroDelCliente && (leadId = await leadYaCreado(convId, norm))) {
+    } else if (primeroNuevo && (leadId = await leadYaCreado(convId, norm))) {
       // Otra sincronización lo creó mientras se leían los mensajes: se usa ese.
-    } else if (primeroDelCliente) {
-      const ramo = ramoDeTexto(primeroDelCliente.texto);
+    } else if (primeroNuevo) {
+      const ramo = ramoDeTexto(primeroNuevo.texto);
       const { data: nuevo, error } = await db
         .from("leads")
         .insert({
@@ -234,12 +244,12 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
           nombre: (nombre || "Cliente de WhatsApp").slice(0, 120),
           telefono: norm,
           tipo_seguro: ramo,
-          mensaje: `WhatsApp: ${primeroDelCliente.texto.slice(0, 900)}`,
+          mensaje: `WhatsApp: ${primeroNuevo.texto.slice(0, 900)}`,
           fuente: "whatsapp_entrante",
           detalles: { Canal: "WhatsApp (WATI)" },
           // Escribió él por WhatsApp: la autorización (Ley 1581) se pide en la conversación.
           autorizacion_datos: false,
-          created_at: primeroDelCliente.fecha,
+          created_at: primeroNuevo.fecha,
         })
         .select("id, referencia")
         .single();
@@ -266,7 +276,7 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
           `💬 <b>Nuevo WhatsApp</b> · ${esc(nuevo.referencia as string)} · sin asesor`,
           ``,
           `<b>${esc(nombre || "Cliente")}</b> · ${esc(etiquetaRamo(ramo))}`,
-          `“${esc(primeroDelCliente.texto.slice(0, 200))}”`,
+          `“${esc(primeroNuevo.texto.slice(0, 200))}”`,
           base ? `\n👉 <a href="${base}/panel/whatsapp?chat=${encodeURIComponent(convId)}">Tomarlo en el panel</a>` : "",
         ]
           .filter(Boolean)
