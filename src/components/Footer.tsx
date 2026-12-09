@@ -59,14 +59,20 @@ export default function Footer() {
               className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-bold px-7 py-3.5 rounded-full transition-all duration-200 hover:scale-105"
             >
               <WhatsAppIcon className="w-5 h-5" />
-              Escríbenos por WhatsApp
+              <span className="flex flex-col items-start leading-tight">
+                <span>Escríbenos por WhatsApp</span>
+                <span className="text-xs font-medium text-white/80">{SITE.whatsappDisplay}</span>
+              </span>
             </a>
             <a
               href={`tel:${SITE.phoneTel}`}
               className="inline-flex items-center justify-center gap-2 border-2 border-white/20 hover:border-white/40 text-white font-medium px-7 py-3.5 rounded-full transition-all duration-200 hover:scale-105"
             >
               <Phone className="w-4 h-4" />
-              {SITE.phoneDisplay}
+              <span className="flex flex-col items-start leading-tight">
+                <span>Llamadas</span>
+                <span className="text-xs text-white/70">{SITE.phoneDisplay}</span>
+              </span>
             </a>
           </div>
         </div>
@@ -147,7 +153,7 @@ export default function Footer() {
                   <span className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0">
                     <Phone className="w-4 h-4" />
                   </span>
-                  {SITE.phoneDisplay}
+                  Llamadas: {SITE.phoneDisplay}
                 </a>
               </li>
               <li>

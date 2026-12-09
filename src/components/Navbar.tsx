@@ -44,7 +44,7 @@ export default function Navbar() {
           </a>
 
           {/* Desktop nav */}
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden xl:flex items-center gap-7">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -75,7 +75,7 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="lg:hidden p-2 relative w-10 h-10 flex items-center justify-center"
+            className="xl:hidden p-2 relative w-10 h-10 flex items-center justify-center"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Menú"
           >
@@ -96,7 +96,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="lg:hidden bg-background border-t border-primary/10"
+            className="xl:hidden bg-background border-t border-primary/10"
           >
             <div className="px-6 py-5 space-y-1">
               {navLinks.map((link) => (

@@ -91,7 +91,7 @@ function HeroCard() {
               {name}
             </span>
           ))}
-          <span className="text-accent/70 text-xs font-medium">+4 más</span>
+          <span className="text-accent/70 text-xs font-medium">+{INSURERS.length - 6} más</span>
         </div>
       </div>
     </div>

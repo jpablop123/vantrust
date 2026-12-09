@@ -42,7 +42,7 @@ export default function RamoCards({ seguro }: { seguro: Seguro }) {
     <>
       {seguro.protege && seguro.protege.length > 0 && (
         <ListCard
-          title={`¿Qué protege el seguro de ${seguro.nombre.toLowerCase()}?`}
+          title={`¿Qué protege el seguro de ${seguro.nombre === seguro.nombre.toUpperCase() ? seguro.nombre : seguro.nombre.toLowerCase()}?`}
           icon={<ShieldCheck className="w-5 h-5" />}
           items={seguro.protege}
         />

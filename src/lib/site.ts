@@ -26,10 +26,9 @@ export const SITE = {
   // Dirección (sede principal)
   address: "Calle 77b No. 59-61, oficina 612",
   // Otras sedes. La dirección se muestra solo si está escrita aquí.
-  // TODO: dirección real de las sedes de Medellín y Bogotá.
   sedes: [
-    { ciudad: "Medellín", direccion: "" },
-    { ciudad: "Bogotá", direccion: "" },
+    { ciudad: "Medellín", direccion: "Calle 8 #43C-29, El Poblado" },
+    { ciudad: "Bogotá", direccion: "Calle 44A No. 50-96, La Esmeralda" },
   ],
 
   // Horario / respuesta
@@ -50,7 +49,7 @@ export const SITE = {
 } as const;
 
 // Aseguradoras aliadas (listado oficial vigente)
-// Listado vigente (20 de noviembre de 2026). La cifra del sitio sale de
+// Listado vigente (9 de diciembre de 2026: + Positiva y Previsora, informe de Alberto Amador). La cifra del sitio sale de
 // INSURERS.length: no escribir el número a mano en ningún texto.
 export const INSURERS = [
   "Afiancol",
@@ -62,6 +61,8 @@ export const INSURERS = [
   "Global Seguros",
   "HDI Seguros",
   "Mundial Seguros",
+  "Positiva",
+  "Previsora Seguros",
   "Quálitas",
   "SBS Seguros",
   "Seguros Bolívar",

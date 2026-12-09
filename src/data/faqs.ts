@@ -21,13 +21,13 @@ export const FAQS_HOME: Faq[] = [
     cat: "General",
     question: "¿El precio es el mismo si compro a través de ustedes?",
     answer:
-      "Exactamente el mismo. Por ley, el precio del seguro es igual si lo compras directo o a través de un intermediario. La diferencia es que con nosotros tienes asesoría gratuita, comparación entre aseguradoras y alguien que te ayuda cuando necesitas usar tu póliza.",
+      "Pagas lo mismo: nuestro pago lo cubre la aseguradora. La diferencia es que con nosotros tienes asesoría gratuita, comparación entre aseguradoras y alguien que te ayuda cuando necesitas usar tu póliza.",
   },
   {
     cat: "General",
     question: "¿Cuánto tiempo toma todo el proceso?",
     answer:
-      "Cotizar te toma pocos minutos en nuestra web. Un asesor te contacta en un plazo aproximado de 1 hora en horario hábil (lunes a viernes, 8 a. m. a 5 p. m.) con opciones reales. Si decides comprar, la póliza puede quedar activa el mismo día.",
+      "Cotizar te toma pocos minutos en nuestra web. Un asesor te contacta en un plazo aproximado de 1 hora en horario hábil (lunes a viernes, 8 a. m. a 5 p. m.) con opciones reales. Si decides comprar, la fecha de inicio de la póliza la confirma cada aseguradora.",
   },
   {
     cat: "General",

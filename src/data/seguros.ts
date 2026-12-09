@@ -547,7 +547,7 @@ export const SEGUROS: Seguro[] = [
     nombre: "ARL",
     icon: "HardHat",
     descripcion:
-      "Protege a los trabajadores frente a los riesgos derivados de la actividad laboral. En Colombia la afiliación a una ARL es obligatoria para los empleadores.",
+      "Protege a los trabajadores frente a los riesgos derivados de la actividad laboral. En Colombia la afiliación a una ARL es obligatoria para los empleadores. En Vantrust somos intermediarios de Positiva, Colmena, AXA Colpatria y Seguros Bolívar.",
     protege: [
       "Accidentes de trabajo",
       "Enfermedades laborales",
