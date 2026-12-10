@@ -4,7 +4,7 @@ import { getSupabase } from "@/lib/supabase";
 import type { Miembro } from "@/lib/panel/sesion";
 import { ErrorWati, enviarTexto, watiConfigurado } from "@/lib/wati";
 import { registrarEvento } from "@/lib/panel/eventos";
-import { sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
+import { sincronizarUnaConversacion } from "@/lib/panel/whatsapp-sync";
 
 // Bandeja compartida de WhatsApp: todos los asesores ven los chats. El lead de
 // cada cliente lo crea la sincronización apenas escribe (whatsapp-sync.ts); el
@@ -108,7 +108,7 @@ export async function enviarDesdePanel(yo: Miembro, target: string, texto: strin
       .eq("id", conv.lead_id);
     await registrarEvento({ leadId: conv.lead_id as string, asesorId: yo.id, tipo: "whatsapp", nota: texto.slice(0, 500), detalle: { via: "panel" } });
   }
-  after(() => sincronizarWhatsApp(0, true).catch(() => {}));
+  after(() => sincronizarUnaConversacion(conv.id as string).catch(() => {}));
   return { ok: "Enviado" };
 }
 

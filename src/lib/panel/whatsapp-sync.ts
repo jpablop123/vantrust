@@ -3,7 +3,7 @@ import { getSupabase } from "@/lib/supabase";
 import { enviarTelegram } from "@/lib/telegram";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { ramoDeTexto } from "@/lib/panel/whatsapp-leads";
-import { ErrorWati, enviarTexto, mensajesDe, telefonoDeContacto, telefonoNorm, todasLasConversaciones, watiConfigurado } from "@/lib/wati";
+import { ErrorWati, enviarTexto, mensajesDe, telefonoDeContacto, telefonoNorm, todasLasConversaciones, watiConfigurado, type MensajeWati } from "@/lib/wati";
 import { alertarAdmin } from "@/lib/alertas";
 
 // Sincronización de WhatsApp (WATI) con la base de datos. Para que nada de lo
@@ -13,13 +13,15 @@ import { alertarAdmin } from "@/lib/alertas";
 //     asesor hasta que alguien lo toma en la pestaña WhatsApp; se avisa al equipo.
 //  3. Marca el lead como contactado cuando la empresa le responde, desde el
 //     panel o desde WATI.
-// La corren el cron de cada minuto, el webhook de WATI y el envío desde el panel.
-//
-// Cuidado con el cupo de la API de WATI (se agotó el 9-dic-2026 con 429
-// "API usage limit exceeded"): cada pasada lista todas las conversaciones, así
-// que entre una y otra hay una pausa global (PAUSA_SEG) para todas las copias
-// del servidor; si WATI responde 429 se espera ESPERA_429_SEG antes de volver
-// a intentar. Una conversación solo se vuelve a leer si cambió en WATI.
+// Cupo de la API de WATI: es mensual (Growth 10.000 llamadas) y se agotó el
+// 9-dic-2026 revisando cada minuto. Por eso:
+//  - Lo normal entra por el webhook de WATI (guardarDesdeWebhook): el aviso
+//    trae el mensaje y se guarda sin llamar a la API.
+//  - La revisión completa (lista de conversaciones + las que cambiaron) es
+//    solo un respaldo: el cron la intenta cada minuto pero corre como mucho
+//    cada WHATSAPP_REVISAR_CADA_MIN (30 por defecto) entre todas las copias.
+//  - Después de enviar desde el panel se lee solo esa conversación (1 llamada).
+//  - Si WATI responde 429, nadie le vuelve a pedir nada en ESPERA_429_SEG.
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -68,7 +70,7 @@ const CANDADO = "whatsapp_sync";
 const CANDADO_SEG = 360;
 const RENOVAR_CADA_MS = 60_000;
 const PAUSA = "whatsapp_sync_pausa";
-const PAUSA_SEG = 50;
+const PAUSA_SEG = Math.max(50, (Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 30) * 60 - 10);
 const ESPERA_429_SEG = 15 * 60;
 
 export interface ResumenSync {
@@ -82,17 +84,16 @@ export interface ResumenSync {
 }
 
 /**
- * Corre la sincronización. Si ya hay una en curso, espera esa; como mucho una
- * cada `cadaMs` en esta copia y una cada PAUSA_SEG entre todas. `forzar` se
- * salta la pausa normal (justo después de enviar un mensaje), no la de un 429.
+ * Revisión completa de respaldo. Si ya hay una en curso, espera esa; como
+ * mucho una cada `cadaMs` en esta copia y una cada PAUSA_SEG entre todas.
  */
-export function sincronizarWhatsApp(cadaMs = 8_000, forzar = false): Promise<ResumenSync> {
+export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
   const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
   if (!watiConfigurado() || !getSupabase()) return Promise.resolve(vacio);
   if (corriendo) return corriendo;
   if (Date.now() - ultima < cadaMs) return Promise.resolve(vacio);
   ultima = Date.now();
-  corriendo = conCandado(vacio, forzar)
+  corriendo = conCandado(vacio, (renovar) => correr(renovar))
     .catch(async (e) => {
       await alertarAdmin("WhatsApp: la sincronización con WATI falló", e);
       throw e;
@@ -103,15 +104,19 @@ export function sincronizarWhatsApp(cadaMs = 8_000, forzar = false): Promise<Res
   return corriendo;
 }
 
+/** true si WATI dijo 429 hace poco: entonces no se le pide nada. */
+async function en429(): Promise<boolean> {
+  const { data: actual } = await getSupabase()!.from("bloqueos").select("hasta, dueno").eq("nombre", PAUSA).maybeSingle();
+  return Boolean(actual && actual.dueno === DUENO_429 && Date.parse(actual.hasta as string) > Date.now());
+}
+
 /**
- * Pausa global entre pasadas. La pausa normal se toma al empezar (dura
- * PAUSA_SEG); la de un 429 lleva dueño "429" y también frena los forzados.
+ * Pausa global entre revisiones completas: se toma al empezar y dura
+ * PAUSA_SEG. La de un 429 lleva dueño DUENO_429 y frena también lo demás.
  */
 async function enPausaLibre(dueno: string, forzar: boolean): Promise<boolean> {
   const db = getSupabase()!;
-  const { data: actual } = await db.from("bloqueos").select("hasta, dueno").eq("nombre", PAUSA).maybeSingle();
-  const vigente = actual && Date.parse(actual.hasta as string) > Date.now();
-  if (vigente && actual.dueno === DUENO_429) return false;
+  if (await en429()) return false;
   if (forzar) return true;
   const { data, error } = await db.rpc("tomar_bloqueo", { p_nombre: PAUSA, p_segundos: PAUSA_SEG, p_dueno: dueno });
   if (error) {
@@ -140,7 +145,11 @@ async function tomarCandado(dueno: string): Promise<boolean> {
   return data;
 }
 
-async function conCandado(vacio: ResumenSync, forzar: boolean): Promise<ResumenSync> {
+async function conCandado(
+  vacio: ResumenSync,
+  trabajo: (renovar: () => Promise<void>) => Promise<ResumenSync>,
+  forzar = false
+): Promise<ResumenSync> {
   const dueno = crypto.randomUUID();
   if (!(await enPausaLibre(dueno, forzar))) return { ...vacio, enOtraCopia: true };
   if (!(await tomarCandado(dueno))) return { ...vacio, enOtraCopia: true };
@@ -151,7 +160,7 @@ async function conCandado(vacio: ResumenSync, forzar: boolean): Promise<ResumenS
     await tomarCandado(dueno);
   };
   try {
-    return await correr(renovar);
+    return await trabajo(renovar);
   } catch (e) {
     // Cupo de WATI agotado: nadie vuelve a pedir nada en un buen rato.
     if (e instanceof ErrorWati && e.status === 429) await pausar(ESPERA_429_SEG, "429");
@@ -160,6 +169,97 @@ async function conCandado(vacio: ResumenSync, forzar: boolean): Promise<ResumenS
     const { error } = await getSupabase()!.rpc("soltar_bloqueo", { p_nombre: CANDADO, p_dueno: dueno });
     if (error) console.error("WhatsApp sync: no se pudo soltar el candado (vence solo):", error.message);
   }
+}
+
+/**
+ * Después de enviar desde el panel: lee solo esa conversación (1 llamada) para
+ * que el mensaje aparezca enseguida. El teléfono sale de lo ya guardado.
+ */
+export async function sincronizarUnaConversacion(convId: string): Promise<void> {
+  if (!watiConfigurado() || !getSupabase()) return;
+  const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
+  await conCandado(
+    vacio,
+    async () => {
+      const r = { ...vacio, conversaciones: 1, revisadas: 1 };
+      const { data: g } = await getSupabase()!
+        .from("whatsapp_conversaciones")
+        .select("telefono_norm, nombre, ultimo_at")
+        .eq("id", convId)
+        .maybeSingle();
+      const hasta = g?.ultimo_at ? Date.parse(g.ultimo_at as string) : 0;
+      const mensajes = (await mensajesDe(convId, { paginas: 1, hasta })).filter((m) => !hasta || Date.parse(m.fecha) >= hasta - 1000);
+      if (mensajes.length) await procesarMensajes(convId, (g?.telefono_norm as string) || "", (g?.nombre as string) || "", mensajes, r, hasta, new Date().toISOString());
+      return r;
+    },
+    true
+  );
+}
+
+/** Lo que trae un aviso del webhook de WATI (solo los campos que se usan). */
+export interface AvisoWati {
+  eventType?: string;
+  id?: string;
+  whatsappMessageId?: string;
+  conversationId?: string;
+  waId?: string;
+  senderName?: string;
+  text?: string | null;
+  type?: string;
+  owner?: boolean;
+  created?: string;
+  timestamp?: string | number;
+  operatorName?: string | null;
+  statusString?: string | null;
+}
+
+const EVENTOS_RECIBIDO = new Set(["message", "newContactMessageReceived"]);
+const EVENTOS_ENVIADO = new Set(["sessionMessageSent", "sessionMessageSent_v2", "templateMessageSent", "templateMessageSent_v2"]);
+
+/**
+ * Guarda el mensaje que trae un aviso del webhook, sin llamar a la API de WATI.
+ * Devuelve false si el aviso no es un mensaje (estados, etc.) o le faltan datos.
+ */
+export async function guardarDesdeWebhook(a: AvisoWati): Promise<boolean> {
+  const tipoEvento = a.eventType || "";
+  const recibido = EVENTOS_RECIBIDO.has(tipoEvento);
+  if (!recibido && !EVENTOS_ENVIADO.has(tipoEvento)) return false;
+  const convId = a.conversationId;
+  const id = a.id || a.whatsappMessageId;
+  if (!convId || !id || !getSupabase()) return false;
+
+  const ts = typeof a.timestamp === "number" || /^\d+$/.test(String(a.timestamp ?? "")) ? new Date(Number(a.timestamp) * 1000).toISOString() : "";
+  const fecha = a.created || ts || (a.timestamp ? String(a.timestamp) : "") || new Date().toISOString();
+  const mensaje: MensajeWati = {
+    id,
+    texto: a.text ?? "",
+    tipo: a.type || "text",
+    enviado: recibido ? false : a.owner ?? true,
+    fecha: Number.isNaN(Date.parse(fecha)) ? new Date().toISOString() : new Date(fecha).toISOString(),
+    estado: a.statusString ?? null,
+    operador: a.operatorName ?? null,
+    evento: "message",
+    error: null,
+  };
+
+  const db = getSupabase()!;
+  const { data: g } = await db.from("whatsapp_conversaciones").select("telefono_norm, nombre, ultimo_at").eq("id", convId).maybeSingle();
+  const norm = telefonoNorm(a.waId || "") || ((g?.telefono_norm as string) || "");
+  // El nombre del contacto solo viene en lo que escribe el cliente.
+  const nombre = (recibido ? a.senderName : "") || (g?.nombre as string) || "";
+  const hasta = g?.ultimo_at ? Date.parse(g.ultimo_at as string) : 0;
+  const r: ResumenSync = { conversaciones: 1, revisadas: 1, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
+
+  // Mismo candado que la revisión completa: dos avisos del mismo cliente nuevo
+  // no deben crear dos leads. Si está ocupado, se reintenta unos segundos.
+  const dueno = crypto.randomUUID();
+  for (let i = 0; i < 10 && !(await tomarCandado(dueno)); i++) await new Promise((ok) => setTimeout(ok, 1500));
+  try {
+    await procesarMensajes(convId, norm, nombre, [mensaje], r, hasta, new Date().toISOString());
+  } finally {
+    await getSupabase()!.rpc("soltar_bloqueo", { p_nombre: CANDADO, p_dueno: dueno });
+  }
+  return true;
 }
 
 async function correr(renovar: () => Promise<void>): Promise<ResumenSync> {
@@ -234,14 +334,32 @@ async function sincronizarConversacion(
     return;
   }
   const telefono = contactoId ? await telefonoDeContacto(contactoId) : "";
-  const norm = telefonoNorm(telefono);
+  await procesarMensajes(convId, telefonoNorm(telefono), nombre, mensajes, r, guardadoHasta, actualizadoWati);
+}
+
+/**
+ * Archiva mensajes de una conversación, crea o actualiza el lead y el resumen
+ * de la bandeja. `guardadoHasta` definido = solo llegan los mensajes nuevos
+ * (lo anterior ya está en la base y se respeta).
+ */
+async function procesarMensajes(
+  convId: string,
+  norm: string,
+  nombre: string,
+  mensajes: MensajeWati[],
+  r: ResumenSync,
+  guardadoHasta: number | undefined,
+  actualizadoWati: string | null
+) {
+  const db = getSupabase()!;
+  const incremental = guardadoHasta !== undefined;
 
   // Lead del cliente: el más reciente con ese teléfono; si no hay, se crea.
   let leadId: string | null = null;
   if (norm.length === 10 && !numeroIgnorado(norm)) {
     const { data: lead } = await db
       .from("leads")
-      .select("id, primer_contacto_at, etapa, referencia, autorizacion_datos")
+      .select("id, primer_contacto_at, etapa, referencia, autorizacion_datos, created_at")
       .eq("telefono_norm", norm)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -275,8 +393,10 @@ async function sincronizarConversacion(
         }
       }
       // ¿La empresa ya le respondió? Primer mensaje enviado después del primero del cliente.
-      if (!lead.primer_contacto_at && primeroDelCliente) {
-        const respuesta = mensajes.find((m) => m.enviado && Date.parse(m.fecha) >= Date.parse(primeroDelCliente.fecha));
+      // Si solo llegaron mensajes nuevos, lo del cliente pudo quedar antes: cuenta desde que existe el lead.
+      const desdeCliente = primeroDelCliente?.fecha ?? (incremental ? (lead.created_at as string) : null);
+      if (!lead.primer_contacto_at && desdeCliente) {
+        const respuesta = mensajes.find((m) => m.enviado && Date.parse(m.fecha) >= Date.parse(desdeCliente));
         if (respuesta) {
           await db
             .from("leads")
@@ -369,26 +489,36 @@ async function sincronizarConversacion(
   if (error) throw new Error(`guardar mensajes: ${error.message}`);
 
   // Resumen para la bandeja: último mensaje y desde cuándo espera el cliente.
-  const ultimo = mensajes[mensajes.length - 1];
+  const previa = incremental
+    ? (await db.from("whatsapp_conversaciones").select("respondida, ultimo_texto, ultimo_enviado, ultimo_at, esperando_desde").eq("id", convId).maybeSingle()).data
+    : null;
+  let ultimo = mensajes[mensajes.length - 1];
+  // Un aviso que llega tarde no reemplaza a un mensaje más nuevo ya guardado.
+  const previoMasNuevo = Boolean(previa?.ultimo_at && Date.parse(previa.ultimo_at as string) > Date.parse(ultimo.fecha));
+  if (previoMasNuevo) {
+    ultimo = { ...ultimo, texto: (previa!.ultimo_texto as string) ?? "", enviado: Boolean(previa!.ultimo_enviado), fecha: previa!.ultimo_at as string };
+  }
   let esperandoDesde: string | null = null;
-  if (!ultimo.enviado) {
+  if (previoMasNuevo) {
+    esperandoDesde = (previa!.esperando_desde as string | null) ?? null;
+  } else if (!ultimo.enviado) {
     const ultimoEnviado = [...mensajes].reverse().find((m) => m.enviado);
     const corte = ultimoEnviado ? Date.parse(ultimoEnviado.fecha) : -Infinity;
     esperandoDesde = mensajes.find((m) => !m.enviado && Date.parse(m.fecha) > corte)?.fecha ?? ultimo.fecha;
+    // Seguía esperando desde antes y nadie le ha respondido: se conserva esa hora.
+    if (!ultimoEnviado && previa?.esperando_desde && previa.ultimo_enviado === false) esperandoDesde = previa.esperando_desde as string;
   }
   const primeroCliente = mensajes.find((m) => !m.enviado);
   let respondida = Boolean(primeroCliente && mensajes.some((m) => m.enviado && Date.parse(m.fecha) >= Date.parse(primeroCliente.fecha)));
   // Si en esta pasada solo se leyeron los mensajes nuevos, se conserva lo que ya se sabía.
-  if (!respondida && guardadoHasta) {
-    const { data: previa } = await db.from("whatsapp_conversaciones").select("respondida").eq("id", convId).maybeSingle();
-    respondida = Boolean(previa?.respondida) || mensajes.some((m) => m.enviado);
-  }
+  if (!respondida && incremental) respondida = Boolean(previa?.respondida) || mensajes.some((m) => m.enviado);
   const { error: e2 } = await db.from("whatsapp_conversaciones").upsert(
     {
       id: convId,
       telefono_norm: norm || null,
       nombre: nombre || null,
-      lead_id: leadId,
+      // Sin teléfono en esta pasada no se sabe el lead: se deja el que tenía.
+      ...(leadId || !incremental ? { lead_id: leadId } : {}),
       ultimo_texto: (ultimo.texto || `[${ultimo.tipo}]`).slice(0, 300),
       ultimo_enviado: ultimo.enviado,
       ultimo_at: ultimo.fecha,
