@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { after } from "next/server";
 import { ArrowLeft, CheckCheck, Check, Clock3, Lock, MessageCircle, Search, TriangleAlert } from "lucide-react";
 import { exigirMiembro } from "@/lib/panel/sesion";
 import { conversacionesBandeja, mensajesDeChat, type Conversacion } from "@/lib/panel/whatsapp-bandeja";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { watiConfigurado } from "@/lib/wati";
-import { sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
 import BarraPanel from "@/components/panel/BarraPanel";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
 import Redactor, { Refrescar, TomarCliente } from "@/components/panel/whatsapp/Redactor";
@@ -98,8 +96,8 @@ export default async function WhatsAppPage({
     );
   }
 
-  // Trae lo nuevo de WATI después de responder: la página no espera a WATI.
-  after(() => sincronizarWhatsApp().catch((e) => console.error("WhatsApp sync:", e)));
+  // La página solo lee la base: el cron de cada minuto trae lo nuevo de WATI.
+  // (Antes sincronizaba en cada recarga, cada 15 s, y agotó el cupo de la API.)
 
   const conversaciones = await conversacionesBandeja();
 

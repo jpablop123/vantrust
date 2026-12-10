@@ -3,7 +3,7 @@ import { getSupabase } from "@/lib/supabase";
 import { enviarTelegram } from "@/lib/telegram";
 import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { ramoDeTexto } from "@/lib/panel/whatsapp-leads";
-import { enviarTexto, mensajesDe, telefonoDeContacto, telefonoNorm, todasLasConversaciones, watiConfigurado } from "@/lib/wati";
+import { ErrorWati, enviarTexto, mensajesDe, telefonoDeContacto, telefonoNorm, todasLasConversaciones, watiConfigurado } from "@/lib/wati";
 import { alertarAdmin } from "@/lib/alertas";
 
 // Sincronización de WhatsApp (WATI) con la base de datos. Para que nada de lo
@@ -13,7 +13,13 @@ import { alertarAdmin } from "@/lib/alertas";
 //     asesor hasta que alguien lo toma en la pestaña WhatsApp; se avisa al equipo.
 //  3. Marca el lead como contactado cuando la empresa le responde, desde el
 //     panel o desde WATI.
-// La corren: el cron de cada minuto, el webhook de WATI y el panel al abrirse.
+// La corren el cron de cada minuto, el webhook de WATI y el envío desde el panel.
+//
+// Cuidado con el cupo de la API de WATI (se agotó el 9-dic-2026 con 429
+// "API usage limit exceeded"): cada pasada lista todas las conversaciones, así
+// que entre una y otra hay una pausa global (PAUSA_SEG) para todas las copias
+// del servidor; si WATI responde 429 se espera ESPERA_429_SEG antes de volver
+// a intentar. Una conversación solo se vuelve a leer si cambió en WATI.
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -61,6 +67,9 @@ let ultima = 0;
 const CANDADO = "whatsapp_sync";
 const CANDADO_SEG = 360;
 const RENOVAR_CADA_MS = 60_000;
+const PAUSA = "whatsapp_sync_pausa";
+const PAUSA_SEG = 50;
+const ESPERA_429_SEG = 15 * 60;
 
 export interface ResumenSync {
   conversaciones: number;
@@ -72,14 +81,18 @@ export interface ResumenSync {
   enOtraCopia?: boolean;
 }
 
-/** Corre la sincronización. Si ya hay una en curso, espera esa; como mucho una cada `cadaMs`. */
-export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
+/**
+ * Corre la sincronización. Si ya hay una en curso, espera esa; como mucho una
+ * cada `cadaMs` en esta copia y una cada PAUSA_SEG entre todas. `forzar` se
+ * salta la pausa normal (justo después de enviar un mensaje), no la de un 429.
+ */
+export function sincronizarWhatsApp(cadaMs = 8_000, forzar = false): Promise<ResumenSync> {
   const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
   if (!watiConfigurado() || !getSupabase()) return Promise.resolve(vacio);
   if (corriendo) return corriendo;
   if (Date.now() - ultima < cadaMs) return Promise.resolve(vacio);
   ultima = Date.now();
-  corriendo = conCandado(vacio)
+  corriendo = conCandado(vacio, forzar)
     .catch(async (e) => {
       await alertarAdmin("WhatsApp: la sincronización con WATI falló", e);
       throw e;
@@ -88,6 +101,33 @@ export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
       corriendo = null;
     });
   return corriendo;
+}
+
+/**
+ * Pausa global entre pasadas. La pausa normal se toma al empezar (dura
+ * PAUSA_SEG); la de un 429 lleva dueño "429" y también frena los forzados.
+ */
+async function enPausaLibre(dueno: string, forzar: boolean): Promise<boolean> {
+  const db = getSupabase()!;
+  const { data: actual } = await db.from("bloqueos").select("hasta, dueno").eq("nombre", PAUSA).maybeSingle();
+  const vigente = actual && Date.parse(actual.hasta as string) > Date.now();
+  if (vigente && actual.dueno === DUENO_429) return false;
+  if (forzar) return true;
+  const { data, error } = await db.rpc("tomar_bloqueo", { p_nombre: PAUSA, p_segundos: PAUSA_SEG, p_dueno: dueno });
+  if (error) {
+    console.error("WhatsApp sync: no se pudo consultar la pausa:", error.message);
+    return true;
+  }
+  return data === true;
+}
+
+const DUENO_429 = "00000000-0000-0000-0000-000000000429";
+
+async function pausar(segundos: number, motivo: "429") {
+  const { error } = await getSupabase()!
+    .from("bloqueos")
+    .upsert({ nombre: PAUSA, hasta: new Date(Date.now() + segundos * 1000).toISOString(), dueno: motivo === "429" ? DUENO_429 : null }, { onConflict: "nombre" });
+  if (error) console.error("WhatsApp sync: no se pudo guardar la pausa:", error.message);
 }
 
 /** true si el candado es nuestro. Si la base no responde a esto, se sigue (el freno en memoria queda). */
@@ -100,8 +140,9 @@ async function tomarCandado(dueno: string): Promise<boolean> {
   return data;
 }
 
-async function conCandado(vacio: ResumenSync): Promise<ResumenSync> {
+async function conCandado(vacio: ResumenSync, forzar: boolean): Promise<ResumenSync> {
   const dueno = crypto.randomUUID();
+  if (!(await enPausaLibre(dueno, forzar))) return { ...vacio, enOtraCopia: true };
   if (!(await tomarCandado(dueno))) return { ...vacio, enOtraCopia: true };
   let renovado = Date.now();
   const renovar = async () => {
@@ -111,6 +152,10 @@ async function conCandado(vacio: ResumenSync): Promise<ResumenSync> {
   };
   try {
     return await correr(renovar);
+  } catch (e) {
+    // Cupo de WATI agotado: nadie vuelve a pedir nada en un buen rato.
+    if (e instanceof ErrorWati && e.status === 429) await pausar(ESPERA_429_SEG, "429");
+    throw e;
   } finally {
     const { error } = await getSupabase()!.rpc("soltar_bloqueo", { p_nombre: CANDADO, p_dueno: dueno });
     if (error) console.error("WhatsApp sync: no se pudo soltar el candado (vence solo):", error.message);
@@ -127,18 +172,23 @@ async function correr(renovar: () => Promise<void>): Promise<ResumenSync> {
   // Solo se piden los mensajes de las conversaciones que cambiaron en WATI.
   const { data: resumenes } = await db
     .from("whatsapp_conversaciones")
-    .select("id, ultimo_at")
+    .select("id, ultimo_at, actualizado_wati")
     .in("id", conversaciones.map((c) => c.id));
-  const ultimoGuardado = new Map((resumenes ?? []).map((g) => [g.id as string, Date.parse(g.ultimo_at as string)]));
+  // Se compara con la fecha de WATI que se guardó la última vez (no con la del
+  // último mensaje: WATI la mueve también por estados, asignaciones, etc.).
+  const guardadas = new Map((resumenes ?? []).map((g) => [g.id as string, g]));
 
   for (const conv of conversaciones) {
-    const guardado = ultimoGuardado.get(conv.id);
-    if (guardado && conv.actualizado && Date.parse(conv.actualizado) <= guardado + 1000) continue;
+    const g = guardadas.get(conv.id);
+    const vistoWati = g?.actualizado_wati ? Date.parse(g.actualizado_wati as string) : NaN;
+    if (g && conv.actualizado && Date.parse(conv.actualizado) <= vistoWati) continue;
+    const guardado = g?.ultimo_at ? Date.parse(g.ultimo_at as string) : undefined;
     r.revisadas++;
     await renovar();
     try {
-      await sincronizarConversacion(conv.id, conv.contactoId, conv.nombre, r, guardado);
+      await sincronizarConversacion(conv.id, conv.contactoId, conv.nombre, r, guardado, conv.actualizado);
     } catch (e) {
+      if (e instanceof ErrorWati && e.status === 429) throw e;
       console.error("WhatsApp sync conversación", conv.id, e);
       await alertarAdmin("WhatsApp: no se pudo guardar una conversación", e);
     }
@@ -164,11 +214,25 @@ async function leadYaCreado(convId: string, norm: string): Promise<string | null
   return (lead?.id as string | undefined) ?? null;
 }
 
-async function sincronizarConversacion(convId: string, contactoId: string | null, nombre: string, r: ResumenSync, guardadoHasta?: number) {
+async function sincronizarConversacion(
+  convId: string,
+  contactoId: string | null,
+  nombre: string,
+  r: ResumenSync,
+  guardadoHasta: number | undefined,
+  actualizadoWati: string | null
+) {
   const db = getSupabase()!;
   // Hasta 10 páginas de 100 hacia atrás, o hasta lo que ya estaba guardado.
   const mensajes = await mensajesDe(convId, { paginas: 10, hasta: guardadoHasta });
-  if (!mensajes.length) return;
+  if (!mensajes.length) {
+    // Sin mensajes: se anota igual para no volver a pedirla hasta que cambie.
+    const { error } = await db
+      .from("whatsapp_conversaciones")
+      .upsert({ id: convId, nombre: nombre || null, actualizado_wati: actualizadoWati, sincronizado_at: new Date().toISOString() }, { onConflict: "id" });
+    if (error) throw new Error(`guardar conversación vacía: ${error.message}`);
+    return;
+  }
   const telefono = contactoId ? await telefonoDeContacto(contactoId) : "";
   const norm = telefonoNorm(telefono);
 
@@ -330,7 +394,7 @@ async function sincronizarConversacion(convId: string, contactoId: string | null
       ultimo_at: ultimo.fecha,
       esperando_desde: esperandoDesde,
       respondida,
-      actualizado_wati: new Date().toISOString(),
+      actualizado_wati: actualizadoWati,
       sincronizado_at: new Date().toISOString(),
     },
     { onConflict: "id" }

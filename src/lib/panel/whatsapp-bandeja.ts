@@ -42,6 +42,7 @@ export async function conversacionesBandeja(): Promise<Conversacion[]> {
     .select(
       "id, telefono_norm, nombre, ultimo_texto, ultimo_enviado, ultimo_at, esperando_desde, respondida, lead:leads(id, referencia, tipo_seguro, asignado_a, primer_contacto_at, asesor:asesores!leads_asignado_a_fkey(nombre))"
     )
+    .not("ultimo_at", "is", null)
     .order("ultimo_at", { ascending: false })
     .limit(500);
   return (data ?? []) as unknown as Conversacion[];

@@ -108,7 +108,7 @@ export async function enviarDesdePanel(yo: Miembro, target: string, texto: strin
       .eq("id", conv.lead_id);
     await registrarEvento({ leadId: conv.lead_id as string, asesorId: yo.id, tipo: "whatsapp", nota: texto.slice(0, 500), detalle: { via: "panel" } });
   }
-  after(() => sincronizarWhatsApp(0).catch(() => {}));
+  after(() => sincronizarWhatsApp(0, true).catch(() => {}));
   return { ok: "Enviado" };
 }
 
