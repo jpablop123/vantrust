@@ -17,11 +17,12 @@ import { alertarAdmin } from "@/lib/alertas";
 // 9-dic-2026 revisando cada minuto. Por eso:
 //  - Lo normal entra por el webhook de WATI (guardarDesdeWebhook): el aviso
 //    trae el mensaje y se guarda sin llamar a la API.
-//  - La revisión completa (lista de conversaciones + las que cambiaron) está
-//    APAGADA: la API solo se usa cuando alguien escribe (pedir autorización)
-//    o cuando el equipo envía desde el panel. Para prenderla como respaldo,
-//    WHATSAPP_REVISAR_CADA_MIN=<minutos> en Vercel: corre solo en horario
-//    hábil (L–V, 8 a. m.–6 p. m. Bogotá) y como mucho con esa frecuencia.
+//  - Fuera de eso, la API solo se usa cuando alguien escribe (pedir
+//    autorización) o cuando el equipo envía desde el panel.
+//  - Revisión completa de respaldo (lista de conversaciones + las que
+//    cambiaron) UNA VEZ AL DÍA: la primera vez que corre el cron en horario
+//    hábil (L–V desde las 8 a. m. Bogotá). WHATSAPP_REVISAR_CADA_MIN cambia la
+//    frecuencia (en minutos); 0 la apaga.
 //  - Lo que se envía desde el panel también llega por el webhook
 //    (sessionMessageSent): no se vuelve a leer de la API.
 //  - Si WATI responde 429, nadie le vuelve a pedir nada en ESPERA_429_SEG.
@@ -73,7 +74,7 @@ const CANDADO = "whatsapp_sync";
 const CANDADO_SEG = 360;
 const RENOVAR_CADA_MS = 60_000;
 const PAUSA = "whatsapp_sync_pausa";
-const REVISAR_CADA_MIN = Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 0;
+const REVISAR_CADA_MIN = Number(process.env.WHATSAPP_REVISAR_CADA_MIN ?? 24 * 60) || 0;
 const PAUSA_SEG = Math.max(50, REVISAR_CADA_MIN * 60 - 10);
 
 /** Lunes a viernes de 8 a. m. a 6 p. m. en Bogotá (UTC-5, sin horario de verano). */
