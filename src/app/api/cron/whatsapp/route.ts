@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cronAutorizado } from "@/lib/cron-auth";
-import { sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
+import { esLimiteWati, sincronizarWhatsApp } from "@/lib/panel/whatsapp-sync";
 import { alertarAdmin } from "@/lib/alertas";
 
 // Cada minuto (pg_cron en Supabase, como leads-sin-atender): guarda los
@@ -15,8 +15,10 @@ export async function GET(req: NextRequest) {
   try {
     return NextResponse.json(await sincronizarWhatsApp(0));
   } catch (e) {
+    // Límite de WATI: ya avisado una vez al día y en pausa; no es una falla nueva.
+    if (esLimiteWati(e)) return NextResponse.json({ limiteWati: true });
     console.error("cron whatsapp:", e);
-    await alertarAdmin("Proceso de WhatsApp (cada minuto)", e);
+    await alertarAdmin("Proceso de WhatsApp (respaldo)", e);
     return NextResponse.json({ error: "Error sincronizando WhatsApp" }, { status: 500 });
   }
 }

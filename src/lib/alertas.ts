@@ -13,16 +13,16 @@ const ultimos = new Map<string, number>();
 const CADA_MS = 30 * 60_000;
 
 /** true si esta falla puede avisarse ahora (nadie la avisó en los últimos 30 min). */
-async function tocaAvisar(clave: string): Promise<boolean> {
+async function tocaAvisar(clave: string, cadaMs = CADA_MS): Promise<boolean> {
   const ahora = Date.now();
   // Primero la memoria: evita ir a la base por cada repetición en esta copia.
-  if (ahora - (ultimos.get(clave) ?? 0) < CADA_MS) return false;
+  if (ahora - (ultimos.get(clave) ?? 0) < cadaMs) return false;
   ultimos.set(clave, ahora);
   const db = getSupabase();
   if (!db) return true;
   try {
     const { data, error } = await db
-      .rpc("tomar_bloqueo", { p_nombre: `alerta:${clave}`.slice(0, 300), p_segundos: CADA_MS / 1000 })
+      .rpc("tomar_bloqueo", { p_nombre: `alerta:${clave}`.slice(0, 300), p_segundos: Math.round(cadaMs / 1000) })
       .abortSignal(AbortSignal.timeout(3_000));
     if (!error && typeof data === "boolean") return data;
   } catch {
@@ -33,8 +33,9 @@ async function tocaAvisar(clave: string): Promise<boolean> {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export async function alertarAdmin(clave: string, detalle: unknown): Promise<void> {
-  if (!(await tocaAvisar(clave))) {
+/** `cadaMs`: cada cuánto se puede repetir este aviso (30 min por defecto). */
+export async function alertarAdmin(clave: string, detalle: unknown, cadaMs = CADA_MS): Promise<void> {
+  if (!(await tocaAvisar(clave, cadaMs))) {
     console.error(`[alerta, ya avisada] ${clave}:`, detalle);
     return;
   }

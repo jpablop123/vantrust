@@ -72,6 +72,14 @@ const RENOVAR_CADA_MS = 60_000;
 const PAUSA = "whatsapp_sync_pausa";
 const PAUSA_SEG = Math.max(50, (Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 30) * 60 - 10);
 const ESPERA_429_SEG = 15 * 60;
+// Cupo del mes agotado ("API usage limit exceeded"): no vuelve solo en minutos.
+const ESPERA_CUPO_SEG = 6 * 60 * 60;
+
+/** 429 de WATI. Con `cupo` true es el cupo mensual, no un exceso de velocidad. */
+export function esLimiteWati(e: unknown): e is ErrorWati {
+  return e instanceof ErrorWati && e.status === 429;
+}
+const esCupoAgotado = (e: ErrorWati) => /usage limit/i.test(e.message);
 
 export interface ResumenSync {
   conversaciones: number;
@@ -95,7 +103,8 @@ export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
   ultima = Date.now();
   corriendo = conCandado(vacio, (renovar) => correr(renovar))
     .catch(async (e) => {
-      await alertarAdmin("WhatsApp: la sincronización con WATI falló", e);
+      // El 429 ya se avisó (una vez al día) donde se detectó.
+      if (!esLimiteWati(e)) await alertarAdmin("WhatsApp: la sincronización con WATI falló", e);
       throw e;
     })
     .finally(() => {
@@ -162,8 +171,17 @@ async function conCandado(
   try {
     return await trabajo(renovar);
   } catch (e) {
-    // Cupo de WATI agotado: nadie vuelve a pedir nada en un buen rato.
-    if (e instanceof ErrorWati && e.status === 429) await pausar(ESPERA_429_SEG, "429");
+    // Límite de WATI: nadie vuelve a pedir nada en un buen rato, y se avisa una vez al día.
+    if (esLimiteWati(e)) {
+      const cupo = esCupoAgotado(e);
+      await pausar(cupo ? ESPERA_CUPO_SEG : ESPERA_429_SEG, "429");
+      if (cupo)
+        await alertarAdmin(
+          "WhatsApp: se acabó el cupo del mes de la API de WATI",
+          "Los mensajes nuevos siguen entrando al panel por el webhook (si está configurado en WATI). La revisión de respaldo se reintenta cada 6 horas. El cupo vuelve el día 1 del mes o ampliando el plan de WATI.",
+          24 * 60 * 60_000
+        );
+    }
     throw e;
   } finally {
     const { error } = await getSupabase()!.rpc("soltar_bloqueo", { p_nombre: CANDADO, p_dueno: dueno });
