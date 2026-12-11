@@ -17,11 +17,11 @@ import { alertarAdmin } from "@/lib/alertas";
 // 9-dic-2026 revisando cada minuto. Por eso:
 //  - Lo normal entra por el webhook de WATI (guardarDesdeWebhook): el aviso
 //    trae el mensaje y se guarda sin llamar a la API.
-//  - La revisión completa (lista de conversaciones + las que cambiaron) es
-//    solo un respaldo por si se pierde un aviso: el cron la intenta cada
-//    minuto pero corre solo en horario hábil (L–V, 8 a. m.–6 p. m. Bogotá) y
-//    como mucho cada WHATSAPP_REVISAR_CADA_MIN (240 por defecto) entre todas
-//    las copias. Unas 3 al día.
+//  - La revisión completa (lista de conversaciones + las que cambiaron) está
+//    APAGADA: la API solo se usa cuando alguien escribe (pedir autorización)
+//    o cuando el equipo envía desde el panel. Para prenderla como respaldo,
+//    WHATSAPP_REVISAR_CADA_MIN=<minutos> en Vercel: corre solo en horario
+//    hábil (L–V, 8 a. m.–6 p. m. Bogotá) y como mucho con esa frecuencia.
 //  - Lo que se envía desde el panel también llega por el webhook
 //    (sessionMessageSent): no se vuelve a leer de la API.
 //  - Si WATI responde 429, nadie le vuelve a pedir nada en ESPERA_429_SEG.
@@ -73,7 +73,8 @@ const CANDADO = "whatsapp_sync";
 const CANDADO_SEG = 360;
 const RENOVAR_CADA_MS = 60_000;
 const PAUSA = "whatsapp_sync_pausa";
-const PAUSA_SEG = Math.max(50, (Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 240) * 60 - 10);
+const REVISAR_CADA_MIN = Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 0;
+const PAUSA_SEG = Math.max(50, REVISAR_CADA_MIN * 60 - 10);
 
 /** Lunes a viernes de 8 a. m. a 6 p. m. en Bogotá (UTC-5, sin horario de verano). */
 function horarioHabil(ahora = new Date()): boolean {
@@ -109,7 +110,7 @@ export interface ResumenSync {
 export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
   const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
   if (!watiConfigurado() || !getSupabase()) return Promise.resolve(vacio);
-  if (!horarioHabil()) return Promise.resolve(vacio);
+  if (!REVISAR_CADA_MIN || !horarioHabil()) return Promise.resolve(vacio);
   if (corriendo) return corriendo;
   if (Date.now() - ultima < cadaMs) return Promise.resolve(vacio);
   ultima = Date.now();
