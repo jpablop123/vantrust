@@ -85,8 +85,13 @@ function horarioHabil(ahora = new Date()): boolean {
   return dia >= 1 && dia <= 5 && hora >= 8 && hora < 18;
 }
 const ESPERA_429_SEG = 15 * 60;
-// Cupo del mes agotado ("API usage limit exceeded"): no vuelve solo en minutos.
-const ESPERA_CUPO_SEG = 6 * 60 * 60;
+// Cupo del mes agotado ("API usage limit exceeded"): WATI lo restablece el día
+// 1. Hasta entonces no se intenta (vuelve sola el 1 a las 8 a. m. Bogotá).
+function segundosHastaElDia1(ahora = new Date()): number {
+  const bogota = new Date(ahora.getTime() - 5 * 60 * 60_000);
+  const dia1 = Date.UTC(bogota.getUTCFullYear(), bogota.getUTCMonth() + 1, 1, 8 + 5);
+  return Math.max(60, Math.round((dia1 - ahora.getTime()) / 1000));
+}
 
 /** 429 de WATI. Con `cupo` true es el cupo mensual, no un exceso de velocidad. */
 export function esLimiteWati(e: unknown): e is ErrorWati {
@@ -188,11 +193,11 @@ async function conCandado(
     // Límite de WATI: nadie vuelve a pedir nada en un buen rato, y se avisa una vez al día.
     if (esLimiteWati(e)) {
       const cupo = esCupoAgotado(e);
-      await pausar(cupo ? ESPERA_CUPO_SEG : ESPERA_429_SEG, "429");
+      await pausar(cupo ? segundosHastaElDia1() : ESPERA_429_SEG, "429");
       if (cupo)
         await alertarAdmin(
           "WhatsApp: se acabó el cupo del mes de la API de WATI",
-          "Los mensajes nuevos siguen entrando al panel por el webhook (si está configurado en WATI). La revisión de respaldo se reintenta cada 6 horas. El cupo vuelve el día 1 del mes o ampliando el plan de WATI.",
+          "Los mensajes nuevos siguen entrando al panel por el webhook (si está configurado en WATI). La revisión diaria queda apagada hasta el día 1 del mes, cuando WATI restablece el cupo.",
           24 * 60 * 60_000
         );
     }
