@@ -18,9 +18,12 @@ import { alertarAdmin } from "@/lib/alertas";
 //  - Lo normal entra por el webhook de WATI (guardarDesdeWebhook): el aviso
 //    trae el mensaje y se guarda sin llamar a la API.
 //  - La revisión completa (lista de conversaciones + las que cambiaron) es
-//    solo un respaldo: el cron la intenta cada minuto pero corre como mucho
-//    cada WHATSAPP_REVISAR_CADA_MIN (30 por defecto) entre todas las copias.
-//  - Después de enviar desde el panel se lee solo esa conversación (1 llamada).
+//    solo un respaldo por si se pierde un aviso: el cron la intenta cada
+//    minuto pero corre solo en horario hábil (L–V, 8 a. m.–6 p. m. Bogotá) y
+//    como mucho cada WHATSAPP_REVISAR_CADA_MIN (240 por defecto) entre todas
+//    las copias. Unas 3 al día.
+//  - Lo que se envía desde el panel también llega por el webhook
+//    (sessionMessageSent): no se vuelve a leer de la API.
 //  - Si WATI responde 429, nadie le vuelve a pedir nada en ESPERA_429_SEG.
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -70,7 +73,15 @@ const CANDADO = "whatsapp_sync";
 const CANDADO_SEG = 360;
 const RENOVAR_CADA_MS = 60_000;
 const PAUSA = "whatsapp_sync_pausa";
-const PAUSA_SEG = Math.max(50, (Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 30) * 60 - 10);
+const PAUSA_SEG = Math.max(50, (Number(process.env.WHATSAPP_REVISAR_CADA_MIN) || 240) * 60 - 10);
+
+/** Lunes a viernes de 8 a. m. a 6 p. m. en Bogotá (UTC-5, sin horario de verano). */
+function horarioHabil(ahora = new Date()): boolean {
+  const bogota = new Date(ahora.getTime() - 5 * 60 * 60_000);
+  const dia = bogota.getUTCDay();
+  const hora = bogota.getUTCHours();
+  return dia >= 1 && dia <= 5 && hora >= 8 && hora < 18;
+}
 const ESPERA_429_SEG = 15 * 60;
 // Cupo del mes agotado ("API usage limit exceeded"): no vuelve solo en minutos.
 const ESPERA_CUPO_SEG = 6 * 60 * 60;
@@ -98,6 +109,7 @@ export interface ResumenSync {
 export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
   const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
   if (!watiConfigurado() || !getSupabase()) return Promise.resolve(vacio);
+  if (!horarioHabil()) return Promise.resolve(vacio);
   if (corriendo) return corriendo;
   if (Date.now() - ultima < cadaMs) return Promise.resolve(vacio);
   ultima = Date.now();
@@ -187,31 +199,6 @@ async function conCandado(
     const { error } = await getSupabase()!.rpc("soltar_bloqueo", { p_nombre: CANDADO, p_dueno: dueno });
     if (error) console.error("WhatsApp sync: no se pudo soltar el candado (vence solo):", error.message);
   }
-}
-
-/**
- * Después de enviar desde el panel: lee solo esa conversación (1 llamada) para
- * que el mensaje aparezca enseguida. El teléfono sale de lo ya guardado.
- */
-export async function sincronizarUnaConversacion(convId: string): Promise<void> {
-  if (!watiConfigurado() || !getSupabase()) return;
-  const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
-  await conCandado(
-    vacio,
-    async () => {
-      const r = { ...vacio, conversaciones: 1, revisadas: 1 };
-      const { data: g } = await getSupabase()!
-        .from("whatsapp_conversaciones")
-        .select("telefono_norm, nombre, ultimo_at")
-        .eq("id", convId)
-        .maybeSingle();
-      const hasta = g?.ultimo_at ? Date.parse(g.ultimo_at as string) : 0;
-      const mensajes = (await mensajesDe(convId, { paginas: 1, hasta })).filter((m) => !hasta || Date.parse(m.fecha) >= hasta - 1000);
-      if (mensajes.length) await procesarMensajes(convId, (g?.telefono_norm as string) || "", (g?.nombre as string) || "", mensajes, r, hasta, new Date().toISOString());
-      return r;
-    },
-    true
-  );
 }
 
 /** Lo que trae un aviso del webhook de WATI (solo los campos que se usan). */
