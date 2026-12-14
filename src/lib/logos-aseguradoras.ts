@@ -8,6 +8,8 @@ import equidad from "../../public/aseguradoras/equidad.png";
 import globalSeguros from "../../public/aseguradoras/global-seguros.png";
 import hdi from "../../public/aseguradoras/hdi.png";
 import mundial from "../../public/aseguradoras/mundial.png";
+import positiva from "../../public/aseguradoras/positiva.png";
+import previsora from "../../public/aseguradoras/previsora.png";
 import qualitas from "../../public/aseguradoras/qualitas.png";
 import sbs from "../../public/aseguradoras/sbs.png";
 import bolivar from "../../public/aseguradoras/bolivar.png";
@@ -31,6 +33,8 @@ export const LOGOS_ASEGURADORAS: Record<string, StaticImageData> = {
   "Global Seguros": globalSeguros,
   "HDI Seguros": hdi,
   "Mundial Seguros": mundial,
+  Positiva: positiva,
+  "Previsora Seguros": previsora,
   "Quálitas": qualitas,
   "SBS Seguros": sbs,
   "Seguros Bolívar": bolivar,
