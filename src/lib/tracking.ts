@@ -14,6 +14,12 @@ declare global {
 
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "";
 export const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || "";
+// Etiqueta de Google Ads (AW-…). La conversión cuenta las visitas a /gracias.
+// Por defecto solo en producción, para que las pruebas en preview o local no
+// sumen conversiones.
+export const GOOGLE_ADS_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ||
+  (process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ? "AW-18596108251" : "");
 
 /** Eventos estándar de Meta que usa el sitio. */
 export type TrackEvent = "Lead" | "Contact" | "InitiateCheckout";

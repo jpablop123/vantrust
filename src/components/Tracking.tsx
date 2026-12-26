@@ -5,13 +5,14 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   GA4_ID,
+  GOOGLE_ADS_ID,
   META_PIXEL_ID,
   capturarAtribucion,
   track,
 } from "@/lib/tracking";
 
 /**
- * Carga Meta Pixel y GA4 (solo si sus IDs existen), guarda la atribución de la
+ * Carga Meta Pixel, GA4 y Google Ads (solo si sus IDs existen), guarda la atribución de la
  * primera visita y registra "Contact" en cualquier enlace de WhatsApp o de
  * llamada del sitio, sin tener que cablear cada botón.
  */
@@ -64,15 +65,15 @@ fbq('init', ${JSON.stringify(META_PIXEL_ID)});
 fbq('track', 'PageView');`}
         </Script>
       )}
-      {GA4_ID && (
+      {(GA4_ID || GOOGLE_ADS_ID) && (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_ID)}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_ID || GOOGLE_ADS_ID)}`}
             strategy="afterInteractive"
           />
           <Script id="ga4" strategy="afterInteractive">
             {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(GA4_ID)});`}
+window.gtag=gtag;gtag('js',new Date());${GA4_ID ? `gtag('config',${JSON.stringify(GA4_ID)});` : ""}${GOOGLE_ADS_ID ? `gtag('config',${JSON.stringify(GOOGLE_ADS_ID)});` : ""}`}
           </Script>
         </>
       )}
