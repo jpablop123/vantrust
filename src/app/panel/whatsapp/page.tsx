@@ -6,7 +6,7 @@ import { etiquetaRamo } from "@/lib/panel/etiquetas";
 import { watiConfigurado } from "@/lib/wati";
 import BarraPanel from "@/components/panel/BarraPanel";
 import AvatarAsesor from "@/components/panel/AvatarAsesor";
-import Redactor, { Refrescar, TomarCliente } from "@/components/panel/whatsapp/Redactor";
+import Redactor, { Refrescar, TomarCliente, TraerMensajes } from "@/components/panel/whatsapp/Redactor";
 
 export const dynamic = "force-dynamic";
 
@@ -144,6 +144,7 @@ export default async function WhatsAppPage({
               <h1 className="text-xl font-bold text-[#111b21]">WhatsApp</h1>
               <span className="text-xs font-medium text-slate-500">{conversaciones.length} {conversaciones.length === 1 ? "chat" : "chats"}</span>
             </div>
+            <TraerMensajes />
             <form action="/panel/whatsapp" className="flex items-center gap-2 rounded-lg bg-[#f0f2f5] px-3 py-2">
               <Search className="w-4 h-4 text-[#54656f]" aria-hidden="true" />
               <label className="sr-only" htmlFor="buscar-chat">Buscar chat</label>

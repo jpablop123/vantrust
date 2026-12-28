@@ -2,8 +2,8 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { SendHorizontal } from "lucide-react";
-import { enviarMensaje, tomarCliente, type EstadoEnvio, type EstadoTomar } from "@/app/panel/whatsapp/acciones";
+import { RefreshCw, SendHorizontal } from "lucide-react";
+import { enviarMensaje, tomarCliente, traerMensajes, type EstadoEnvio, type EstadoTomar, type EstadoTraer } from "@/app/panel/whatsapp/acciones";
 
 /** Caja para escribir, como la de WhatsApp: Enter envía, Shift+Enter baja de línea. */
 export default function Redactor({ target, bloqueado }: { target: string; bloqueado: boolean }) {
@@ -89,6 +89,33 @@ export function TomarCliente({ target }: { target: string }) {
       >
         {enviando ? "Tomando…" : "Tomar este cliente"}
       </button>
+    </form>
+  );
+}
+
+/** Botón "Traer mensajes": pide a WATI lo nuevo sin esperar la revisión diaria. */
+export function TraerMensajes() {
+  const router = useRouter();
+  const [estado, accion, trayendo] = useActionState<EstadoTraer>(async () => {
+    const r = await traerMensajes();
+    if (r?.ok) router.refresh();
+    return r;
+  }, undefined);
+  return (
+    <form action={accion} className="flex flex-col gap-1">
+      <button
+        type="submit"
+        disabled={trayendo}
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00a884] px-3 py-2 text-sm font-semibold text-white hover:bg-[#008f72] disabled:opacity-60"
+      >
+        <RefreshCw className={`w-4 h-4 ${trayendo ? "animate-spin" : ""}`} aria-hidden="true" />
+        {trayendo ? "Trayendo mensajes…" : "Traer mensajes de WhatsApp"}
+      </button>
+      {estado && (
+        <p role="status" className={`text-xs ${estado.error ? "text-red-700" : "text-[#008069]"}`}>
+          {estado.error ?? estado.ok}
+        </p>
+      )}
     </form>
   );
 }

@@ -132,6 +132,35 @@ export function sincronizarWhatsApp(cadaMs = 8_000): Promise<ResumenSync> {
   return corriendo;
 }
 
+export type ResultadoManual = ResumenSync & { limite?: "cupo" | "velocidad"; espera?: boolean };
+
+const MANUAL = "whatsapp_traer_manual";
+const MANUAL_SEG = 60;
+
+/**
+ * Botón "Traer mensajes" del panel: revisión completa ya, sin importar el
+ * horario ni la pausa diaria. Como mucho una por minuto entre todos, para no
+ * gastar el cupo de WATI a punta de clics.
+ */
+export async function traerAhora(): Promise<ResultadoManual> {
+  const vacio: ResumenSync = { conversaciones: 0, revisadas: 0, mensajesNuevos: 0, leadsCreados: 0, contactados: 0 };
+  if (!watiConfigurado() || !getSupabase()) return vacio;
+  if (corriendo) return corriendo;
+  const { data: libre } = await getSupabase()!.rpc("tomar_bloqueo", { p_nombre: MANUAL, p_segundos: MANUAL_SEG, p_dueno: crypto.randomUUID() });
+  if (libre === false) return { ...vacio, espera: true };
+  ultima = Date.now();
+  corriendo = conCandado(vacio, (renovar) => correr(renovar), true).finally(() => {
+    corriendo = null;
+  });
+  try {
+    return await corriendo;
+  } catch (e) {
+    if (esLimiteWati(e)) return { ...vacio, limite: esCupoAgotado(e) ? "cupo" : "velocidad" };
+    await alertarAdmin("WhatsApp: «Traer mensajes» falló", e);
+    throw e;
+  }
+}
+
 /** true si WATI dijo 429 hace poco: entonces no se le pide nada. */
 async function en429(): Promise<boolean> {
   const { data: actual } = await getSupabase()!.from("bloqueos").select("hasta, dueno").eq("nombre", PAUSA).maybeSingle();
@@ -144,8 +173,9 @@ async function en429(): Promise<boolean> {
  */
 async function enPausaLibre(dueno: string, forzar: boolean): Promise<boolean> {
   const db = getSupabase()!;
-  if (await en429()) return false;
+  // Forzado = alguien del equipo apretó "Traer mensajes": se intenta aunque haya pausa.
   if (forzar) return true;
+  if (await en429()) return false;
   const { data, error } = await db.rpc("tomar_bloqueo", { p_nombre: PAUSA, p_segundos: PAUSA_SEG, p_dueno: dueno });
   if (error) {
     console.error("WhatsApp sync: no se pudo consultar la pausa:", error.message);
