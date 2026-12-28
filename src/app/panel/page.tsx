@@ -32,14 +32,16 @@ export default async function PanelInicio({
     );
   }
 
-  const leads = await leadsDeCola(miembro);
+  // "Todos los leads": el asesor ve los del equipo; solo modifica los suyos.
+  const todos = sp.ver === "todos";
+  const leads = await leadsDeCola(miembro, todos);
   const lead = typeof sp.lead === "string" && UUID.test(sp.lead) ? sp.lead : "";
   const eventos = await eventosDe(leads.map((l) => l.id));
   return (
     <>
       <BarraPanel miembro={miembro} />
       <main>
-        <ColaCliente leads={leads} eventos={eventos} ahora={new Date().toISOString()} esAdmin={false} nombreMiembro={miembro.nombre} abrir={lead} />
+        <ColaCliente leads={leads} eventos={eventos} ahora={new Date().toISOString()} esAdmin={false} nombreMiembro={miembro.nombre} miembroId={miembro.id} todos={todos} abrir={lead} />
       </main>
     </>
   );

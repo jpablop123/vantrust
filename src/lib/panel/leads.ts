@@ -67,11 +67,12 @@ const aLead = ({ asesor, ...f }: FilaLead): LeadCola => ({
 });
 
 /**
- * Leads de la cola. Un asesor solo recibe los suyos (el filtro va en la
- * consulta, no en el navegador); el admin ve los de todos. Incluye los
- * cerrados de los últimos 14 días para el historial reciente.
+ * Leads de la cola. Un asesor recibe los suyos (el filtro va en la consulta,
+ * no en el navegador), o los de todo el equipo con `todos` (solo para ver:
+ * modificar sigue pasando por leadEditable). El admin ve los de todos.
+ * Incluye los cerrados de los últimos 14 días para el historial reciente.
  */
-export async function leadsDeCola(miembro: Miembro): Promise<LeadCola[]> {
+export async function leadsDeCola(miembro: Miembro, todos = false): Promise<LeadCola[]> {
   const db = getSupabase();
   if (!db) return [];
   const hace14 = new Date(Date.now() - 14 * 864e5).toISOString();
@@ -84,7 +85,7 @@ export async function leadsDeCola(miembro: Miembro): Promise<LeadCola[]> {
       .order("created_at", { ascending: false })
       .order("id")
       .range(desde, hasta);
-    if (miembro.rol !== "admin") q = q.eq("asignado_a", miembro.id);
+    if (miembro.rol !== "admin" && !todos) q = q.eq("asignado_a", miembro.id);
     return q as unknown as PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>;
   }, 20_000);
   return filas.map(aLead);

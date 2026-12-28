@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PartyPopper, Search } from "lucide-react";
@@ -49,6 +51,8 @@ export default function ColaCliente({
   ahora,
   esAdmin,
   nombreMiembro,
+  miembroId = "",
+  todos = false,
   abrir = "",
 }: {
   leads: LeadCola[];
@@ -56,6 +60,9 @@ export default function ColaCliente({
   ahora: string;
   esAdmin: boolean;
   nombreMiembro: string;
+  miembroId?: string;
+  /** Asesor viendo los leads de todo el equipo: los ajenos son solo para ver. */
+  todos?: boolean;
   /** Lead a abrir al cargar (enlace de Telegram). */
   abrir?: string;
 }) {
@@ -154,7 +161,7 @@ export default function ColaCliente({
   // El que toca ahora: nuevos que no se han enfriado (el que más lleva
   // esperando), luego los seguimientos de hoy, luego los nuevos fríos.
   const siguiente = useMemo(() => {
-    if (busqueda.trim()) return undefined;
+    if (busqueda.trim() || todos) return undefined;
     const ref = new Date(ahora).getTime();
     const abiertosTodos = delRamo.filter((l) => ["nuevo", "contactado", "cotizado"].includes(l.etapa));
     const nuevos = abiertosTodos.filter((l) => l.etapa === "nuevo").sort((a, b) => t(a.created_at) - t(b.created_at));
@@ -164,11 +171,14 @@ export default function ColaCliente({
       .filter((l) => l.etapa !== "nuevo" && t(l.proximo_seguimiento) < fin)
       .sort((a, b) => t(a.proximo_seguimiento) - t(b.proximo_seguimiento))[0];
     return tibio ?? hoy ?? nuevos[nuevos.length - 1];
-  }, [delRamo, ahora, busqueda]);
+  }, [delRamo, ahora, busqueda, todos]);
 
   // Avance del día: leads con un resultado registrado hoy vs. lo que falta.
   const diaHoy = new Date(new Date(ahora).getTime() - 5 * 3600e3).toISOString().slice(0, 10);
-  const atendidosHoy = Object.values(eventos).filter((evs) =>
+  const mios = todos ? leads.filter((l) => l.asignado_a === miembroId) : leads;
+  const idsMios = new Set(mios.map((l) => l.id));
+  const atendidosHoy = Object.entries(eventos).filter(([id, evs]) =>
+    idsMios.has(id) &&
     evs.some(
       (e) =>
         ["contactado", "resultado", "cotizado", "ganado", "perdido"].includes(e.tipo) &&
@@ -177,7 +187,7 @@ export default function ColaCliente({
   ).length;
   // El avance es del día completo, sin importar el ramo elegido abajo.
   const finDia = finDeHoy(new Date(ahora)).getTime();
-  const faltanHoy = leads.filter(
+  const faltanHoy = mios.filter(
     (l) => l.etapa === "nuevo" || (["contactado", "cotizado"].includes(l.etapa) && t(l.proximo_seguimiento) < finDia)
   ).length;
   const totalHoy = atendidosHoy + faltanHoy;
@@ -188,7 +198,8 @@ export default function ColaCliente({
       lead={l}
       eventos={eventos[l.id] ?? []}
       ahora={ahora}
-      verAsesor={esAdmin}
+      verAsesor={esAdmin || todos}
+      soloLectura={todos && l.asignado_a !== miembroId}
       nombreMiembro={nombreMiembro}
       solicitudes={solicitudes[l.telefono.replace(/\D/g, "").slice(-10)] ?? 1}
       abrirInicial={l.id === abrir}
@@ -257,6 +268,24 @@ export default function ColaCliente({
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${totalHoy ? (atendidosHoy / totalHoy) * 100 : 100}%` }} />
             </div>
           </div>
+          {/* Mis leads / Todos los leads del equipo */}
+          <nav aria-label="Qué leads ver" className="mt-5 inline-flex rounded-xl bg-white/10 p-1 text-sm font-semibold">
+            {(
+              [
+                ["/panel", "Mis leads", !todos],
+                ["/panel?ver=todos", "Todos los leads", todos],
+              ] as const
+            ).map(([href, texto, activo]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={activo ? "page" : undefined}
+                className={`px-4 py-1.5 rounded-lg transition-colors ${activo ? "bg-white text-primary" : "text-white/70 hover:text-white"}`}
+              >
+                {texto}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -269,7 +298,7 @@ export default function ColaCliente({
 
         {siguiente ? (
           <SiguienteLead key={siguiente.id} lead={siguiente} eventos={eventos[siguiente.id] ?? []} ahora={ahora} nombreMiembro={nombreMiembro} />
-        ) : !busqueda.trim() ? (
+        ) : !busqueda.trim() && !todos ? (
           <section className="bg-white rounded-3xl border border-primary/10 shadow-xl shadow-primary/10 p-6 text-center">
             <PartyPopper className="w-10 h-10 text-accent-dark mx-auto" />
             <p className="mt-2 text-lg font-bold text-primary">Estás al día</p>

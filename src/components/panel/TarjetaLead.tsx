@@ -114,6 +114,7 @@ export default function TarjetaLead({
   asesores,
   abrirInicial = false,
   soloDetalle = false,
+  soloLectura = false,
 }: {
   lead: LeadCola;
   eventos: EventoLead[];
@@ -128,6 +129,8 @@ export default function TarjetaLead({
   abrirInicial?: boolean;
   /** Solo el detalle, sin la fila (dentro de la tarjeta "Siguiente"). */
   soloDetalle?: boolean;
+  /** Lead de otro asesor: se ve, pero no se toca. */
+  soloLectura?: boolean;
 }) {
   const [expandido, setExpandido] = useState(abrirInicial || soloDetalle);
   const fila = useRef<HTMLElement>(null);
@@ -234,6 +237,7 @@ export default function TarjetaLead({
             </span>
           </span>
         </button>
+        {!soloLectura && (
         <a
           href={whatsappCliente(lead, nombreMiembro, eventos)}
           target="_blank"
@@ -245,6 +249,7 @@ export default function TarjetaLead({
         >
           <WhatsAppIcon className="w-4 h-4" />
         </a>
+        )}
         <ChevronDown aria-hidden="true" className={`shrink-0 w-5 h-5 text-primary/40 transition-transform ${expandido ? "rotate-180" : ""}`} />
       </div>
 
@@ -317,7 +322,7 @@ export default function TarjetaLead({
 </>
 )}
       {/* Intento sin resultado: queda marcado hasta que lo registren */}
-      {pendiente && !soloDetalle && (
+      {pendiente && !soloDetalle && !soloLectura && (
         <div className="px-4 sm:px-5 pb-3 -mt-1">
           <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 pl-3 pr-2 py-2">
             <MessageCircleQuestion className="w-5 h-5 shrink-0 text-accent-dark" aria-hidden="true" />
@@ -363,7 +368,7 @@ export default function TarjetaLead({
       )}
 
       {/* Mensaje listo para enviar (en "Siguiente" ya está arriba) */}
-      {!soloDetalle && (
+      {!soloDetalle && !soloLectura && (
       <div className="mt-4 max-w-xl">
         <MensajeWhatsApp lead={lead} eventos={eventos} nombreMiembro={nombreMiembro} onContacto={intentar} />
       </div>
@@ -398,7 +403,13 @@ export default function TarjetaLead({
       )}
 
       {/* Acciones */}
-      <div className="mt-4 pt-4 border-t border-primary/10 flex flex-wrap gap-2">
+      <div className="mt-4 pt-4 border-t border-primary/10 flex flex-wrap items-center gap-2">
+        {soloLectura ? (
+          <p className="text-sm text-primary/70">
+            {lead.asesor_nombre ? <>Lo atiende <b className="text-primary">{lead.asesor_nombre}</b>.</> : "Sin asesor asignado."} Solo puedes verlo.
+          </p>
+        ) : (
+        <>
         {abierto && botonModo("contacto", MessageSquareText, "Registrar contacto")}
         {abierto && lead.etapa !== "cotizado" && botonModo("cotizado", FileCheck2, "Cotizado")}
         {abierto && botonModo("ganado", Trophy, "Ganado")}
@@ -415,6 +426,8 @@ export default function TarjetaLead({
           </form>
         )}
         {asesores && <Reasignar leadId={lead.id} actual={lead.asignado_a} asesores={asesores} />}
+        </>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -429,7 +442,7 @@ export default function TarjetaLead({
         </button>
       </div>
 
-      {modo && (
+      {modo && !soloLectura && (
         <form
           // Sin action={}: React 19 vaciaría los campos al enviar y, si hay un
           // error, el asesor perdería lo que escribió. Al guardar bien, se cierra.
